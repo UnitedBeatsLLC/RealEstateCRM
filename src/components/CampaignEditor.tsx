@@ -123,6 +123,14 @@ export default function CampaignEditor({
     setSteps(steps.filter((_, idx) => idx !== index));
   };
 
+  const handleMoveStep = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= steps.length) return;
+    const updated = [...steps];
+    [updated[index], updated[target]] = [updated[target], updated[index]];
+    setSteps(updated);
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
@@ -322,15 +330,38 @@ export default function CampaignEditor({
                   
                   <div className="w-full bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
                     <div className="bg-muted/30 px-5 py-3 border-b border-border/40 flex items-center justify-between">
-                      <span className="font-extrabold text-xs text-foreground uppercase tracking-wide">
-                        {step.type === 'EMAIL' ? '✉️ Email Step' : step.type === 'SMS' ? '💬 SMS Text Step' : '📋 Task Step'}
-                      </span>
-                      <button type="button" 
-                        onClick={() => handleDeleteStep(index)}
-                        className="text-xs font-black text-rose-500 uppercase cursor-pointer"
-                      >
-                        Delete
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-xs text-foreground uppercase tracking-wide">
+                          {step.type === 'EMAIL' ? '✉️ Email Step' : step.type === 'SMS' ? '💬 SMS Text Step' : '📋 Task Step'}
+                        </span>
+                        <span className="text-[9px] font-black text-muted-foreground uppercase">#{index + 1}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button type="button"
+                          onClick={() => handleMoveStep(index, -1)}
+                          disabled={index === 0}
+                          title="Move step up"
+                          aria-label={`Move step ${index + 1} up`}
+                          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" /></svg>
+                        </button>
+                        <button type="button"
+                          onClick={() => handleMoveStep(index, 1)}
+                          disabled={index === steps.length - 1}
+                          title="Move step down"
+                          aria-label={`Move step ${index + 1} down`}
+                          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <button type="button" 
+                          onClick={() => handleDeleteStep(index)}
+                          className="ml-1 text-xs font-black text-rose-500 uppercase cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
 
                     <div className="p-5 space-y-4 text-xs font-semibold text-muted-foreground">
