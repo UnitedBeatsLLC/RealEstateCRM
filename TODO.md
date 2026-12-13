@@ -81,9 +81,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       no longer dressed as live config — sources are labeled SAMPLE, default-disabled,
       and the footer no longer falsely claims keys are stored in `.env` (the inputs
       are disabled format-examples; nothing is persisted by this page).
-- [ ] **P1 — LegacyLeads data layer down in prod.** Contacts / FSBO / Neighborhoods
-      show the public `npm run dev` port-3006 instruction as the error. First-5-minutes
-      broker catch: Leads → dead page.
+- [x] **P1 — LegacyLeads data layer down in prod. DONE 2026-12-13** (`apps/legacyleads`
+      commit `4a79de9`). Root cause: `NEXT_PUBLIC_API_URL` was never set at build time,
+      so the production frontend fetched `http://localhost:3006` (the dev port) and every
+      data page failed. The error surface showed a dev instruction (`npm run dev`). Fix:
+      layered `API_BASE` (runtime `LEGACYLEADS_API_URL` override → build-time
+      `NEXT_PUBLIC_API_URL` → localhost dev fallback), honest "data service unreachable"
+      error (no dev instructions), and `deploy-legacyleads.sh` now sets the API URL in
+      the server `.env`. API at `/legacyleads-api/health` was already live (200).
 - [ ] **P1 — ContentPlanner finance presents demo figures as real** to signed-out
       guests ("$12,500 Total Revenue — All connected sources", no demo label). Empty
       Add Revenue silently adds $500. Root API `/api/contentplanner/finance` is 401

@@ -28,6 +28,8 @@ NEXTAUTH_SECRET="excel-legacy-legacyleads-secret-2026"
 NEXTAUTH_URL="https://excellegacyrealtygroup.site/legacyleads"
 PORT=3215
 NODE_ENV=production
+LEGACYLEADS_API_URL=https://excellegacyrealtygroup.site/legacyleads-api
+NEXT_PUBLIC_API_URL=https://excellegacyrealtygroup.site/legacyleads-api
 $DEEPSEEK_ENV
 ENVEOF
 
