@@ -89,11 +89,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       `NEXT_PUBLIC_API_URL` → localhost dev fallback), honest "data service unreachable"
       error (no dev instructions), and `deploy-legacyleads.sh` now sets the API URL in
       the server `.env`. API at `/legacyleads-api/health` was already live (200).
-- [ ] **P1 — ContentPlanner finance presents demo figures as real** to signed-out
-      guests ("$12,500 Total Revenue — All connected sources", no demo label). Empty
-      Add Revenue silently adds $500. Root API `/api/contentplanner/finance` is 401
-      signed-out (good); exposure is the rendered page. Billing never loads
-      ("Loading subscription details…" 20s+).
+- [x] **P1 — ContentPlanner finance presents demo figures as real. DONE 2026-12-13**
+      (`apps/contentplanner` commits `9d9903a` + `527c012`). Finance page now defaults to
+      $0 with a clear "Demo mode" banner (figures are manual session-only entries, not
+      live data); Add Revenue/Expense read the amount input instead of silently adding
+      $500; mock export buttons say "Not yet implemented." Billing sub-issue also fixed:
+      the eternal "Loading subscription details…" was a fetch to `localhost:3031` (never
+      baked `NEXT_PUBLIC_API_URL`) — now has an honest error state + 8s timeout + prod
+      API URL in `.env.production`; dead "Manage Plan" button labeled honestly.
 - [ ] **P1 — `/media-workflow/` renders completely blank.**
 - [ ] **P2 — ~13 silent no-op buttons** (eight ⓘ on /universal since Dec 6, Connect
       Twitter/X, Connect LinkedIn, Connect Facebook/Instagram, "+ New Campaign,"
