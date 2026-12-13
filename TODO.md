@@ -73,12 +73,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 > (browser view, not console); dashboard first-yes behind login still untested
 > (no working login on file).
 
-- [ ] **P0 — legacyleads MLS "Test" fakes Connected (submodule).**
-      `apps/legacyleads/frontend/src/app/settings/page.tsx` `testConnection` runs
-      `Math.random() > 0.3` and flips a green Connected badge for `mls.example.com`.
-      Live twin of the v0.67.167 media-pipeline fix. **Submodule**: needs its own
-      commit inside `apps/legacyleads`. Also: masked `mls_live_••••` keys presented
-      as configuration against example.com endpoints.
+- [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
+      (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:
+      (1) `testConnection` no longer rolls `Math.random() > 0.3` — it HEAD-fetches
+      the real endpoint and reports connected/disconnected honestly; (2) the
+      `mls_live_••••` / `sk_live_••••` placeholders and `*.example.com` sources are
+      no longer dressed as live config — sources are labeled SAMPLE, default-disabled,
+      and the footer no longer falsely claims keys are stored in `.env` (the inputs
+      are disabled format-examples; nothing is persisted by this page).
 - [ ] **P1 — LegacyLeads data layer down in prod.** Contacts / FSBO / Neighborhoods
       show the public `npm run dev` port-3006 instruction as the error. First-5-minutes
       broker catch: Leads → dead page.
