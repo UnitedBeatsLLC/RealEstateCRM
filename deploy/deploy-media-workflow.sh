@@ -16,13 +16,18 @@ fi
 
 BK=/tmp/media-workflow-backup-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$BK"
-for f in dist node_modules package.json; do
+for f in dist node_modules package.json frontend; do
   [ -e "$f" ] && mv "$f" "$BK/" 2>/dev/null || true
 done
 
 # Copy the built backend
 cp -r /tmp/media-workflow-dist/dist .
 cp /tmp/media-workflow-dist/package.json .
+# Copy the built Vite frontend. express.static serves ../../frontend/dist
+# (relative to dist/src/index.js), so a missing tree = a blank page.
+# Hard-fail here rather than deploy a backend that serves no UI.
+mkdir -p frontend/dist
+cp -r /tmp/media-workflow-dist/frontend/dist/. frontend/dist/
 npm install --production --legacy-peer-deps 2>&1 | tail -3
 
 cat > .env << ENVEOF

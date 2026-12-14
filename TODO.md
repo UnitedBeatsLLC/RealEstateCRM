@@ -97,7 +97,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       the eternal "Loading subscription details…" was a fetch to `localhost:3031` (never
       baked `NEXT_PUBLIC_API_URL`) — now has an honest error state + 8s timeout + prod
       API URL in `.env.production`; dead "Manage Plan" button labeled honestly.
-- [ ] **P1 — `/media-workflow/` renders completely blank.**
+- [x] **P1 — `/media-workflow/` renders completely blank.** Fixed (submodule
+      `b4ca3bc`): Vite `base: '/media-workflow/'` + BASE-prefixed API/socket URLs +
+      deploy now ships `frontend/dist`. Was the same root-absolute-asset class as the
+      legacyleads basePath bug; also the deploy/package scripts never shipped the
+      frontend at all.
 - [ ] **P2 — ~13 silent no-op buttons** (eight ⓘ on /universal since Dec 6, Connect
       Twitter/X, Connect LinkedIn, Connect Facebook/Instagram, "+ New Campaign,"
       "Sync to Google Sheets.").

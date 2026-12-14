@@ -4,8 +4,8 @@ base = 'apps/media-workflow'
 tf = tarfile.open('deploy-media-workflow.tar.gz', 'w:gz')
 count = 0
 
-# Package dist/ and package.json
-for item in ['dist', 'package.json', 'package-lock.json']:
+# Package backend dist/, frontend dist/ (served by express.static), and package files
+for item in ['dist', 'frontend/dist', 'package.json', 'package-lock.json']:
     p = os.path.join(base, item)
     if os.path.isfile(p):
         tf.add(p, arcname=item)
