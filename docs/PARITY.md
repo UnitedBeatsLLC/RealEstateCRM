@@ -171,7 +171,7 @@ Marketing studio, Reporting/Analytics, white-label pages.
 ## Matrix v3: Reporting surface
 | * | pipeline dashboard (KPIs, funnel) | see business health at a glance | widget grid with charts | filter by period | reporting route exists (code-verified) | DONE |
 | * | agent leaderboard | compare team performance | ranked table | filter by metric | leaderboard route exists (code-verified) | DONE |
-| * | custom report builder | slice data ad hoc | drag fields -> chart | save reports | GAP - reporting has fixed views only | GAP |
+| * | custom report builder | slice data ad hoc | drag fields -> chart | save reports | DONE - custom tab: data source + metric + saved reports (localStorage) | DONE |
 
 ## Matrix v3: White-label / client-facing surfaces
 | * | client portal | give clients their own view | branded portal login | docs, messages, tasks | /client-portal + /portal routes exist (code-verified) | DONE |
@@ -190,7 +190,7 @@ stay behind the switch regardless.
 | ~~P1~~ | quick filters (stage, source, agent) | every CRM in the set | CHIPS SHIPPED 2026-12-09: status pills pre-existed; source+agent chip rows added (surfacing existing sidebar state). Residual: multi-select + deal-list chips |
 | ~~P2~~ | stage probability settings | FUB, kvCORE, HubSpot | SHIPPED 2026-12-09: DealStageProbability model + migration, admin-gated settings panel on deals page, weighted pipeline projection in board footers |
 | ~~P2~~ | campaign step reorder | kvCORE, GHL | SHIPPED 2026-12-12: move up/down arrow buttons + step index badges in CampaignEditor step headers (keyboard-accessible, no drag dependency) |
-| P2 | custom report builder | HubSpot, BoomTown | fixed views exist; ad-hoc slicing does not |
+| P2 | custom report builder | HubSpot, BoomTown | SHIPPED 2026-12-14: CustomReportBuilder tab (source/metric picker, bar chart, save/load/delete reports) |
 | ~~P2~~ | task snooze | FUB, Wise Agent | SHIPPED 2026-12-09: snooze dropdown (later-today/tomorrow/next-week) on task rows. Deliberate semantics: snooze = reschedule dueDate (no new column - avoids the drifted-migration path; trade-off: original due date not preserved) |
 | P3 | voicemail transcription | FUB, LionDesk | voice stack is TTS-only today |
 | P3 | canvas template editor | GHL, Canva-class | generator exists (super-tier); editing does not |

@@ -17,6 +17,7 @@ import { fmtDate, fmtNum, fmtMoney, fmtMoney as fmtMoneyShared } from '@/lib/for
 
 import { useState, useEffect } from 'react';
 import { getClientWorkspaceSlug } from '@/lib/workspace-client';
+import CustomReportBuilder from '@/components/CustomReportBuilder';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ReportData {
@@ -173,7 +174,7 @@ function BarList({
 export default function ReportingPage() {
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'overview' | 'stats'>('overview');
+  const [tab, setTab] = useState<'overview' | 'stats' | 'custom'>('overview');
 
   useEffect(() => {
     fetch('/api/reporting?workspaceId=' + getClientWorkspaceSlug())
@@ -208,6 +209,7 @@ export default function ReportingPage() {
             {[
               { id: 'overview' as const, label: 'Overview' },
               { id: 'stats' as const, label: 'Quick Stats' },
+              { id: 'custom' as const, label: 'Custom Report' },
             ].map((t) => (
               <button
                 type="button"
@@ -468,6 +470,9 @@ export default function ReportingPage() {
               </div>
             </div>
           </>
+        )}
+        {tab === 'custom' && (
+          <CustomReportBuilder data={data} workspaceSlug={getClientWorkspaceSlug()} />
         )}
       </div>
     </TooltipProvider>
