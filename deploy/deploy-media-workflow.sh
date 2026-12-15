@@ -20,6 +20,12 @@ for f in dist node_modules package.json frontend; do
   [ -e "$f" ] && mv "$f" "$BK/" 2>/dev/null || true
 done
 
+# Stage the shipped tarball (deploy-all.sh convention: packagers write
+# deploy-<app>.tar.gz, server scripts untar /tmp/deploy-<app>.tar.gz).
+rm -r -f /tmp/media-workflow-dist
+mkdir -p /tmp/media-workflow-dist
+tar xzf /tmp/deploy-media-workflow.tar.gz -C /tmp/media-workflow-dist
+
 # Copy the built backend
 cp -r /tmp/media-workflow-dist/dist .
 cp /tmp/media-workflow-dist/package.json .
