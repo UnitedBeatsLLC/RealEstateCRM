@@ -4,6 +4,7 @@
 # Nondestructive: old dist moved to backup. Existing .env is preserved
 # in place and copied into the backup; it is never rewritten.
 set -e
+set -o pipefail
 
 DEPLOY_DIR=/var/www/media-workflow
 mkdir -p "$DEPLOY_DIR"
@@ -26,7 +27,10 @@ fi
 restore_from_backup() {
   echo "DEPLOY FAILED - restoring previous tree from $BK" >&2
   for f in dist node_modules package.json frontend; do
-    [ -e "$BK/$f" ] && mv "$BK/$f" . 2>/dev/null || true
+    if [ -e "$BK/$f" ]; then
+      rm -rf "$f"
+      mv "$BK/$f" .
+    fi
   done
   exit 1
 }
@@ -46,7 +50,7 @@ cp /tmp/media-workflow-dist/package.json .
 # Hard-fail here rather than deploy a backend that serves no UI.
 mkdir -p frontend/dist
 cp -r /tmp/media-workflow-dist/frontend/dist/. frontend/dist/
-npm install --production --legacy-peer-deps 2>&1 | tail -3
+npm install --production --legacy-peer-deps 2>&1
 
 # Do NOT rewrite .env. The live file already carries DATABASE_URL
 # (Postgres), DEEPSEEK_*, PORT, NODE_ENV. Rewriting it would drop keys
@@ -63,13 +67,11 @@ fi
 
 mkdir -p prisma
 
-# Deployment succeeded - disarm the restore trap.
-trap - ERR
-
 pm2 delete media-workflow 2>/dev/null || true
 PORT=3214 pm2 start dist/src/index.js --name media-workflow --cwd "$DEPLOY_DIR"
 pm2 save
 
+trap - ERR
 echo "Media Workflow deployed at port 3214 (old build in $BK)"
 pm2 list | grep media
 
