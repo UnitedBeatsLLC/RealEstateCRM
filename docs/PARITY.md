@@ -176,7 +176,7 @@ Marketing studio, Reporting/Analytics, white-label pages.
 ## Matrix v3: White-label / client-facing surfaces
 | * | client portal | give clients their own view | branded portal login | docs, messages, tasks | /client-portal + /portal routes exist (code-verified) | DONE |
 | * | agent websites (IDX-style) | public lead capture | template site + search | publish, capture leads | agent-websites + ai-creator (hidden tier, code-verified) | DONE (super-tier) |
-| * | branded email footer/unsubscribe | compliant outbound identity | fixed footer block | compliance links | PARTIAL - branding API + portal footer exist; CAN-SPAM link unverified | PARTIAL |
+| * | branded email footer/unsubscribe | compliant outbound identity | fixed footer block | compliance links | SHIPPED 2026-12-15: compliance footer (branded postal address + unsubscribe link) wired into campaign drip + manual send + bulk segment; HMAC token + opt-out store + public /api/unsubscribe | SHIPPED |
 
 ## Parity gap list (code-verified 2026-12-09 — the build plan)
 
@@ -195,7 +195,7 @@ stay behind the switch regardless.
 | P3 | voicemail transcription | FUB, LionDesk | voice stack is TTS-only today |
 | P3 | canvas template editor | GHL, Canva-class | generator exists (super-tier); editing does not |
 | verify | inbox composer/reply send path | all | SHIPPED 2026-12-15: POST /api/inbox + per-message reply composer (provider dispatch = later integration) |
-| verify | CAN-SPAM unsubscribe in sent mail | all | branding infra exists |
+| verify | CAN-SPAM unsubscribe in sent mail | all | SHIPPED 2026-12-15: footer + unsubscribe link on every commercial send; opt-out suppresses marketing sends (campaign drip + bulk); manual 1:1 still sends per competitor parity |
 
 ### Correction note (2026-12-09)
 

@@ -7,6 +7,7 @@ import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 import { sendMail } from '@/lib/email-config';
+import { buildComplianceFooter, isOptedOut } from '@/lib/optOut';
 
 export async function sendEmailAction(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -23,7 +24,9 @@ export async function sendEmailAction(formData: FormData) {
 
   let sendResult: Awaited<ReturnType<typeof sendMail>> | undefined;
   try {
-    sendResult = await sendMail({ to: email, subject, message });
+    // CAN-SPAM: commercial email carries the sender's postal address + unsubscribe link.
+    const footer = await buildComplianceFooter(email, access.workspaceId);
+    sendResult = await sendMail({ to: email, subject, message: message + footer });
   } catch (err: any) {
     console.error('[Email Action] Error dispatching mail:', err);
     return { error: err.message || 'Failed to dispatch email. Check settings configuration.' };
@@ -83,19 +86,27 @@ export async function sendMassEmailToSegmentAction(
       return { error: 'Segment not found.' };
     }
 
-    const emailList = segment.leads
+    const allEmails = segment.leads
       .map((lead) => lead.contact.email)
       .filter((email): email is string => !!email);
+    // CAN-SPAM: recipients who unsubscribed are suppressed from bulk marketing sends.
+    const suppressed: string[] = [];
+    const emailList: string[] = [];
+    for (const candidate of allEmails) {
+      if (await isOptedOut(candidate)) suppressed.push(candidate);
+      else emailList.push(candidate);
+    }
 
     if (emailList.length === 0) {
-      return { error: 'No leads in this segment have valid email addresses.' };
+      return { error: 'No deliverable leads in this segment (missing email addresses or all unsubscribed).' };
     }
 
     let sentCount = 0;
 
     for (const toEmail of emailList) {
       try {
-        await sendMail({ to: toEmail, subject, message });
+        const footer = await buildComplianceFooter(toEmail, access.workspaceId);
+        await sendMail({ to: toEmail, subject, message: message + footer });
         sentCount++;
       } catch (err) {
         console.error(`Failed bulk email delivery to ${toEmail}:`, err);
@@ -105,7 +116,7 @@ export async function sendMassEmailToSegmentAction(
     await prisma.activity.create({
       data: {
         type: 'EMAIL',
-        content: `Bulk Email sent to Segment: "${segment.name}" (Subject: ${subject}). Sent to ${sentCount} recipients.`,
+        content: `Bulk Email sent to Segment: "${segment.name}" (Subject: ${subject}). Sent to ${sentCount} recipients${suppressed.length ? `, ${suppressed.length} suppressed (unsubscribed)` : ''}.`,
         workspaceId: access.workspaceId,
         userId: access.userId,
       },

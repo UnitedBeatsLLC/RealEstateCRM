@@ -1,5 +1,6 @@
 import prisma from './prisma';
 import { sendMail } from './email-config';
+import { isOptedOut, buildComplianceFooter } from './optOut';
 import { addCampaignDelay as addDelay } from './campaign-schedule';
 
 export type DelayUnit = 'SECOND' | 'MINUTE' | 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
@@ -165,7 +166,8 @@ export async function processDueCampaignTasks() {
     const campaignName = campaignNameMatch ? campaignNameMatch[1] : 'Smart Plan';
 
     try {
-      if (task.triggerEmail && lead.contact.email) {
+      const recipientOptedOut = task.triggerEmail && lead.contact.email ? await isOptedOut(lead.contact.email) : false;
+      if (task.triggerEmail && lead.contact.email && !recipientOptedOut) {
         // Parse email subject and message
         const lines = task.description?.split('\n') || [];
         const subjectLine = lines.find((l) => l.startsWith('Subject:'));
@@ -177,11 +179,12 @@ export async function processDueCampaignTasks() {
             ? task.description!.substring(contentIndex + 9)
             : task.description || '';
 
-        // Execute send
+        // Execute send (CAN-SPAM footer + unsubscribe link appended)
+        const footer = await buildComplianceFooter(lead.contact.email, task.workspaceId);
         const delivery = await sendMail({
           to: lead.contact.email,
           subject: subject,
-          message: message,
+          message: message + footer,
         });
         if (!delivery.success || delivery.mode === 'SIMULATION') {
           throw new Error('Campaign email requires a configured live email provider.');
@@ -192,6 +195,17 @@ export async function processDueCampaignTasks() {
           data: {
             type: 'EMAIL',
             content: `Campaign "${campaignName}" automated email sent to ${lead.contact.email}:\nSubject: ${subject}\n\n${message}`,
+            workspaceId: task.workspaceId,
+            userId: task.assignedToId,
+            leadId: lead.id,
+          },
+        });
+      } else if (task.triggerEmail && lead.contact.email && recipientOptedOut) {
+        // CAN-SPAM: opted-out recipients get no marketing mail; close the task cleanly.
+        await prisma.activity.create({
+          data: {
+            type: 'SYSTEM',
+            content: `Skipped campaign "${campaignName}" email to ${lead.contact.email}: recipient unsubscribed.`,
             workspaceId: task.workspaceId,
             userId: task.assignedToId,
             leadId: lead.id,
