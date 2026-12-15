@@ -36,6 +36,9 @@ export default function UnifiedInboxPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [activeChannel, setActiveChannel] = useState('all');
+  const [replyToId, setReplyToId] = useState<string | null>(null);
+  const [replyBody, setReplyBody] = useState('');
+  const [sending, setSending] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadMessages = useCallback(async () => {
@@ -88,6 +91,34 @@ export default function UnifiedInboxPage() {
     }
   };
 
+  const sendReply = async (msg: Message) => {
+    const text = replyBody.trim();
+    if (!text) return;
+    setSending(true);
+    try {
+      const res = await fetch('/api/inbox', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: msg.channel,
+          toAddress: msg.fromAddress || '',
+          subject: msg.subject ? (msg.subject.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`) : undefined,
+          body: text,
+          leadId: msg.lead?.id,
+        }),
+      });
+      if (!res.ok) throw new Error('send failed');
+      const data = await res.json();
+      setMessages((prev) => [data.message, ...prev]);
+      setReplyToId(null);
+      setReplyBody('');
+      toast.success('Reply sent');
+    } catch {
+      toast.error('Failed to send reply');
+    } finally {
+      setSending(false);
+    }
+  };
   const getChannelIcon = (channel: string) => CHANNELS.find((c) => c.id === channel)?.icon || '💬';
 
   return (
@@ -208,6 +239,42 @@ export default function UnifiedInboxPage() {
                   </div>
                 </div>
               </div>
+              {replyToId === msg.id ? (
+                <div className="mt-3 flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
+                  <textarea
+                    className="w-full rounded-lg border border-border bg-background p-2 text-sm text-foreground min-h-[60px]"
+                    placeholder={`Reply to ${msg.fromName || msg.fromAddress || 'sender'}...`}
+                    value={replyBody}
+                    onChange={(e) => setReplyBody(e.target.value)}
+                    autoFocus
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => sendReply(msg)}
+                      disabled={sending || !replyBody.trim()}
+                      className="px-3 py-1.5 text-xs font-bold bg-secondary text-secondary-foreground rounded-lg hover:opacity-90 disabled:opacity-50"
+                    >
+                      {sending ? 'Sending...' : 'Send'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setReplyToId(null); setReplyBody(''); }}
+                      className="px-3 py-1.5 text-xs text-muted-foreground border border-border rounded-lg hover:bg-muted"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setReplyToId(msg.id); setReplyBody(''); }}
+                  className="mt-2 px-3 py-1 text-xs font-bold text-secondary border border-border rounded-lg hover:bg-muted transition-colors"
+                >
+                  Reply
+                </button>
+              )}
             </div>
           ))}
         </div>

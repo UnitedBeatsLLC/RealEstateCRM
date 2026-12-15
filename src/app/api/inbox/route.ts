@@ -7,6 +7,7 @@ import prisma from '@/lib/prisma';
  * Unified Inbox API
  * GET: list messages (filter by channel, read status, lead)
  * PATCH: mark messages as read
+ * POST: send an outbound message (inbox reply composer)
  */
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -82,4 +83,62 @@ export async function PATCH(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
+}
+
+
+/**
+ * POST: send an outbound message (reply composer / new send).
+ * Records the outbound Message; provider dispatch is a later integration.
+ */
+export async function POST(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const workspace = await prisma.workspace.findFirst({
+    where: { members: { some: { userId: session.user.id } } },
+    select: { id: true },
+  });
+  if (!workspace) return NextResponse.json({ error: 'No workspace' }, { status: 404 });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  const VALID_CHANNELS = ['email', 'sms', 'facebook', 'instagram', 'linkedin', 'twitter'];
+  const { channel, toAddress, subject, leadId, contactId } = body ?? {};
+  const text = typeof body?.body === "string" ? body.body.trim() : "";
+
+  if (!VALID_CHANNELS.includes(channel)) {
+    return NextResponse.json({ error: 'Invalid channel' }, { status: 400 });
+  }
+  if (typeof toAddress !== "string" || !toAddress.trim()) {
+    return NextResponse.json({ error: 'toAddress is required' }, { status: 400 });
+  }
+  if (!text) {
+    return NextResponse.json({ error: 'Message body is required' }, { status: 400 });
+  }
+
+  const message = await prisma.message.create({
+    data: {
+      workspaceId: workspace.id,
+      channel,
+      direction: 'outbound',
+      fromName: session.user.name ?? null,
+      fromAddress: session.user.email ?? null,
+      toAddress: toAddress.trim(),
+      subject: typeof subject === "string" && subject.trim() ? subject.trim() : null,
+      body: text,
+      isRead: true,
+      leadId: typeof leadId === "string" && leadId ? leadId : null,
+      contactId: typeof contactId === "string" && contactId ? contactId : null,
+    },
+    include: {
+      lead: { select: { id: true, contact: { select: { firstName: true, lastName: true } } } },
+    },
+  });
+
+  return NextResponse.json({ message }, { status: 201 });
 }

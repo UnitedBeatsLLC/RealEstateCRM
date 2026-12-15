@@ -194,7 +194,7 @@ stay behind the switch regardless.
 | ~~P2~~ | task snooze | FUB, Wise Agent | SHIPPED 2026-12-09: snooze dropdown (later-today/tomorrow/next-week) on task rows. Deliberate semantics: snooze = reschedule dueDate (no new column - avoids the drifted-migration path; trade-off: original due date not preserved) |
 | P3 | voicemail transcription | FUB, LionDesk | voice stack is TTS-only today |
 | P3 | canvas template editor | GHL, Canva-class | generator exists (super-tier); editing does not |
-| verify | inbox composer/reply send path | all | thread list verified |
+| verify | inbox composer/reply send path | all | SHIPPED 2026-12-15: POST /api/inbox + per-message reply composer (provider dispatch = later integration) |
 | verify | CAN-SPAM unsubscribe in sent mail | all | branding infra exists |
 
 ### Correction note (2026-12-09)
