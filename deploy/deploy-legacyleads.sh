@@ -16,6 +16,9 @@ fi
 
 BK=/tmp/legacyleads-backup-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$BK"
+# Preserve .env so rollback can restore it (the cat > .env rewrite below would
+# otherwise destroy the only copy — /tmp is also wiped on reboot).
+[ -f .env ] && cp .env "$BK/.env" 2>/dev/null || true
 for f in .next server.js middleware.ts static public node_modules prisma; do
   [ -e "$f" ] && mv "$f" "$BK/" 2>/dev/null || true
 done
