@@ -75,7 +75,7 @@ interface GrabContextValue {
 const GrabContext = createContext<GrabContextValue | null>(null);
 
 /** Outside the provider (e.g. storybook/tests) fall back to inert no-ops so
- * cards still render — matches FeatureModeContext's fallback philosophy. */
+ * cards still render. */
 function useGrab(): GrabContextValue {
   return (
     useContext(GrabContext) ?? {

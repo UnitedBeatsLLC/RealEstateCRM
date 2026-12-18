@@ -16,11 +16,6 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-// Competitive-parity switch (owner directive): the nav hides `enhanced` features by
-// default so the product shows competitor parity; flip the switch to reveal them.
-import { FEATURE_REGISTRY } from '@/lib/featureParity';
-import { useFeatureMode } from '@/components/FeatureModeContext';
-import { FeatureModeToggle } from '@/components/FeatureModeToggle';
 
 interface NavLink {
   label: string;
@@ -344,19 +339,10 @@ function SidebarNavInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Competitive-parity filter (owner directive): hide `enhanced` features by default
-  // so the product shows competitor parity; reveal them only when the switch is on.
-  // Unregistered links default to visible (safe — only explicitly-classified
-  // enhancements hide). A group with nothing visible is dropped so we never render
-  // an empty section header.
-  const { mode } = useFeatureMode();
-  const tierByHref = new Map(FEATURE_REGISTRY.map((f) => [f.id, f.tier]));
-  const visibleGroups = GROUPS.map((group) => ({
-    ...group,
-    links: group.links.filter(
-      (link) => !(tierByHref.get(link.href) === 'enhanced' && mode === 'parity'),
-    ),
-  })).filter((group) => group.links.length > 0);
+  // Always show ALL features (owner directive, 2026-12-18): the former
+  // Standard/Advanced feature-mode switch and its tier filter were removed —
+  // every group and link in GROUPS renders unconditionally.
+  const visibleGroups = GROUPS;
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -394,14 +380,6 @@ function SidebarNavInner() {
                         }
                       >
                         <span className="truncate">{link.label}</span>
-                        {/* Enhanced-tier marker: only shown when the switch is ON, so the
-                            revealed "much more" links are visually distinct from the parity
-                            baseline (owner directive: make the flip obvious). */}
-                        {mode === 'enhanced' && tierByHref.get(link.href) === 'enhanced' && (
-                          <span className="rounded-full bg-amber-500/15 px-1 py-0 text-[8px] font-black uppercase text-amber-600">
-                            ✦ advanced
-                          </span>
-                        )}
                         {link.badge && (
                           <span className="rounded-full bg-indigo-500/15 px-1 py-0 text-[8px] font-black uppercase text-indigo-500">
                             {link.badge}
@@ -418,10 +396,6 @@ function SidebarNavInner() {
             </div>
           </div>
         ))}
-        {/* The live "flip a switch" (owner directive): toggles parity <-> enhanced. */}
-        <div className="px-1 pt-3">
-          <FeatureModeToggle />
-        </div>
       </nav>
     </TooltipProvider>
   );
