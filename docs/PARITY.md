@@ -1,3 +1,13 @@
+> **REVERSED — NOT IN FORCE (Robert's ruling, Dec 18, 2026).** Robert ruled:
+> **always show all features, fleet-wide** — no functionality hidden behind a
+> mode switch, tier, toggle, or "advanced" gate. The Standard/Advanced
+> (parity/enhanced) feature-mode switch this document prescribes was REMOVED
+> from RealEstateCRM on Dec 18, 2026 (main `0ff58c1b`, dev/aicrm-line
+> `6febf949`). This document is retained as a historical record only; its
+> prescriptions are not in force. **Do not implement from it.**
+
+---
+
 # PARITY-FIRST — competitor-identical UI doctrine
 
 > Owner directive (Robert, 2026-12-09). This document is the working spec.
