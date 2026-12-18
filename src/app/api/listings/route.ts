@@ -26,15 +26,55 @@ export async function GET(request: NextRequest) {
   const minPrice = searchParams.get('minPrice');
   const maxPrice = searchParams.get('maxPrice');
 
+  const where = {
+    ...(workspaceId && { workspaceId }),
+    ...(status && { status }),
+    ...(propertyType && { propertyType }),
+    ...(minPrice && { listPrice: { gte: parseFloat(minPrice) } }),
+    ...(maxPrice && { listPrice: { lte: parseFloat(maxPrice) } }),
+  };
+
+  // Authenticated workspace callers (the dashboard) get full records.
+  let authed = false;
+  try {
+    const session = await getServerSession(authOptions);
+    if (session) {
+      await requireWorkspaceAccess(session);
+      authed = true;
+    }
+  } catch {
+    authed = false;
+  }
+
+  if (authed) {
+    const listings = await prisma.listing.findMany({
+      where,
+      include: { offers: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return NextResponse.json(listings);
+  }
+
+  // Anonymous callers get the public feed: the published listing fields
+  // only. Internal linkage IDs (seller/buyer contacts, listing/selling
+  // agents, workspace) and offer internals (buyer contact, agent,
+  // workspace, notes) are workspace data and are never served publicly —
+  // the same whitelist discipline as /api/idx and /api/idx/search.
   const listings = await prisma.listing.findMany({
-    where: {
-      ...(workspaceId && { workspaceId }),
-      ...(status && { status }),
-      ...(propertyType && { propertyType }),
-      ...(minPrice && { listPrice: { gte: parseFloat(minPrice) } }),
-      ...(maxPrice && { listPrice: { lte: parseFloat(maxPrice) } }),
+    where,
+    select: {
+      id: true, mlsNumber: true, status: true, listPrice: true,
+      soldPrice: true, address: true, city: true, state: true, zip: true,
+      bedrooms: true, bathrooms: true, squareFeet: true, lotSize: true,
+      yearBuilt: true, propertyType: true, description: true, photos: true,
+      virtualTourUrl: true, listDate: true, soldDate: true,
+      daysOnMarket: true, commissionBps: true, buyerConcessionBps: true,
+      mlsSource: true, mlsOrganizationId: true, listAgentMlsId: true,
+      createdAt: true, updatedAt: true,
+      offers: {
+        select: { id: true, amount: true, status: true, createdAt: true },
+      },
     },
-    include: { offers: true },
     orderBy: { createdAt: 'desc' },
   });
   return NextResponse.json(listings);
