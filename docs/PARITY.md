@@ -1,3 +1,5 @@
+> **CORRECTION — Dec 18, 2026, 22:21 EST (Robert's ruling, reversing the banner below):** Robert reversed the always-show removal the same evening it landed: "actually put that rule back, all ui should have simple and advanced mode." Simple/Advanced mode is the standing rule again, so the REVERSED banner below is itself reversed — this document's doctrine is in force again as the Simple/Advanced mode doctrine. The banner is retained for history under Procedure #4 (contradictions propagate visibly; nothing is silently overwritten). The Simple/Advanced restoration build is staged in the RealEstateCRM lane queue behind the goal's Dec 20 items.
+
 > **REVERSED — NOT IN FORCE (Robert's ruling, Dec 18, 2026).** Robert ruled:
 > **always show all features, fleet-wide** — no functionality hidden behind a
 > mode switch, tier, toggle, or "advanced" gate. The Standard/Advanced

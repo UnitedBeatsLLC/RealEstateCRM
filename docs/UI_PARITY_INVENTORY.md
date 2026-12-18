@@ -1,3 +1,5 @@
+> **CORRECTION — Dec 18, 2026, 22:21 EST (Robert's ruling, reversing the banner below):** Robert reversed the always-show removal the same evening it landed: "actually put that rule back, all ui should have simple and advanced mode." Simple/Advanced mode is the standing rule again, so the RETIRED banner below is superseded on that point — this inventory is back in force as the map of the surface the restored Advanced mode exposes. The banner is retained for history under Procedure #4 (contradictions propagate visibly; nothing is silently overwritten). The Simple/Advanced restoration build is staged in the RealEstateCRM lane queue behind the goal's Dec 20 items.
+
 > **RETIRED — NOT IN FORCE (Robert's ruling, Dec 18, 2026).** This inventory
 > catalogued the parity/enhanced feature-tier surface for the Standard/Advanced
 > feature-mode switch. Robert ruled on Dec 18, 2026: **always show all
