@@ -125,6 +125,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="text-[10px] text-muted-foreground uppercase tracking-widest text-center font-bold">
             Version {getProjectVersion()}
           </div>
+          <div className="text-[10px] text-muted-foreground text-center">
+            Built by{' '}
+            <a
+              href="https://unitedbeats.org"
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-foreground"
+            >
+              United Beats Technology Company
+            </a>
+          </div>
         </div>
       </aside>
 
