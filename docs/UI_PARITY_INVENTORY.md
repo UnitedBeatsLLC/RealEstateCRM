@@ -1,3 +1,14 @@
+> **RETIRED — NOT IN FORCE (Robert's ruling, Dec 18, 2026).** This inventory
+> catalogued the parity/enhanced feature-tier surface for the Standard/Advanced
+> feature-mode switch. Robert ruled on Dec 18, 2026: **always show all
+> features, fleet-wide** — the switch was removed the same day (main
+> `0ff58c1b`, dev/aicrm-line `6febf949`), and docs/PARITY.md +
+> docs/UI_PARITY.md carry REVERSED banners recording the reversal. This
+> inventory is retained as a historical record only. **Do not implement
+> from it.**
+
+---
+
 # UI Parity Inventory — living element map
 
 > Per `docs/UI_PARITY.md` rule 5 ("Inventory before interface"): no surface is declared parity
