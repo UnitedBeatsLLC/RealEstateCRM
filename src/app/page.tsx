@@ -148,6 +148,19 @@ export default function Home() {
           </Link>
         </div>
       </section>
+      <footer className="border-t border-border">
+        <div className="mx-auto max-w-7xl px-4 py-6 md:px-6 lg:px-8 text-center text-xs text-muted-foreground">
+          Built by{' '}
+          <a
+            href="https://unitedbeats.org"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-foreground"
+          >
+            United Beats Technology Company
+          </a>
+        </div>
+      </footer>
     </main>
   );
 }
