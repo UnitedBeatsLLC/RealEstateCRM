@@ -20,6 +20,16 @@ const nextConfig: NextConfig = {
   // Keep submodule apps out of the main bundle — they are independent
   // projects mounted as git submodules, not Next.js route groups.
   outputFileTracingRoot: path.join(__dirname),
+  // v0.67.167 — never trace a stale node_modules backup into standalone.
+  // A `node_modules.bak-<pid>` staging leftover is not a dependency, but the
+  // file tracer walks everything under outputFileTracingRoot and copies it
+  // into `.next/standalone/`. Observed 2026-12-19: the ENOSPC death during
+  // standalone packaging was the tracer copying
+  // `node_modules.bak-230543/next/next-swc-fallback/.../next-swc.win32-x64-msvc.node`
+  // into the deploy artifact. Same class as the known node_modules.bak staging trap.
+  outputFileTracingExcludes: {
+    '*': ['**/node_modules.bak*/**'],
+  },
   // v0.67.138 — React #310 trigger-B fix (cross-lane E2E, 2026-12-08).
   // The #310 storm on dashboard pages traced to legacy SERVER-SIDE redirect() stubs:
   // 15 pages (settings/*, chat, marketing/text-codes, reporting/analytics,
