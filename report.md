@@ -221,11 +221,74 @@ count #310), then either check the P2 box or record the lever as another measure
 
 ---
 
+
+---
+
+## P0 BLOCKER (2026-12-19) — C: is 100% full
+
+**Verified:** `Get-PSDrive C` reports **0 bytes free** (Used 3725.91 GB, Free 0). Every build,
+packaging step, and heavyweight I/O operation is now failing or crawling.
+
+**What this blocked:** the local measurement of the React #310 `key={active}` lever. The
+measurement path itself was proven working first:
+
+| Step | Result |
+|---|---|
+| Local `next dev -p 3106` (PID 108896) | **Ready in 5.0s (verified)** |
+| NextAuth login to local (universal admin, `%TEMP%` break-glass creds match `AUTH_UNIVERSAL_*`) | **HTTP 200 (verified)** |
+| `next build` compile (Turbopack) | **Compiled successfully in 3.4min (verified)** |
+| `next build` TypeScript | **Finished in 102s (verified)** |
+| `next build` static generation | **140/140 pages (verified)** |
+| `next build` standalone packaging | **FAILED — ENOSPC** |
+| Dev-compile of `/dashboard/settings` | **wedged** (CPU frozen at 280.6s) — killed |
+
+**Side finding (verified) — packaging bug, same class as the known `node_modules.bak` staging trap:**
+the build's file tracer is copying `node_modules.bak-230543` into `.next/standalone/`
+(`next-swc-fallback/.../next-swc.win32-x64-msvc.node` was the ENOSPC victim). A stale
+node_modules backup must never be traced into the deploy artifact. See
+`tmp-build.err.log` for the verbatim trace.
+
+**Space measured inside this repo (verified, node `du`):**
+
+| Path | Size | Reclaimable? |
+|---|---|---|
+| `.next.bak-20261205-172039` | **4.16 GB** | Yes — 14-day-old build backup |
+| `node_modules.bak-230543` | **0.99 GB** | Yes — stale staging backup |
+| `.next/standalone` | **0.94 GB** | Yes — partial FAILED copy from this cycle |
+| `.next` | 1.26 GB | No — current build output |
+| `node_modules` | 0.92 GB | No — live deps |
+| `apps/` (submodules) | 5.31 GB | Not without subapp review |
+
+**~6.1 GB of stale backups are reclaimable inside this project — but that is a rounding
+error against 3.7 TB.** The bulk of the disk is consumed OUTSIDE this repo (system-level
+scan of `AppData` / `workspace` timed out at 300s under the full-disk I/O degradation).
+
+**NOT DONE — proposed, per the resource-hygiene rule ("propose resource-management actions
+before taking them") and because deletion outside/inside can be destructive (T3):**
+
+1. **Robert / system triage:** identify what holds the 3.7 TB on C:. This is the real fix.
+2. **Agent (when authorized):** remove the three stale backups above (~6.1 GB) to restore
+   enough headroom for one build cycle. `node -e` + `fs` unlink (not PowerShell `Remove-Item`,
+   which tool-aborts on this box).
+3. **Agent (code fix, T0-safe):** exclude `node_modules.bak*` from the Next.js file tracer /
+   deploy packager so a stale backup can never be traced into `.next/standalone` again.
+
+**Impact on the React #310 P2:** the lever (`key={active}`, commit `4f245bde`) is applied,
+tsc-clean, AND **build-compile-clean (verified above)**. The #310 rate re-measurement is
+blocked on disk space — the tab-click probe (`scripts/cdp-click-tabs.mjs`) is the right
+vehicle (read-only, captures per-click exceptions) and the auth path to local is proven.
+
+---
 ## Next actions
 
-1. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest urgency.
-2. **Robert:** confirm canonical v3 artifact for STOP-2 (`33c2adec…`) and the fate of `prompt-cycle.txt`.
-3. **Robert:** rule on STOP-3 (`.gitmodules` aicrm URL).
-4. **Agent (next tick):** finish the React #310 `key={active}` measurement on the local :3106
-   dev server (N isolated modals+tabs runs, count #310), then either check the P2 box or record
-   the lever as measured-dead. Then resume the competitive element audit (needs product evidence).
+1. **Robert (P0 — blocks everything):** C: has **0 bytes free** (3.7 TB used). System-level
+   triage to find the consumer; then authorize the ~6.1 GB stale-backup cleanup in this repo.
+2. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest security urgency.
+3. **Robert:** confirm canonical v3 artifact for STOP-2 (`33c2adec`) and the fate of `prompt-cycle.txt`.
+4. **Robert:** rule on STOP-3 (`.gitmodules` aicrm URL).
+5. **Agent (T0, no disk needed):** exclude `node_modules.bak*` from the Next.js file tracer /
+   deploy packager so a stale backup can never be traced into `.next/standalone` again.
+6. **Agent (once disk has headroom):** run `scripts/cdp-click-tabs.mjs http://127.0.0.1:3106`
+   N times, count React #310 per click, then either check the P2 box or record the
+   `key={active}` lever as measured-dead.
+7. **Agent:** resume the competitive element audit (needs real product evidence or a ruling).
