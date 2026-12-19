@@ -279,16 +279,62 @@ blocked on disk space — the tab-click probe (`scripts/cdp-click-tabs.mjs`) is 
 vehicle (read-only, captures per-click exceptions) and the auth path to local is proven.
 
 ---
+
+---
+
+## Cycle 2026-12-19T14:30Z — P0 RESOLVED + key={active} MEASURED (6/6 clean)
+
+**Disk P0 cleared (verified):** C: went from **0 bytes free** to **75.83 GB free** between
+cycles. Whatever reclaimed it (owner or a background sweep) unblocked builds and measurement.
+The ~6.1 GB of stale backups in this repo (`.next.bak-20261205` 4.16 GB, `node_modules.bak-230543`
+0.99 GB, partial `.next/standalone` 0.94 GB) are still there and still proposed for cleanup —
+no longer urgent.
+
+**Measurement completed (verified):** the `key={active}` lever's exact trigger path, via
+`scripts/cdp-click-tabs.mjs` against local `next dev :3106` with the new panel mount code.
+
+| Metric | Result |
+|---|---|
+| Isolated runs | **6** |
+| Runs with any #310 / exception / console error | **0** |
+| Verdict per run | **ALL TAB CLICKS CLEAN** |
+| Tabs clicked per run | 10/11 (Branding, Team, Email, Voice, MCP, AI Memory, Folder, Lead Routing, Lead & MLS, AI Model Keys) |
+| Tab NOT clicked | "Universal Sector & Language" — probe `includes()` label match fails |
+| Environment | local `next dev` :3106 (NOT prod) |
+| Vehicle | tab-clicks only (NOT the full `cdp-interact-audit` modals+tabs) |
+
+**Baseline for comparison:** the TODO P2 recorded ~33-50% dirty runs on this class of
+trigger via the broader interact-audit. 6/6 clean is a strong positive signal on the lever's
+exact path. If the true rate were still 50%/run, P(6/6 clean) = 1.6%; at 33%, = 9%.
+
+**What this does NOT establish:**
+
+- Not production (dev mode, different bundle/compile path).
+- Not the full interact-audit vehicle (modals + search + submit gates not exercised).
+- The "Universal Sector & Language" tab was never clicked — a probe label-match gap,
+  not a product defect. Worth a one-line probe fix later.
+
+**P2 box left UNCHECKED** — the TODO now says: treat as strong positive signal on the exact
+lever path; re-run `cdp-interact-audit.mjs` against prod post-deploy before closing.
+
+**Also this cycle:**
+
+- `scripts/cdp-click-tabs.mjs` gained a `.env` fallback for the universal-admin creds
+  (`%TEMP%` break-glass files get swept by temp cleanup — hit mid-measurement). Values never
+  logged or written anywhere else.
+- Local auth path to `/dashboard/settings` is **proven**: NextAuth login 200, settings 200,
+  tab clicks registered (see dev log POSTs).
+- Cron churn continues (9th+ loss this session); re-armed as `2fad6489`.
+
+---
 ## Next actions
 
-1. **Robert (P0 — blocks everything):** C: has **0 bytes free** (3.7 TB used). System-level
-   triage to find the consumer; then authorize the ~6.1 GB stale-backup cleanup in this repo.
-2. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest security urgency.
-3. **Robert:** confirm canonical v3 artifact for STOP-2 (`33c2adec`) and the fate of `prompt-cycle.txt`.
-4. **Robert:** rule on STOP-3 (`.gitmodules` aicrm URL).
-5. **Agent (T0, no disk needed):** exclude `node_modules.bak*` from the Next.js file tracer /
-   deploy packager so a stale backup can never be traced into `.next/standalone` again.
-6. **Agent (once disk has headroom):** run `scripts/cdp-click-tabs.mjs http://127.0.0.1:3106`
-   N times, count React #310 per click, then either check the P2 box or record the
-   `key={active}` lever as measured-dead.
-7. **Agent:** resume the competitive element audit (needs real product evidence or a ruling).
+1. **Robert:** resolve STOP-1 (secret rotation + vault migration) - highest security urgency.
+2. **Robert:** confirm canonical v3 artifact for STOP-2 (33c2adec) and the fate of prompt-cycle.txt.
+3. **Robert:** rule on STOP-3 (.gitmodules aicrm URL).
+4. **Robert (low urgency now):** authorize the ~6.1 GB stale-backup cleanup (.next.bak-20261205,
+   node_modules.bak-230543, partial .next/standalone) - disk P0 cleared, so this is hygiene.
+5. **Agent (post-deploy):** re-run cdp-interact-audit.mjs against prod to close the
+   React #310 P2 on the broader vehicle; also fix the probe label match for
+   Universal Sector and Language so all 11 tabs get clicked.
+6. **Agent:** resume the competitive element audit (needs real product evidence or a ruling).
