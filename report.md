@@ -1,0 +1,138 @@
+# report.md — Cycle Report & Transition Record
+
+> Owner-directed landing spot for transition records, cycle deltas, and blockers.
+> Claims are labeled **verified** / **reported** / **proposed** / **unknown**.
+
+---
+
+## PROMPT ADOPTION v3 — Transition (2026-12-19)
+
+Owner directive (queued by the owning side chat): *caught-up.done has been reset; next cycle runs the
+transition catch-up (1 get caught up, 2 sync merge, 3 builder loop). prompt-cycle.txt is now the
+canonical builder prompt v3 (One UI by Default — Robert's Dec 18 FINAL ruling 22:41), SHA-256
+`33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340`. Record the transition in
+report.md.*
+
+### 1. Caught up — DONE (**verified**)
+
+Read this pass: `HANDOFF.md` (v0.67.108–113 entries, pi lane), `TODO.md` (v0.67.167 shipped +
+open P2 React #310), `MEMORY.md` (architecture traits, money-path guardrails, test discipline),
+`VERSION.md` (**0.67.167**), `BUILDER-PROMPT.md`, git log/status, submodule state.
+
+State at entry:
+- Branch `main`, was **behind 1** on origin.
+- Local uncommitted: `.gitmodules`, `apps/leadg`, `apps/prototype`, 4 untracked `tmp-*` files.
+- No `report.md`, no `prompt-cycle.txt`, no `caught-up.done` marker existed in the repo.
+
+### 2. Sync merge — PARTIAL (see STOPs below)
+
+**Merged (verified):** fast-forwarded `main` `4a2f0aee` → `33e595ed`
+(`Append canonical builder prompt v3 section to BUILDER-PROMPT.md - 2026-12-18`, +105 lines).
+No conflict on the pull. `git status` now `## main...origin/main` (even) before local commits.
+
+**Committed this cycle (verified):** see "Deltas" below.
+
+### 3. Builder loop — RESUMED next cycle
+
+Loop scheduled every 30m (see "Loop" below). Feature/QA work resumes on the next tick.
+
+---
+
+## STOPs — recorded plainly, NOT force-resolved
+
+Per the owner directive: *"If a conflict appears, STOP on it and record it plainly in report.md;
+do not force-resolve it."*
+
+### STOP-1 (P0, SECURITY) — live secrets tracked in `apps/leadg` git history
+
+**Location only, no values reproduced anywhere (per the secrets rule):**
+`apps/leadg/.env.production.local` — **tracked** in the leadg submodule (`git ls-files` confirms),
+with **3 commits** of history touching it.
+
+Key names present (**verified** via key-name-only scan; values never read into chat/memory/report):
+`DATABASE_URL`, `REDIS_PASSWORD`, `OPENAI_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
+`TWILIO_PHONE_NUMBER`, `ELEVENLABS_API_KEY`, `PLAYHT_API_KEY`, `PLAYHT_USER_ID`, `CARTESIA_API_KEY`,
+`DEEPGRAM_API_KEY`, `SENDGRID_API_KEY`, `SMTP_PASS`, `NEXTAUTH_SECRET`, plus non-secret config.
+
+**This is a standing violation of the ladder rule ("Secrets never go into repo files").**
+A working-tree modification of this file is also uncommitted in the submodule right now — left
+in place, not stashed, not discarded, not committed.
+
+**Required owner action (cannot be done by the agent — credentials/billing/rotation class):**
+1. Migrate the values to Bitwarden.
+2. **Rotate every secret named above** (they are exposed in git history).
+3. Untrack the file (`git rm --cached`) and gitignore it in the leadg submodule.
+
+### STOP-2 (P1) — prompt-hash mismatch: on-disk text ≠ owner-asserted v3 hash
+
+| Artifact | Size | SHA-256 | Matches? |
+|---|---|---|---|
+| Owner directive v3 | — | `33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340` | (target) |
+| `prompts.txt` (this repo) | 13,270 bytes | `72d66f0d21af20a4a108451a16368913dd87c227ca89f9325707c51a015aede6` | **NO** |
+| v2 (recorded in `BUILDER-PROMPT.md:5`) | 13,170 bytes | `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04` | **NO** |
+
+Also (**verified**):
+- `prompt-cycle.txt` **does not exist** anywhere in the repo. The owner directive names it as the
+  canonical builder prompt file; the repo's actual carriers are `prompts.txt` and `BUILDER-PROMPT.md`.
+- `BUILDER-PROMPT.md` contains **two** copies of the directive body:
+  - line 61 — *"Parity-First, **Always-Show** (Robert's Dec 18 ruling …)"* ← the **superseded**
+    Dec 18 *morning* ruling;
+  - line 166 — *"Parity-First, **One UI by Default** (Robert's Dec 18 FINAL ruling, 22:41 …)"* ← the
+    **correct** FINAL ruling.
+
+**Interpretation (proposed, not acted on):** the file that landed on origin (`33e595ed`) appended a
+section labeled "v3" but the surrounding provenance still cites the v2 hash, and one embedded copy
+still carries the retired always-show text. Either the hash in the owner directive refers to a
+byte-exact file not present in this repo, or the on-disk text drifted during the append.
+
+**Not force-resolved.** Awaiting Robert: which byte-exact artifact is canonical, and whether
+`prompts.txt` / `BUILDER-PROMPT.md` should be rewritten to match `33c2adec…`.
+
+### STOP-3 (P1) — `.gitmodules` URL repoint looks wrong
+
+Uncommitted local change repoints the `apps/aicrm` submodule:
+
+- from `https://github.com/RealEstateCRMLLC/aicrm.git`
+- to   `https://github.com/RealEstateCRMLLC/RealEstateCRM.git`
+
+`RealEstateCRM.git` is the **parent monorepo's own name** — pointing the aicrm submodule at it
+would break the submodule (self-reference / wrong target). Left **uncommitted**. Not merged,
+not reverted. Awaiting Robert: is this an intentional rename, or an accidental edit?
+
+---
+
+## Deltas this cycle (verified)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Loop job scheduled | **verified** | cron `69db2e17`, `*/30 * * * *` (29m rounded → 30m; `*/29` skews at the hour wrap) |
+| Origin pull/merge | **verified** | FF `4a2f0aee` → `33e595ed`, clean |
+| `apps/prototype` pointer | **verified** | `95468bf` → `75ed787` ("chore: tracked DB state sync", Robert's own commit, 36KB sqlite snapshot) |
+| `apps/leadg` pointer | **verified** | `29b3eff` → `01fc969` ("style: prettier line-wrap of cookie check", cosmetic) |
+| Secrets exposure | **verified** | STOP-1 above |
+| Prompt-hash mismatch | **verified** | STOP-2 above |
+| `.gitmodules` repoint | **verified** | STOP-3 above |
+
+Untracked `tmp-*` scratch files (`tmp-append-cycle6.cjs`, `tmp-diff-rebased.txt`,
+`tmp-diff-reviewed.txt`, `tmp-t1-push-record.cjs`) left in place — not deleted (nondestructive
+hygiene), not committed (not deliverable).
+
+---
+
+## Loop
+
+- Interval request: `29m` → **rounded to `30m`** (`*/30 * * * *`) so fires stay evenly spaced;
+  `*/29` skews at the hour wrap.
+- Job id: `69db2e17` (recurring). Note: earlier jobs from this session (`a64f4fba`, `2994f4b8`,
+  `a6fa4fba`) did not persist across turns — the scheduler state appears session-scoped and was
+  reset when the loop prompt was re-delivered. If ticks stop firing, re-issue `/loop 29m <prompt>`.
+
+---
+
+## Next actions
+
+1. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest urgency.
+2. **Robert:** confirm canonical v3 artifact for STOP-2 (`33c2adec…`) and the fate of `prompt-cycle.txt`.
+3. **Robert:** rule on STOP-3 (`.gitmodules` aicrm URL).
+4. **Agent (next tick):** builder loop resumes — parity-first One UI by Default audit against the
+   Dec 18 22:41 ruling, then CDP/Muse.ai dual sweep once the prompt-hash question is settled.
