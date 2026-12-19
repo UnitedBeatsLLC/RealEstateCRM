@@ -189,10 +189,43 @@ sales calls) or a ruling on how to source it; **not actionable by the agent alon
 
 ---
 
+## Cycle 2026-12-19T13:30Z — React #310 `key={active}` lever applied (UNMEASURED)
+
+**Target (TODO P2):** intermittent Minified React #310 on `/dashboard/settings/branding`,
+thrown by the interact-audit modals+tabs exercise at ~33-50% of isolated runs. Framework race
+(App Router/React dispatcher). Two prior userland levers were measured DEAD — do not retry:
+startTransition batching = neutral (3/6); `router.replace` URL sync = WORSE (2/10).
+
+**Lever applied (this cycle):** `key={active}` on the tab-panel wrapper in
+`src/components/dashboard/SettingsTabs.tsx` (panel div, now line 344) to force a clean fiber
+mount per tab, so a tab flip cannot reconcile the new panel hooks against the previous tab's
+fiber tree. Comment cites the lever and the two measured-dead ones.
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **exit 0 (verified)** |
+| TODO.md record | **APPLIED / UNMEASURED** — box left unchecked |
+| Commit | `4f245bde` (settings + TODO only; STOPs held) |
+| Push | **verified** `50117a3d..4f245bde` |
+| #310 rate re-measurement | **NOT DONE this cycle** |
+
+**Measurement path started, not yet completed:** local `next dev -p 3106` (PID 108896) is up
+"Ready in 5.0s" but the first `/` compile was still in flight at cycle end. Local admin is
+`admin@excellegacy.com` (seed) — NOT the `%TEMP%` prod-admin creds the audit scripts use, so
+the existing `scripts/cdp-probe-tab.mjs` / `cdp-interact-audit.mjs` may need a local-cred path
+or a seeded password before they can drive the local surface. **Do not claim the #310 rate
+changed until the interact-audit (or an equivalent N-run tab-flip probe) has been re-run.**
+
+**Next leg:** finish the local measurement (N isolated runs of the modals+tabs exercise,
+count #310), then either check the P2 box or record the lever as another measured-dead one.
+
+---
+
 ## Next actions
 
 1. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest urgency.
 2. **Robert:** confirm canonical v3 artifact for STOP-2 (`33c2adec…`) and the fate of `prompt-cycle.txt`.
 3. **Robert:** rule on STOP-3 (`.gitmodules` aicrm URL).
-4. **Agent (next tick):** builder loop resumes — parity-first One UI by Default audit against the
-   Dec 18 22:41 ruling, then CDP/Muse.ai dual sweep once the prompt-hash question is settled.
+4. **Agent (next tick):** finish the React #310 `key={active}` measurement on the local :3106
+   dev server (N isolated modals+tabs runs, count #310), then either check the P2 box or record
+   the lever as measured-dead. Then resume the competitive element audit (needs product evidence).
