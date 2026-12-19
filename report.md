@@ -157,6 +157,38 @@ set) — that is the next builder-loop leg.
 
 ---
 
+---
+
+## Cycle 2026-12-19T13:00Z — Builder loop: doc-drift sweep (mode machinery)
+
+**Finding (verified):** the code matches the One-UI-by-Default ruling (no mode system), but four
+guidance docs still described the removed machinery as **live**.
+
+| Claim | Reality (verified 2026-12-19) |
+|---|---|
+| `src/lib/ui-mode.ts` is "the single source of truth" | **does not exist** in the tree |
+| `src/lib/featureParity.ts` `FEATURE_REGISTRY` is "the live registry" | **does not exist** in the tree |
+| `FeatureModeToggle` is "the live UI switch" in the sidebar | **0 hits** in `src/` |
+| `data-ui-tier="innovation"` sections unmount in parity mode | **0 hits** anywhere |
+| `UI_FEATURE_MODE` / `UI_MODE` env governs visibility | **0 hits** in `src/` |
+
+**Delta applied (verified):** flagged each stale section as SUPERSEDED under Procedure #4
+(retained history, nothing silently overwritten):
+
+- `COMPETITIVE_PARITY.md` — banner at top; competitor-catalog homework remains valid
+- `docs/PARITY.md` — "Mode architecture" section marked removed
+- `docs/UI_PARITY.md` — mechanism section + both artifact-table rows corrected
+- `docs/UI_PARITY_INVENTORY.md` — `FLAGGED` legend, Wave 4 note, Wave 6 claim corrected
+
+`HANDOFF.md` and `CHANGELOG.md` left untouched — historical logs, not current guidance.
+Committed `a17c6673`, pushed. No behavior change (docs only).
+
+**Next leg:** the competitive element audit itself — filling `COMPETITIVE_PARITY.md`'s blank
+competitor columns from real product evidence. That leg needs product access (competitor trials /
+sales calls) or a ruling on how to source it; **not actionable by the agent alone**.
+
+---
+
 ## Next actions
 
 1. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest urgency.
