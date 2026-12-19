@@ -337,7 +337,14 @@ export default function SettingsTabs({
         </div>
 
         {/* Active inline configuration panel */}
-        <div className="rounded-xl border border-border bg-background p-5 space-y-5">
+        {/* key={active} — P2 React #310 lever (TODO, untried as of v0.67.167): force a clean
+            fiber mount per tab so a tab flip cannot reconcile the new panel's hooks against
+            the previous tab's fiber tree. Small and cheap; do not confuse with the two
+            measured-dead levers above (startTransition, router.replace). */}
+        <div
+          key={active}
+          className="rounded-xl border border-border bg-background p-5 space-y-5"
+        >
           <div className="flex items-start justify-between gap-3 border-b border-border/50 pb-4">
             <div>
               <h2 className="text-lg font-bold flex items-center gap-2">
