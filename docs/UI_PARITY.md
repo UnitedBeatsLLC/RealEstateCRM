@@ -79,6 +79,13 @@ settings, mobile shell, white-label branding).
 
 ## The mechanism (how "flip a switch" works)
 
+> **SUPERSEDED MECHANISM — Dec 18 2026, 22:41 (Robert's FINAL ruling, One UI by Default).**
+> The switch mechanism described below is **removed from the product**. `src/lib/ui-mode.ts` and
+> `src/lib/featureParity.ts` do not exist in the tree (verified 2026-12-19), `FeatureModeToggle` is
+> gone from the sidebar, and no feature is hidden behind a mode gate. One interface holds every
+> capability; organize with tabs, sections, anchors, ordering. Retained below as historical record
+> under Procedure #4.
+
 - `src/lib/ui-mode.ts` is the single source of truth:
   - `getUiMode()` → `'parity' | 'innovation'`, **default `'parity'`** (honest default: parity is
     what shows if nothing is configured).
@@ -127,8 +134,8 @@ The parity program spans four artifacts; keep them in their lanes so they never 
 | `docs/UI_PARITY.md` (this file) | The doctrine + program status + rules | shared |
 | `docs/UI_PARITY_INVENTORY.md` | **Element-level** waves, measured from source (7-field taxonomy rows) | pi lane |
 | `docs/PARITY.md` | **Surface-level** matrix (Leads, Deals/pipeline, Campaigns rows) | parallel lane |
-| `COMPETITIVE_PARITY.md` (repo root) | **Registry-driven catalog** — every feature from the live `FEATURE_REGISTRY`, with competitor cells deliberately blank until real product evidence fills them (the "homework" artifact) | parallel lane |
-| `src/lib/ui-mode.ts` + `src/lib/featureParity.ts` | The switch mechanism (bridged: `UI_MODE=innovation` → `enhanced`, canonical-wins semantics; `FeatureModeToggle` is the live UI switch) | shared |
+| `COMPETITIVE_PARITY.md` (repo root) | **Registry-driven catalog** — feature rows plus competitor cells deliberately blank until real product evidence fills them (the "homework" artifact). Note: it was formerly grounded in `featureParity.ts` `FEATURE_REGISTRY`; that module is removed, so the catalog is a standalone document now | parallel lane |
+| `src/lib/ui-mode.ts` + `src/lib/featureParity.ts` | **REMOVED** (Dec 18 2026 22:41 One-UI-by-Default ruling) — files no longer exist in the tree; no switch mechanism, no `FeatureModeToggle` | n/a |
 
 Reconciliation rules: element rows live in the inventory, surface summaries in the matrix,
 registry-level feature catalog in COMPETITIVE_PARITY.md; all three must agree where they

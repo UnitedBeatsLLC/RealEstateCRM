@@ -1,5 +1,14 @@
 # Competitive Parity Catalog
 
+> **SUPERSEDED MECHANISM — Dec 18 2026, 22:41 (Robert's FINAL ruling, One UI by Default).**
+> The two-tier Standard/Advanced switch this document describes is **removed**. There is no
+> `src/lib/featureParity.ts`, no `src/lib/ui-mode.ts`, and no `FeatureModeToggle` in the
+> sidebar — verified absent from the tree on 2026-12-19. Nothing is hidden behind an Advanced
+> gate; one interface holds every capability. Retained below as historical record under
+> Procedure #4 (contradictions propagate visibly; nothing is silently overwritten).
+> **The competitor-element catalog itself remains the homework** — fill the competitor columns
+> from real product evidence; that work is still live and valid.
+
 > Grounded in the real `src/lib/featureParity.ts` `FEATURE_REGISTRY` (the live
 > `FeatureModeToggle` in the dashboard sidebar reads exactly this). **Competitor
 > columns are intentionally blank** — this catalog will not invent what a competitor

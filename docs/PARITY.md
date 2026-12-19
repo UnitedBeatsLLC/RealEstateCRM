@@ -48,6 +48,14 @@ Scope: **responsive web first** (mobile app later phase, same doctrine).
 
 ## Mode architecture
 
+> **SUPERSEDED MECHANISM — Dec 18 2026, 22:41 (Robert's FINAL ruling, One UI by Default).**
+> The dual-mode architecture described below is **removed from the product**. `src/lib/featureParity.ts`
+> and `src/lib/ui-mode.ts` do not exist in the tree (verified 2026-12-19), `FeatureModeToggle` is gone,
+> and no `data-ui-tier="innovation"` unmounting happens anywhere. Nothing is hidden behind an Advanced
+> gate — one interface holds every capability, organized by tabs/sections/ordering. A Simple/Advanced
+> split is a named, per-surface exception ruled by Robert; never a blanket mode system, never a
+> feature-flag or tier gate. Retained below as historical record under Procedure #4.
+
 ### Dual implementations — reconciliation (2026-12-09)
 
 The doctrine shipped twice in parallel lanes: `src/lib/featureParity.ts`

@@ -29,8 +29,11 @@
 
 Status legend (one per element):
 - `PARITY` — the competitor-standard slot exists and renders by default.
-- `FLAGGED` — capability is unique-to-us or superior; kept built and tested, hidden by default
-  behind the UI switch (`src/lib/ui-mode.ts`) per the standing directive.
+- `FLAGGED` — capability is unique-to-us or superior; kept built and tested. (Historical note: this
+  legend once said "hidden by default behind the UI switch (`src/lib/ui-mode.ts`)". That switch is
+  **removed** per the Dec 18 2026 22:41 One-UI-by-Default ruling — the file no longer exists, and
+  nothing is hidden behind a mode gate. Flagged items now render on the one surface like everything
+  else; the tag marks them as ours-beyond-competition for copy/positioning purposes only.)
 - `MISSING` — a competitor-standard slot we lack; must be built (never silently absent).
 - `NOT-ADOPTED` — deliberately not matched, with the reason recorded.
 
@@ -230,8 +233,9 @@ Sources: `campaigns/page.tsx` (64 ln), `marketing/page.tsx` (246 ln), `social/pa
 
 **Wave 4 totals:** PARITY 7 · FLAGGED 1+ (creative suite as one cluster) · **MISSING 0**.
 **Fifth consecutive zero-gap wave.** `VERIFY:` competitor funnel-builder depth (kvCORE landing
-pages vs ours) live. NOTE: the live FeatureModeToggle (v0.67.159+, lane-shipped) is the
-runtime switch for these FLAGGED clusters — parity presentation ↔ enhanced tier, per doctrine.
+pages vs ours) live. NOTE: the FeatureModeToggle that once gated these FLAGGED clusters is
+**removed** per the Dec 18 2026 22:41 One-UI-by-Default ruling — the clusters render on the one
+surface like everything else; `FLAGGED` now marks them as ours-beyond-competition only.
 
 ## Wave 5 — Reporting & Analytics — MEASURED 2026-12-09
 
@@ -279,9 +283,9 @@ domains" — source reality is **11**. Count fixed in this wave (honesty/measure
 
 **Wave 6 totals:** PARITY 7 · FLAGGED 6 · **MISSING 0**. **Seventh consecutive zero-gap wave.**
 All eleven settings domains inventoried; unique clusters (AI Memory, MCP, Folder Monitoring,
-Sector pack, AI Model Keys, Voice accent) stay behind the FeatureModeToggle per doctrine.
-`VERIFY:` competitor white-label depth (kvCORE/BoomTown white-label packages vs our 8 branding
-fields) live with owner's competitor logins.
+Sector pack, AI Model Keys, Voice accent) render on the one surface like everything else
+(`FLAGGED` is a copy/positioning tag only — the FeatureModeToggle is removed per the Dec 18
+2026 22:41 One-UI-by-Default ruling).
 
 ## Wave 7 — Mobile shell — MEASURED 2026-12-10
 
