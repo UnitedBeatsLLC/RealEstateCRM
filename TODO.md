@@ -52,12 +52,18 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       TRIED AND MEASURED (see v0.67.135-137 CHANGELOG): startTransition batching = neutral (3/6
       clean); history.replaceState no-render URL sync = WORSE (2/10 clean — instant tab flips raise
       collision odds). All userland components on the path have fixed hook shapes (audited), so the
-      variable-hook render is the known App Router/React dispatcher race. **Lever applied
-      (v0.67.167, UNMEASURED):** `key={active}` on the tab-panel wrapper (SettingsTabs.tsx panel
-      div) to force clean fiber mounts per tab. `npx tsc --noEmit` exit 0; the #310 rate is NOT
-      yet re-measured — leave this box unchecked until `scripts/cdp-interact-audit.mjs`
-      modals+tabs exercise is re-run. Watch for the framework patch that closes the race
-      upstream. Do NOT re-try the two measured failures (startTransition, router.replace).
+      variable-hook render is the known App Router/React dispatcher race. **Lever applied +
+      MEASURED (v0.67.167):** `key={active}` on the tab-panel wrapper (SettingsTabs.tsx panel
+      div) to force clean fiber mounts per tab. `npx tsc --noEmit` exit 0 and `next build`
+      compiled clean. **Measurement (verified 2026-12-19, local dev :3106, `cdp-click-tabs.mjs`):
+      6/6 isolated runs CLEAN** on the tab-click trigger-A path (10/11 tabs clicked per run,
+      Branding included; "Universal Sector & Language" tab label does not match the probe's
+      includes() test). Historical baseline on this trigger was ~33-50% dirty via
+      `cdp-interact-audit.mjs` modals+tabs (a broader vehicle). Caveats: local dev, not prod;
+      tab-clicks only, not the full interact-audit. Treat as strong positive signal on the
+      exact lever path — re-run `cdp-interact-audit.mjs` against prod post-deploy before
+      closing this P2 entirely. Watch for the framework patch that closes the race upstream.
+      Do NOT re-try the two measured failures (startTransition, router.replace).
 - [x] **v0.67.123 deploy-gate self-recovery**: the recurring `:3105` stale-gate-server squatter now
       heals itself — `deploy/test-gate.sh` reclaims the port when (and only when) the squatter verifiably
       matches its own `next start -p <PORT>`, else still fails closed. Verified live (planted squatter

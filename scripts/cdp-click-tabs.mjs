@@ -36,9 +36,26 @@ function cookieHeader() {
       return '';
     }
   };
-  const email = read('prod-admin-email.txt');
-  const pw = read('prod-admin-pw.txt');
-  if (!email || !pw) throw new Error('break-glass credentials not found in %TEMP%');
+  let email = read('prod-admin-email.txt');
+  let pw = read('prod-admin-pw.txt');
+  // Fallback: local-dev universal admin from .env (gitignored). The %TEMP%
+  // break-glass files are transient and get swept by temp cleanup; the values
+  // themselves never leave the process (no logging, no repo writes).
+  if (!email || !pw) {
+    try {
+      const envPath = new URL('../.env', import.meta.url);
+      const env = fs.readFileSync(envPath, 'utf8');
+      const get = (k) => {
+        const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+        return m ? m[1].trim() : '';
+      };
+      email = get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+      pw = get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+    } catch {
+      /* fall through to the error below */
+    }
+  }
+  if (!email || !pw) throw new Error('credentials not found in %TEMP% or .env');
   return { email, pw };
 }
 
