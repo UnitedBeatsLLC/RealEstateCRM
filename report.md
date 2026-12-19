@@ -129,6 +129,34 @@ hygiene), not committed (not deliverable).
 
 ---
 
+---
+
+## Cycle 2026-12-19T11:00Z — Builder loop: One-UI parity audit
+
+**Scope (verified):** source scan for Simple/Advanced splits and hide-behind-a-toggle patterns
+that would violate the Dec 18 22:41 One-UI-by-Default ruling.
+
+| Check | Result |
+|---|---|
+| `showAdvanced`/`isAdvanced`/`advancedMode`/`simpleMode`/`featureMode` in `src/` | **0 hits** (verified) |
+| Same flags in `apps/` sub-projects | **0 hits** (verified) |
+| Tier-gate / "premium only" / `isLocked` hide patterns in `src/` | **0 hits** (verified, one false positive: `TeamChat.tsx` "upgrade to WebSocket" comment) |
+| `SidebarNav.tsx` nav rendering | **compliant** — `visibleGroups = GROUPS` unconditional (verified) |
+| Parity docs (`UI_PARITY.md`, `PARITY.md`, `UI_PARITY_INVENTORY.md`) | **compliant** — all three carry the 22:42 SECOND CORRECTION as top entry, older rulings retained under Procedure #4 (verified) |
+| `BUILDER-PROMPT.md` | **drift** — see STOP-2 (unchanged this cycle, owner-gated) |
+
+**Delta applied (verified):** `src/components/dashboard/SidebarNav.tsx` comment updated to cite
+the Dec 18 22:41 FINAL ruling (was citing the superseded Dec 18 morning always-show note).
+Comment-only change; `npx tsc --noEmit` exit 0. No behavior change — the code already matched
+the one-UI default.
+
+**Conclusion:** the live product surface is already one-UI compliant. No Simple/Advanced split
+exists to tear down, and no feature is hidden behind a mode/tier gate. The parity program's
+remaining work is the competitive element audit (layout/copy/placement vs. the pinned competitor
+set) — that is the next builder-loop leg.
+
+---
+
 ## Next actions
 
 1. **Robert:** resolve STOP-1 (secret rotation + vault migration) — highest urgency.

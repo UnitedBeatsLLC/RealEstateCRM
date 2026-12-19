@@ -339,9 +339,12 @@ function SidebarNavInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Always show ALL features (owner directive, 2026-12-18): the former
-  // Standard/Advanced feature-mode switch and its tier filter were removed —
-  // every group and link in GROUPS renders unconditionally.
+  // One UI by Default (owner's Dec 18 2026 FINAL ruling, 22:41 — supersedes the
+  // earlier Standard/Advanced switch and the Dec 18 morning always-show note):
+  // one surface, nothing hidden under Advanced. The feature-mode switch and its
+  // tier filter are gone; every group and link in GROUPS renders unconditionally.
+  // Organizing into groups is not hiding. A Simple/Advanced split is a named,
+  // per-surface exception ruled by Robert — never a blanket mode system.
   const visibleGroups = GROUPS;
 
   return (
