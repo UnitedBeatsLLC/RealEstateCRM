@@ -2109,6 +2109,8 @@ export default function LeadDetailLayoutClient({
                               <button
                                 type="button"
                                 onClick={() => setEditingTaskId(null)}
+                                aria-label="Cancel"
+                                title="Cancel"
                                 className="p-1 hover:bg-muted rounded text-muted-foreground"
                               >
                                 <X className="w-4 h-4" />
@@ -2832,6 +2834,8 @@ export default function LeadDetailLayoutClient({
               <button
                 type="button"
                 onClick={() => setIsEditingContact(false)}
+                aria-label="Cancel"
+                title="Cancel"
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
                 <X className="w-4 h-4" />
@@ -2977,6 +2981,8 @@ export default function LeadDetailLayoutClient({
               <button
                 type="button"
                 onClick={() => setIsEditingPhonesEmails(false)}
+                aria-label="Cancel"
+                title="Cancel"
                 className="p-1 hover:bg-muted rounded text-muted-foreground cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -3181,6 +3187,8 @@ export default function LeadDetailLayoutClient({
               <button
                 type="button"
                 onClick={() => setShowAddFamily(false)}
+                aria-label="Cancel"
+                title="Cancel"
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
                 <X className="w-4 h-4" />
@@ -3275,6 +3283,8 @@ export default function LeadDetailLayoutClient({
               <button
                 type="button"
                 onClick={() => setShowMarketSnapshotModal(false)}
+                aria-label="Close"
+                title="Close"
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
                 <X className="w-4 h-4" />
@@ -3343,6 +3353,8 @@ export default function LeadDetailLayoutClient({
               <button
                 type="button"
                 onClick={() => setShowValuationModal(false)}
+                aria-label="Close"
+                title="Close"
                 className="p-1 hover:bg-muted rounded text-muted-foreground"
               >
                 <X className="w-4 h-4" />

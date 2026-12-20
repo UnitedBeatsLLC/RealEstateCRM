@@ -68,6 +68,8 @@ export function LeadCaptureModal({ tenantName, triggerDelayMs = 15000, triggerSc
         <div className="relative bg-primary px-6 py-8 text-center text-primary-foreground">
           <button type="button"
             onClick={() => setIsOpen(false)}
+            aria-label="Close"
+            title="Close"
             className="absolute top-4 right-4 text-primary-foreground/70 hover:text-primary-foreground transition-colors"
           >
             <X className="w-5 h-5" />

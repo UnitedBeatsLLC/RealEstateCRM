@@ -297,6 +297,8 @@ export default function WebsiteBuilder() {
                         <button
                           type="button"
                           onClick={() => moveBlock(block.id, -1)}
+                          aria-label="Move block up"
+                          title="Move block up"
                           className="text-muted-foreground hover:text-muted-foreground text-sm"
                           disabled={i === 0}
                         >
@@ -305,6 +307,8 @@ export default function WebsiteBuilder() {
                         <button
                           type="button"
                           onClick={() => moveBlock(block.id, 1)}
+                          aria-label="Move block down"
+                          title="Move block down"
                           className="text-muted-foreground hover:text-muted-foreground text-sm"
                           disabled={i === blocks.length - 1}
                         >
@@ -313,6 +317,8 @@ export default function WebsiteBuilder() {
                         <button
                           type="button"
                           onClick={() => removeBlock(block.id)}
+                          aria-label="Remove block"
+                          title="Remove block"
                           className="text-red-400 hover:text-red-600 text-sm ml-2"
                         >
                           <X className="w-4 h-4" />

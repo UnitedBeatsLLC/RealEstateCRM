@@ -43,7 +43,7 @@ export function AgentSiteChatWidget({ tenantName }: { tenantName?: string }) {
               <Bot className="w-5 h-5" />
               <span className="font-bold text-sm">AI Assistant</span>
             </div>
-            <button type="button" onClick={() => setIsOpen(false)} className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+            <button type="button" onClick={() => setIsOpen(false)} aria-label="Close chat" title="Close chat" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -85,6 +85,8 @@ export function AgentSiteChatWidget({ tenantName }: { tenantName?: string }) {
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
+              aria-label="Send message"
+              title="Send message"
               className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center disabled:opacity-50 transition-opacity"
             >
               <Send className="w-4 h-4 ml-0.5" />
@@ -94,6 +96,8 @@ export function AgentSiteChatWidget({ tenantName }: { tenantName?: string }) {
       ) : (
         <button type="button"
           onClick={() => setIsOpen(true)}
+          aria-label="Open chat"
+          title="Open chat"
           className="bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-xl hover:scale-105 transition-transform animate-in zoom-in duration-300"
         >
           <MessageCircle className="w-6 h-6" />

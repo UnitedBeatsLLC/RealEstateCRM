@@ -916,6 +916,8 @@ export default function DealDetailLayoutClient({
                   <button
                     type="submit"
                     disabled={isSendingMessage}
+                    aria-label="Send message"
+                    title="Send message"
                     className="p-1.5 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-colors shadow shrink-0 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />

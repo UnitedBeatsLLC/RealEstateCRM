@@ -713,6 +713,8 @@ export function OpticalThemeBubble() {
                         opticalSound.playClick(state.soundEnabled);
                         updateState({ acuitySharpness: next });
                       }}
+                      aria-label="Acuity sharpness"
+                      title="Acuity sharpness"
                       className={`w-11 h-6 rounded-full transition-colors p-1 flex items-center ${
                         state.acuitySharpness ? 'bg-emerald-500 justify-end' : 'bg-slate-800 justify-start'
                       }`}
@@ -892,6 +894,8 @@ export function OpticalThemeBubble() {
                         opticalSound.playClick(state.soundEnabled);
                         updateState({ glassRefraction: next });
                       }}
+                      aria-label="Glass refraction"
+                      title="Glass refraction"
                       className={`w-11 h-6 rounded-full transition-colors p-1 flex items-center ${
                         state.glassRefraction ? 'bg-emerald-500 justify-end' : 'bg-slate-800 justify-start'
                       }`}

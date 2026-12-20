@@ -324,6 +324,8 @@ export default function SegmentsClient({
                           </button>
                           <button type="button"
                             onClick={() => handleDeleteSegment(seg.id)}
+                            aria-label="Delete segment"
+                            title="Delete segment"
                             className="p-1 hover:bg-red-500/10 rounded text-muted-foreground hover:text-red-500 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />

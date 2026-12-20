@@ -92,6 +92,8 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
         <button
           type="button"
           onClick={() => setIsActive(!isActive)}
+          aria-label="Active"
+          title="Active"
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
             isActive ? 'bg-primary' : 'bg-muted'
           }`}

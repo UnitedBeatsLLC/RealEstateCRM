@@ -93,6 +93,8 @@ export default function AILearningMemory() {
           </div>
           <button type="button"
             onClick={() => setSettings({ ...settings, rememberConversations: !settings.rememberConversations })}
+            aria-label="Remember conversations"
+            title="Remember conversations"
             className={
               'w-11 h-6 rounded-full transition-colors ' +
               (settings.rememberConversations ? 'bg-secondary' : 'bg-muted')
@@ -144,6 +146,8 @@ export default function AILearningMemory() {
           </div>
           <button type="button"
             onClick={() => setSettings({ ...settings, learningEnabled: !settings.learningEnabled })}
+            aria-label="Learning"
+            title="Learning"
             className={
               'w-11 h-6 rounded-full transition-colors ' +
               (settings.learningEnabled ? 'bg-secondary' : 'bg-muted')
@@ -167,6 +171,8 @@ export default function AILearningMemory() {
           </div>
           <button type="button"
             onClick={() => setSettings({ ...settings, personalizationEnabled: !settings.personalizationEnabled })}
+            aria-label="Personalization"
+            title="Personalization"
             className={
               'w-11 h-6 rounded-full transition-colors ' +
               (settings.personalizationEnabled ? 'bg-secondary' : 'bg-muted')

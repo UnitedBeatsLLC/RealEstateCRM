@@ -140,6 +140,8 @@ export function MyPlusImportModal() {
           </div>
           <button type="button"
             onClick={() => setIsOpen(false)}
+            aria-label="Close"
+            title="Close"
             className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="w-5 h-5" />

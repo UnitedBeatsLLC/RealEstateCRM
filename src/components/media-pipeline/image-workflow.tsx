@@ -193,6 +193,8 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
                         <button
                           type="button"
                           onClick={() => updateStatus(variant.id, 'REJECTED')}
+                          aria-label="Reject variant"
+                          title="Reject variant"
                           className="p-2 border border-border rounded-md hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50 transition-colors"
                         >
                           <X className="w-4 h-4" />
@@ -200,6 +202,8 @@ export function ImageWorkflow({ listingId }: ImageWorkflowProps) {
                         <button
                           type="button"
                           onClick={() => updateStatus(variant.id, 'APPROVED')}
+                          aria-label="Approve variant"
+                          title="Approve variant"
                           className="p-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
                         >
                           <Check className="w-4 h-4" />

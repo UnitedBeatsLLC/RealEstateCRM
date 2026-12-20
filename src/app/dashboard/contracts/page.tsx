@@ -274,6 +274,8 @@ export default function ContractsPage() {
                       onClick={() =>
                         setForm({ ...form, parties: form.parties.filter((_, j) => j !== i) })
                       }
+                      aria-label="Remove party"
+                      title="Remove party"
                       className="text-muted-foreground hover:text-red-500 px-2"
                     >
                       <XCircle className="w-4 h-4" />

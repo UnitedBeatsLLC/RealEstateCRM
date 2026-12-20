@@ -406,6 +406,8 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
 
                 <button
                   type="submit"
+                  aria-label="Generate page from prompt"
+                  title="Generate page from prompt"
                   className="bg-primary hover:bg-primary/95 text-primary-foreground p-2.5 rounded-xl transition-all shadow cursor-pointer shrink-0"
                 >
                   <Send className="w-4 h-4" />
