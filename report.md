@@ -592,6 +592,54 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 
 ---
 
+## Cycle 2026-12-20 (icon-only button affordances - 26 labeled, 0 remaining)
+
+**T3 baseline slice - Section 3.A "informative tooltips/hints especially on icon buttons."**
+The dead-link slice is done (0 DEAD, prior cycle). This cycle covers the second half
+of 3.A: controls whose accessible name is missing.
+
+Verified deltas:
+
+- **26 icon-only buttons had NO accessible name (verified) - all 26 now labeled.**
+  Each gained `aria-label` (screen-reader name) + `title` (hover tooltip per 3.A).
+  `tsc --noEmit` clean (exit 0). Commit `6f7d934e` (13 files, 51 insertions).
+  Scanner re-run after the fixes: **0 ICON-ONLY remaining.**
+
+  | Group | Count | Examples |
+  |---|---|---|
+  | Send / chat icon buttons | 4 | `DealDetailLayoutClient` message send, `AgentSiteChatWidget` send + open-chat, `AICreatorTab` generate |
+  | Close / cancel X buttons | 11 | `LeadDetailLayoutClient` x6, `MyPlusImportModal`, `LeadCaptureModal`, `AgentSiteChatWidget` close, `contracts` remove-party, `SegmentsClient` delete |
+  | Block move / remove | 3 | `WebsiteBuilder` up / down / remove |
+  | Toggle switches | 6 | `AILearningMemory` x3 (already `role="switch"`), `MyPlusLeadsSettingsForm`, `OpticalThemeBubble` x2 |
+  | Approve / reject icons | 2 | `image-workflow` reject + approve variant |
+
+- **The audit itself exposed two scanner traps (verified) - worth knowing before any
+  future affordance sweep.** Both produced a FALSE "clean" the first time.
+  1. **`<button[^>]*>` breaks on `onClick={() => ...}`.** The `>` of the arrow
+     function terminates the open-tag match, so the button is never inspected. The
+     first pass reported 3 hits and missed `AgentSiteChatWidget`'s open-chat button
+     entirely. Fixed with a brace- and string-aware open-tag scanner.
+  2. **Attribute-value quotes inside child JSX are not text labels.** `<Send
+     className="w-4 h-4" />` made a naive "any quote = has label" check skip the
+     very buttons it should have caught. Fixed by stripping JSX tags (with their
+     attributes) BEFORE looking for label strings.
+
+- **29 VAR-LABEL controls are informational only (verified).** Their name comes from
+  a runtime identifier (`{deal.title}`, `{action.label}`, `{preset.label}`,
+  `{actionLabel(action)}`, etc.) or a labeled fragment. No action taken.
+
+- **No dead links (carried from the prior cycle, unchanged).** `scripts/link-audit.mjs`
+  48 internal hrefs, 37 resolved, 11 dynamic, **0 DEAD**.
+
+**Also this cycle:**
+
+- Cron alive at tick start (`59bbf93f`, `*/30 * * * *`); no re-arm needed.
+- Git in sync with `origin/main`; no concurrent-lane movement; held STOP dirt untouched
+  (`M .gitmodules`, `m apps/leadg`).
+- All 7 Next-actions items remain Robert- or deploy-gated. This tick was a T3 baseline
+  slice so the long-horizon surface stays warm - no feature work manufactured.
+
+---
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
