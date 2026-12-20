@@ -387,6 +387,35 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 
 ---
 
+## Cycle 2026-12-20T09:45Z — probe hardening: .env fallback on all 4 CDP scripts
+
+**Verified deltas:**
+
+- **Probe label-gap FIXED and pushed (`6e42b0c2`):** root cause was the tab-match
+  `norm()` regex `/\s+/g` sitting inside a template literal - the backslash was eaten
+  so the runtime regex was `/s+/g`, replacing every letter `s` with a space
+  (`Universal` became `Univer al`). Fixed to `\\s` + why-comment. Verified live:
+  all 11/11 settings tabs click CLEAN including `Universal Sector & Language`.
+- **`.env` credential fallback landed on all four CDP measurement scripts**
+  (`ca969aa1` + `2af19a12`): `cdp-click-tabs.mjs` (already had it),
+  `cdp-interact-audit.mjs`, `cdp-probe-tab.mjs`, `cdp-edge-state.mjs`,
+  `cdp-console-audit.mjs`. Each falls back to `AUTH_UNIVERSAL_ADMIN_*` /
+  `AUTH_DEMO_*` from `.env` when the `%TEMP%` break-glass files are swept.
+  Values are never printed or written anywhere.
+- All four scripts pass `node --check`.
+
+**Also this cycle:**
+
+- Cron died a 19th time; re-armed as `bc25ef11` (`*/30 * * * *`).
+- `git worktree remove ..\realestatecrm-rebase-tmp` aborted a 6th time - now
+  observed with `--force` and as a standalone call, so the bundling theory is wrong.
+  The worktree is detached at already-pushed `695e5e0f` and is harmless. Left in
+  place; the directory delete may need to run outside the tool layer.
+- `tmp-rebase-wt` (stale at `0a87cb9a`, reachable from `main`) and the held
+  `..\held-*.patch` backups still pending a Robert ruling / a cleanup tick.
+
+---
+
 ## Next actions
 
 1. **Robert:** resolve STOP-1 (secret rotation + vault migration) - highest security urgency.
