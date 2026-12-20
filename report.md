@@ -414,6 +414,35 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 - `tmp-rebase-wt` (stale at `0a87cb9a`, reachable from `main`) and the held
   `..\held-*.patch` backups still pending a Robert ruling / a cleanup tick.
 
+## Cycle 2026-12-20 (honest-UI TODO audit)
+
+**Verified deltas:**
+
+- **The honest-UI P2 block in TODO.md was stale across the board.** Audited all five
+  entries against the live source; none of the claimed gaps remain.
+  - *Silent no-op buttons*: the cited strings (`Connect Twitter/X|LinkedIn|Facebook`,
+    `Sync to Google Sheets`) are gone. `+ New Campaign` is a real `<Link>` to
+    `/dashboard/campaigns`. `UniversalProvisioner.tsx` has no silent `ⓘ`/empty-`onClick`
+    buttons (its handlers are real color-preset + copy-manifest).
+  - *Guest dressing*: `Demo User`, `demo@contentcommand`, `Available Credits`, `PREMIUM`,
+    `No campaigns found`, `Calendar Snapshot` all grep clean.
+  - *Map env-var leak*: `Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` is gone; only a source
+    comment in `map/page.tsx` remains (not user-visible).
+  - *(a) email*: FIXED in `ab7c3b03` - toast reads "Email simulated (NOT delivered)".
+  - *(b) LeadAutomationsWidget*: DISCLOSED - "My Plans (demo)" label + tooltip.
+  - *(c) image-workflow + AgentProfileModal*: DISCLOSED - "(Demo - placeholder variants.)"
+    amber label + "[ Mock Generated Image Preview ]"; modal fields start empty and the
+    save toast says "Setup saved to this browser."
+- Historical TODO text preserved (Procedure #4 SUPERSEDED banners); only the four
+  checkboxes flipped. Diff: 25 insertions, 4 deletions, scoped to `TODO.md`.
+
+**Pushed:** `b278dca9..bd1d8e05`.
+
+**Also this cycle:**
+
+- No silent no-op surface remains in the audited set. Remaining honest-UI risk is the
+  frozen feature work behind the demos (real Magnific wiring, real plan ownership).
+
 ---
 
 ## Next actions
