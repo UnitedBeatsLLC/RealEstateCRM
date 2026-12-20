@@ -55,14 +55,17 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       variable-hook render is the known App Router/React dispatcher race. **Lever applied +
       MEASURED (v0.67.167):** `key={active}` on the tab-panel wrapper (SettingsTabs.tsx panel
       div) to force clean fiber mounts per tab. `npx tsc --noEmit` exit 0 and `next build`
-      compiled clean. **Measurement (verified 2026-12-19, local dev :3106, `cdp-click-tabs.mjs`):
-      6/6 isolated runs CLEAN** on the tab-click trigger-A path (10/11 tabs clicked per run,
-      Branding included; "Universal Sector & Language" tab label does not match the probe's
-      includes() test). Historical baseline on this trigger was ~33-50% dirty via
+      compiled clean. **Measurement COMPLETE (verified 2026-12-19, local dev :3106, `cdp-click-tabs.mjs`):
+      11/11 runs ALL CLEAN, zero #310** — 8/8 full-tab sequence runs (10-11/11 tabs clicked
+      per run) + 3/3 branding-focused runs (6x Branding flips interleaved with neighbors each
+      run). P(11 clean | 50% true rate) ~ 0.05%; P(11 clean | 33%) ~ 1.2% — the trigger-A race
+      is not reproducing on this vehicle. "Universal Sector & Language" still NOTFOUND at the
+      probe viewport (label includes-match should hit; suspected collapsed dropdown) — the
+      only unclicked tab. Historical baseline on this trigger was ~33-50% dirty via
       `cdp-interact-audit.mjs` modals+tabs (a broader vehicle). Caveats: local dev, not prod;
-      tab-clicks only, not the full interact-audit. Treat as strong positive signal on the
-      exact lever path — re-run `cdp-interact-audit.mjs` against prod post-deploy before
-      closing this P2 entirely. Watch for the framework patch that closes the race upstream.
+      tab-clicks only, not the full interact-audit. **Remaining close condition: re-run
+      `cdp-interact-audit.mjs` against prod post-deploy** before checking this box. Watch for
+      the framework patch that closes the race upstream.
       Do NOT re-try the two measured failures (startTransition, router.replace).
 - [x] **v0.67.123 deploy-gate self-recovery**: the recurring `:3105` stale-gate-server squatter now
       heals itself — `deploy/test-gate.sh` reclaims the port when (and only when) the squatter verifiably

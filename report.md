@@ -327,6 +327,46 @@ lever path; re-run `cdp-interact-audit.mjs` against prod post-deploy before clos
 - Cron churn continues (9th+ loss this session); re-armed as `2fad6489`.
 
 ---
+
+---
+
+## Cycle 2026-12-19T23:30Z — key={active} measurement COMPLETE (11/11 clean)
+
+**Measurement target reached (verified):** the P2 #310 lever evaluation is now at full
+local sample size. 11 consecutive runs, zero `#310`, zero console exceptions, zero
+uncaught errors on every clicked tab.
+
+| Set | Runs | Result |
+|---|---|---|
+| Full-tab sequence (10-11 tabs) | 8/8 | **ALL TAB CLICKS CLEAN** |
+| Branding-focused (6x Branding flips per run, interleaved) | 3/3 | **ALL TAB CLICKS CLEAN** |
+| **Total** | **11/11** | **zero #310** |
+
+**Statistical read:** P(11 clean | 50% true crash rate) ~ 0.05%; P(11 clean | 33%) ~ 1.2%.
+The trigger-A race is not reproducing on this vehicle with the `key={active}` lever in
+place. This closes the "UNMEASURED / underpowered" gap on the local tab-click path.
+
+**Still open before the P2 box can be checked:**
+
+- `cdp-interact-audit.mjs` (the broader modals+tabs vehicle the 33-50% baseline was
+  measured on) against **prod post-deploy**. The deploy carries `4f245bde` + `a211179a`
+  but needs the 2-model council gate first.
+- "Universal Sector & Language" remains the one unclicked tab (probe label NOTFOUND at
+  this viewport every run; `includes("Universal Sector")` should match the source label
+  `Universal Sector & Language` - suspected collapsed dropdown). Non-blocking for the
+  crash-rate claim; worth a probe fix.
+
+**TODO.md updated:** P2 entry now records 11/11 with the close condition named
+(prod interact-audit post-deploy). Box left unchecked.
+
+**Also this cycle:**
+
+- Disk now **136.31 GB free** (was 75.83 GB at the previous cycle, 0 at the P0). Housekeeping
+  of the ~6.1 GB in-repo stale backups remains proposed-not-executed.
+- Cron lost again (12th+); re-armed as `2929e291` (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git clean through `f286cbed`; only held STOP-1/STOP-3 dirt (`.gitmodules`, `apps/leadg`)
+  and untracked `tmp-*` scratch.
+
 ## Next actions
 
 1. **Robert:** resolve STOP-1 (secret rotation + vault migration) - highest security urgency.
@@ -335,6 +375,6 @@ lever path; re-run `cdp-interact-audit.mjs` against prod post-deploy before clos
 4. **Robert (low urgency now):** authorize the ~6.1 GB stale-backup cleanup (.next.bak-20261205,
    node_modules.bak-230543, partial .next/standalone) - disk P0 cleared, so this is hygiene.
 5. **Agent (post-deploy):** re-run cdp-interact-audit.mjs against prod to close the
-   React #310 P2 on the broader vehicle; also fix the probe label match for
-   Universal Sector and Language so all 11 tabs get clicked.
+   React #310 P2 on the broader vehicle (local tab-click path is 11/11 clean); also fix
+   the probe label match for Universal Sector and Language so all 11 tabs get clicked.
 6. **Agent:** resume the competitive element audit (needs real product evidence or a ruling).
