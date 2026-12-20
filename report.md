@@ -551,6 +551,47 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 
 ---
 
+## Cycle 2026-12-20 (T3 baseline slice: dead-link audit + runtime health)
+
+**Verified deltas:**
+
+- **Internal link integrity: 0 DEAD (verified).** Ran the existing
+  `scripts/link-audit.mjs` (v0.67.57 - already in the tree, not rebuilt). It walks
+  every internal href/Link target in `src/` and proves each maps to a real App Router
+  route (or a known dynamic prefix).
+
+  | Class | Count | Meaning |
+  |-------|-------|---------|
+  | RESOLVED | 37 | maps to a real route |
+  | DYNAMIC | 11 | matches a dynamic prefix - informational, not validatable statically |
+  | REVIEW | 0 | root-wildcard-only |
+  | **DEAD** | **0** | hard-404 shapes (actionable) |
+
+  Total internal hrefs: 48. This is the `src/` main-app surface (the parity doctrine
+  scope); subapp link sets were not part of this pass. Section 3.A "no dead links"
+  holds as of this measurement. Close condition stays a re-run after any nav/route
+  change.
+
+- **Runtime health (verified).** Dev server worker PID 94504 alive and listening on
+  3106 (node, 2228s CPU, 1082 MB working set). `GET /api/auth/csrf` -> **200**, 80
+  bytes. A first probe timed out at 10s and was retried at 45s -> 200; that is an
+  idle-wake/compile stall, **not** a defect (log shows no error lines).
+- **Dev log clean (verified).** `tmp-dev-3106.log` read with shared-read (the dev
+  server holds the file lock - `ReadAllLines` fails with IOException on it). 2563
+  lines, **0** matching Error/EADDR/Unhandled/ENOSPC/Cannot find/Failed/timeout.
+- **Edge CDP up (verified).** `http://127.0.0.1:9222/json/list` -> 7 tabs. Not touched
+  (never close user tabs / reset profiles).
+
+**Also this cycle:**
+
+- Cron dead 1 more time (27 total this session); re-armed `5b9b864c`.
+- Git in sync with `origin/main`; no concurrent-lane movement; held STOP dirt untouched.
+- All 7 Next-actions items remain Robert- or deploy-gated. This tick was a T3 baseline
+  slice (Section 3.A / 3.B compatibility + runtime checks) so long-horizon surface
+  stays warm - no feature work manufactured.
+
+---
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
