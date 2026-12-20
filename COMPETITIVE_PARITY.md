@@ -102,3 +102,29 @@ away saying 'and also all of this extra stuff'" set.
 - **Validate the tier split.** The baseline/enhanced line is currently the registry's
   default classification. If a feature should flip tiers for competitive reasons
   (e.g. a competitor has something we classified "enhanced"), say so and I'll move it.
+- **Reconcile the competitor set (BLOCKER on the bullet above).** Three tracked docs
+  pin different sets, all dated 2026-12-09, and they cannot all be the baseline.
+  Recorded here so the ruling is made on the facts; nothing is chosen by the agent.
+
+  | Source | Set | Attribution on the pin |
+  |--------|-----|------------------------|
+  | `docs/PARITY.md` "Target competitor set" | 7: Follow Up Boss, kvCORE, GoHighLevel, HubSpot, BoomTown, Wise Agent, LionDesk | "all seven, per Robert 2026-12-09" |
+  | `docs/UI_PARITY.md` "Competitor set" | 8: Follow Up Boss, kvCORE, Sierra Interactive, Wise Agent, LionDesk, Real Geeks, CINC, BoomTown | "pinned 2026-12-09 - owner may adjust"; HubSpot + Salesforce listed as "Adjacent (enterprise comparisons)" |
+  | this file, "Fill the competitor columns" | 2-3 named; examples given: Follow Up Boss, kvCORE, Sierra Interactive | open ask, not a pin |
+
+  - **In all three (5 products):** Follow Up Boss, kvCORE, BoomTown, Wise Agent, LionDesk.
+  - **Only in `docs/PARITY.md` (2):** GoHighLevel, HubSpot (HubSpot demoted to "adjacent"
+    in `docs/UI_PARITY.md`, which also drops GoHighLevel entirely).
+  - **Only in `docs/UI_PARITY.md` (3):** Sierra Interactive, Real Geeks, CINC.
+  - **Structural mismatch:** the tables in this catalog have exactly 3 competitor columns
+    (A/B/C), sized for the "2-3 products" ask. A ruling that keeps either 7-8 product set
+    needs wider tables, or a named primary 3 for the columns plus a longer reference set.
+  - `docs/UI_PARITY_INVENTORY.md` (RETIRED, banner present) lists the same 8 as
+    `docs/UI_PARITY.md`; it is historical and is not a fourth pin.
+
+  **VERIFY (needs Robert):** which source is canonical. `docs/PARITY.md` claims direct
+  owner attribution ("per Robert 2026-12-09"); `docs/UI_PARITY.md` says "owner may adjust"
+  and names three products `docs/PARITY.md` omits. Both cannot be the baseline. The agent
+  does not pick. Competitor cells stay blank until this is ruled AND real product evidence
+  (their site, a trial, a sales call) is gathered - the honesty rule still applies to every
+  cell regardless of which set wins.
