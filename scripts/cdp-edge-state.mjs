@@ -34,9 +34,24 @@ function creds() {
       return '';
     }
   };
-  const email = read('prod-admin-email.txt');
-  const pw = read('prod-admin-pw.txt');
-  if (!email || !pw) throw new Error('break-glass credentials not found in %TEMP%');
+  let email = read('prod-admin-email.txt');
+  let pw = read('prod-admin-pw.txt');
+  // Fallback: .env (gitignored) — %TEMP% break-glass files get swept by temp
+  // cleanup. Values never leave the process. Same pattern as cdp-click-tabs.mjs.
+  if (!email || !pw) {
+    try {
+      const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+      const get = (k) => {
+        const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+        return m ? m[1].trim() : '';
+      };
+      email = email || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+      pw = pw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+    } catch {
+      /* fall through to the error below */
+    }
+  }
+  if (!email || !pw) throw new Error('credentials not found in %TEMP% or .env');
   return { email, pw };
 }
 

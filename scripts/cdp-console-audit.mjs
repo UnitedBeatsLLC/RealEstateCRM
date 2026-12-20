@@ -335,8 +335,31 @@ async function auditPage(cdp, url) {
 }
 
 async function loginAndExtractCookie() {
-  const email = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-email.txt'), 'utf8').trim();
-  const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').trim();
+  const read = (f) => {
+    try {
+      return fs.readFileSync(path.join(os.tmpdir(), f), 'utf8').trim();
+    } catch {
+      return '';
+    }
+  };
+  let email = read('prod-admin-email.txt');
+  let pw = read('prod-admin-pw.txt');
+  // Fallback: .env (gitignored) — %TEMP% break-glass files get swept by temp
+  // cleanup. Values never leave the process. Same pattern as cdp-click-tabs.mjs.
+  if (!email || !pw) {
+    try {
+      const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+      const get = (k) => {
+        const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+        return m ? m[1].trim() : '';
+      };
+      email = email || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+      pw = pw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+    } catch {
+      /* fall through to the error below */
+    }
+  }
+  if (!email || !pw) throw new Error('credentials not found in %TEMP% or .env');
   const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
   const csrf = (await csrfRes.json()).csrfToken;
   const cookie = csrfRes.headers
