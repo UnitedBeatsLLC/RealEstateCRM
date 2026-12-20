@@ -367,6 +367,26 @@ place. This closes the "UNMEASURED / underpowered" gap on the local tab-click pa
 - Git clean through `f286cbed`; only held STOP-1/STOP-3 dirt (`.gitmodules`, `apps/leadg`)
   and untracked `tmp-*` scratch.
 
+## Cycle 2026-12-20T09:15Z — probe label-gap ROOT-CAUSED and FIXED (all 11 tabs click)
+
+**Root cause (verified):** the tab-match `norm()` regex `/\s+/g` in `scripts/cdp-click-tabs.mjs`
+sat inside a template literal, which ate the backslash - the runtime regex was `/s+/g`,
+replacing every letter `s` with a space. `Universal` became `Univer al`, so
+`includes(Universal)` always failed. Confirmed by dumping raw vs normalized char codes
+from the live probe evaluation (rawHasWant true, normHasWant false) and by a minimal
+repro (xUniversalx became xUniver alx).
+
+**Fix:** `\\s` (escaped backslash) in the template literal + why-comment. Verified live:
+all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & Language`.
+
+**Same-bug sweep:** `cdp-interact-audit.mjs` uses `\\s` correctly (double-escaped). Only
+`cdp-click-tabs.mjs` had the single-backslash bug.
+
+**TODO.md updated:** P2 entry records the root cause and fix. Close condition unchanged
+(post-deploy `cdp-interact-audit.mjs`).
+
+---
+
 ## Next actions
 
 1. **Robert:** resolve STOP-1 (secret rotation + vault migration) - highest security urgency.
@@ -375,6 +395,6 @@ place. This closes the "UNMEASURED / underpowered" gap on the local tab-click pa
 4. **Robert (low urgency now):** authorize the ~6.1 GB stale-backup cleanup (.next.bak-20261205,
    node_modules.bak-230543, partial .next/standalone) - disk P0 cleared, so this is hygiene.
 5. **Agent (post-deploy):** re-run cdp-interact-audit.mjs against prod to close the
-   React #310 P2 on the broader vehicle (local tab-click path is 11/11 clean); also fix
-   the probe label match for Universal Sector and Language so all 11 tabs get clicked.
+   React #310 P2 on the broader vehicle (local tab-click path is 11/11 clean, all 11 tabs
+   click after the probe regex fix).
 6. **Agent:** resume the competitive element audit (needs real product evidence or a ruling).

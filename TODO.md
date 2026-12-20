@@ -59,9 +59,11 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       11/11 runs ALL CLEAN, zero #310** — 8/8 full-tab sequence runs (10-11/11 tabs clicked
       per run) + 3/3 branding-focused runs (6x Branding flips interleaved with neighbors each
       run). P(11 clean | 50% true rate) ~ 0.05%; P(11 clean | 33%) ~ 1.2% — the trigger-A race
-      is not reproducing on this vehicle. "Universal Sector & Language" still NOTFOUND at the
-      probe viewport (label includes-match should hit; suspected collapsed dropdown) — the
-      only unclicked tab. Historical baseline on this trigger was ~33-50% dirty via
+      is not reproducing on this vehicle. "Universal Sector & Language" NOTFOUND ROOT-CAUSED
+      AND FIXED (verified 2026-12-20): the probe tab-match regex `/\s+/g` sat inside a template
+      literal that ate the backslash (runtime regex became `/s+/g`, replacing the letter s with
+      spaces so "Universal" became "Univer al"). All 11/11 tabs now click clean. Historical baseline
+      on this trigger was ~33-50% dirty via
       `cdp-interact-audit.mjs` modals+tabs (a broader vehicle). Caveats: local dev, not prod;
       tab-clicks only, not the full interact-audit. **Remaining close condition: re-run
       `cdp-interact-audit.mjs` against prod post-deploy** before checking this box. Watch for

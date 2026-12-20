@@ -195,11 +195,13 @@ async function main() {
     const clicked = await send('Runtime.evaluate', {
       expression: `(() => {
         const want = ${JSON.stringify(tab)};
-        const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        // \\s (not \s) — this regex lives inside a template literal; a single
+        // backslash is eaten, turning \s into s and replacing letters with spaces.
+        const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
         const els = Array.from(document.querySelectorAll('button, [role=tab], a'));
         const el = els.find((e) => norm(e.textContent).includes(want));
         if (el) { el.click(); return 'clicked:' + (el.textContent || '').trim().slice(0, 20); }
-        return 'NOTFOUND';
+        return 'NOTFOUND:' + JSON.stringify({ want, els: els.length });
       })()`,
       returnByValue: true,
     });
