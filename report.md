@@ -513,6 +513,44 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 
 ---
 
+## Cycle 2026-12-20 (competitor-set disagreement recorded - unblocks item 7)
+
+**Verified deltas:**
+
+- **Recorded the competitor-set disagreement that was blocking Next-actions #7.**
+  Three tracked docs pin different sets, all dated 2026-12-09, and they cannot all
+  be the baseline. Written into `COMPETITIVE_PARITY.md` "Open work" as a `VERIFY:
+  (needs Robert)` note with the full comparison - no winner chosen, no competitor
+  capability invented, competitor cells still blank (honesty rule).
+
+| Source | Set | Attribution on the pin |
+|--------|-----|------------------------|
+| `docs/PARITY.md` | 7: FUB, kvCORE, GoHighLevel, HubSpot, BoomTown, Wise Agent, LionDesk | "all seven, per Robert 2026-12-09" |
+| `docs/UI_PARITY.md` | 8: FUB, kvCORE, Sierra Interactive, Wise Agent, LionDesk, Real Geeks, CINC, BoomTown | "pinned 2026-12-09 - owner may adjust"; HubSpot + Salesforce demoted to "adjacent" |
+| `COMPETITIVE_PARITY.md` | open ask for 2-3 (examples: FUB, kvCORE, Sierra Interactive) | not a pin |
+
+- Overlap all three: **FUB, kvCORE, BoomTown, Wise Agent, LionDesk (5).** Only in
+  PARITY.md: GoHighLevel + HubSpot. Only in UI_PARITY.md: Sierra Interactive, Real
+  Geeks, CINC.
+- **Structural mismatch also recorded:** the catalog tables have exactly 3 competitor
+  columns (A/B/C), sized for the 2-3 ask; either 7-8 set needs wider tables or a named
+  primary-3 plus a longer reference set.
+- `docs/UI_PARITY_INVENTORY.md` (RETIRED, banner present) lists the same 8 as
+  UI_PARITY.md - historical, not a fourth pin. `BUILDER-PROMPT.md` names **no**
+  competitor set (grep clean) - it only says "established competing products".
+- Committed `6836ae3e` (1 file, 26 insertions).
+
+**Also this cycle:**
+
+- Cron dead 1 more time (26 total this session); re-armed `447482e8`.
+- Git in sync with `origin/main` throughout; no concurrent-lane movement; held STOP
+  dirt untouched.
+- All other Next-actions items remain Robert- or deploy-gated (T3 worktree, STOPs 1-3,
+  disk hygiene, post-deploy interact-audit). This was the one open agent-actionable
+  T3 baseline slice.
+
+---
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
@@ -527,4 +565,7 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 6. **Agent (post-deploy):** re-run cdp-interact-audit.mjs against prod to close the
    React #310 P2 on the broader vehicle (local tab-click path is 11/11 clean, all 11 tabs
    click after the probe regex fix).
-7. **Agent:** resume the competitive element audit (needs real product evidence or a ruling).
+7. **Robert:** rule which competitor-set pin is canonical (`docs/PARITY.md` 7 vs
+   `docs/UI_PARITY.md` 8 vs the 2-3 ask) - recorded in `COMPETITIVE_PARITY.md` Open work,
+   blocker on the audit. Then **Agent:** fill the competitor columns from real product
+   evidence (site / trial / sales call). Cells stay blank until both are true.
