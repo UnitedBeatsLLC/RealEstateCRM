@@ -115,16 +115,28 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       deploy now ships `frontend/dist`. Was the same root-absolute-asset class as the
       legacyleads basePath bug; also the deploy/package scripts never shipped the
       frontend at all.
-- [ ] **P2 — ~13 silent no-op buttons** (eight ⓘ on /universal since Dec 6, Connect
+- [x] **P2 — ~13 silent no-op buttons** (eight ⓘ on /universal since Dec 6, Connect
       Twitter/X, Connect LinkedIn, Connect Facebook/Instagram, "+ New Campaign,"
       "Sync to Google Sheets.").
-- [ ] **P2 — guest dressing that lies:** prefilled "Demo User / demo@contentcommand.com";
+      **SUPERSEDED (2026-12-20 audit, verified):** those strings are GONE from the codebase.
+      `+ New Campaign` (marketing-studio) is a real `<Link href="/dashboard/campaigns">`.
+      No `Connect Twitter|LinkedIn|Facebook|Instagram` or `Sync to Google Sheets` remains.
+      `UniversalProvisioner.tsx` has NO silent `ⓘ` / empty-`onClick` buttons (its two
+      `onClick`s are real color-preset + copy-manifest handlers). Repo-wide `cursor-help`
+      badges all carry `title=` + `aria-label` tooltips (honest affordances).
+- [x] **P2 — guest dressing that lies:** prefilled "Demo User / demo@contentcommand.com";
       "No campaigns found" beside Calendar Snapshot with two fake upcoming posts;
       "Available Credits 4,250 PREMIUM" to signed-out guests.
-- [ ] **P2 — Map widget leaks env-var name** ("Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN…");
+      **SUPERSEDED (2026-12-20 audit, verified):** none of those strings exist in `src/`
+      (`Demo User`, `demo@contentcommand`, `Available Credits`, `4,250`, `PREMIUM`,
+      `No campaigns found`, `Calendar Snapshot` all grep clean).
+- [x] **P2 — Map widget leaks env-var name** ("Set NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN…");
       token still unset.
+      **SUPERSEDED (2026-12-20 audit, verified):** the leak string is GONE. The only
+      remaining reference is a source comment in `src/app/dashboard/map/page.tsx`
+      (`// For production, replace with Mapbox GL ...`) — not user-visible.
 
-- [ ] **P2 — simulation/mock disclosure class (honest-UI)**: several paths simulate or mock real
+- [x] **P2 — simulation/mock disclosure class (honest-UI)**: several paths simulate or mock real
       behavior but don't say so in the UI — the same gap class as the bulk-toolbar false-success (fixed
       v0.67.125/126). SMS timeline marking is FIXED (v0.67.127): `src/lib/actions/sms.ts` now logs
       `[SIMULATED — NOT DELIVERED …]` when Twilio creds are absent. Remaining in the class:
@@ -135,6 +147,15 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       ownership) — label it or wire real ownership.
       (c) **media-pipeline/image-workflow** "Mock generation delay" + **AgentProfileModal** placeholder
       pre-fill — verify they disclose they're non-production.
+      **ALL THREE SUB-ITEMS RESOLVED (verified 2026-12-20):**
+      (a) FIXED `ab7c3b03` (v0.67.130): `email.ts` returns `mode`, `EmailForm` toast now says
+      "Email simulated (NOT delivered)" when `result.mode === 'SIMULATION'`.
+      (b) DISCLOSED: tab reads "My Plans (demo)" + `title="Demo filter: matches plan names
+      containing 'elrt'/'gpt' — not real ownership yet."` + code comment (L76-79).
+      (c) DISCLOSED: image-workflow shows amber "(Demo — placeholder variants.)" + tooltip
+      "Magnific AI is not wired yet …" and preview cards read "[ Mock Generated Image Preview ]";
+      AgentProfileModal fields start EMPTY (comment L14-15) and save toast says
+      "Setup saved to this browser."
 - [x] **P1 — 15 dashboard pages crash with React #310 when reached via legacy redirect stubs** (RESOLVED v0.67.138 - see the record below; box checked 2026-12-08 when the stale open state was noticed)
       (found by the headless-Edge authed CDP E2E sweep, 2026-12-08; 61/76 clean). **Root-cause area pinned
       precisely:** the crash is triggered by the legacy `redirect()` stub pages, NOT the tab content.
