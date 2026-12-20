@@ -10,6 +10,8 @@
  * Credentials come from local Temp files (never committed):
  *   prod-admin-pw.txt + prod-admin-email.txt (main break-glass),
  *   subtest-pw.txt (loop-test@ for the sub-apps).
+ * Missing admin creds fall back to .env AUTH_UNIVERSAL_ADMIN_* / AUTH_DEMO_*
+ * at runtime (the %TEMP% files get swept by temp cleanup). Values never printed.
  * Exit code 0 only when every check passes.
  */
 import fs from 'node:fs';
@@ -27,8 +29,25 @@ const readOptional = (name) => {
     return null;
   }
 };
-const adminEmail = read('prod-admin-email.txt');
-const adminPw = read('prod-admin-pw.txt');
+let adminEmail = readOptional('prod-admin-email.txt') || '';
+let adminPw = readOptional('prod-admin-pw.txt') || '';
+// Fallback: local-dev universal admin from .env (gitignored). The %TEMP%
+// break-glass files are transient and get swept by temp cleanup; the values
+// themselves never leave the process (no logging, no repo writes).
+if (!adminEmail || !adminPw) {
+  try {
+    const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+    const get = (k) => {
+      const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+      return m ? m[1].trim() : '';
+    };
+    adminEmail = adminEmail || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+    adminPw = adminPw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+  } catch {
+    /* fall through to the error below */
+  }
+}
+if (!adminEmail || !adminPw) throw new Error('credentials not found in %TEMP% or .env');
 const subPw = readOptional('subtest-pw.txt');
 const SUB_USER = 'loop-test@excellegacyrealtygroup.site';
 

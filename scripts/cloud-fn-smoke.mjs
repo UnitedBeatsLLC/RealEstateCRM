@@ -13,7 +13,8 @@
  * endpoints (billing, vault wipes, bulk deletes) are touched.
  *
  * Env: %TEMP% prod-admin-email.txt / prod-admin-pw.txt (same convention as
- * deploy/smoke-auth.mjs and scripts/cdp-console-audit.mjs). Missing creds exit 0
+ * deploy/smoke-auth.mjs and scripts/cdp-console-audit.mjs), falling back to
+ * .env AUTH_UNIVERSAL_ADMIN_* / AUTH_DEMO_* at runtime. Missing creds exit 0
  * with a SKIP note rather than failing CI environments without temp secrets.
  *
  * Usage: node scripts/cloud-fn-smoke.mjs [--base=https://host]
@@ -36,11 +37,27 @@ const readOptional = (name) => {
   }
 };
 
-const adminEmail = readOptional('prod-admin-email.txt');
-const adminPw = readOptional('prod-admin-pw.txt');
+let adminEmail = readOptional('prod-admin-email.txt');
+let adminPw = readOptional('prod-admin-pw.txt');
+// Fallback: local-dev universal admin from .env (gitignored). The %TEMP%
+// break-glass files are transient and get swept by temp cleanup; the values
+// themselves never leave the process (no logging, no repo writes).
+if (!adminEmail || !adminPw) {
+  try {
+    const env = readFileSync(new URL('../.env', import.meta.url), 'utf8');
+    const get = (k) => {
+      const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+      return m ? m[1].trim() : '';
+    };
+    adminEmail = adminEmail || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+    adminPw = adminPw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+  } catch {
+    /* fall through to the SKIP below */
+  }
+}
 if (!adminEmail || !adminPw) {
   // Degradation-first (house policy): temp-secret-less environments skip cleanly.
-  console.log('SKIP cloud-fn smoke: %TEMP% prod-admin credentials missing');
+  console.log('SKIP cloud-fn smoke: no prod-admin credentials in %TEMP% or .env');
   process.exit(0);
 }
 

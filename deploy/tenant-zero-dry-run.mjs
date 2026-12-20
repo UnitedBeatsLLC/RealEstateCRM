@@ -12,7 +12,8 @@
  *   node deploy/tenant-zero-dry-run.mjs --no-write  # skip the lead write probe
  *
  * Break-glass auth: reads %TEMP%/prod-admin-email.txt + prod-admin-pw.txt
- * (same as smoke-auth.mjs). NEVER print those values.
+ * (same as smoke-auth.mjs), falling back to .env AUTH_UNIVERSAL_ADMIN_* /
+ * AUTH_DEMO_* at runtime. NEVER print those values.
  */
 
 import fs from 'node:fs';
@@ -22,8 +23,32 @@ import path from 'node:path';
 const BASE = process.env.PROD_BASE_URL || 'https://excellegacyrealtygroup.site';
 const NO_WRITE = process.argv.includes('--no-write');
 
-const email = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-email.txt'), 'utf8').trim();
-const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').trim();
+const readTmp = (f) => {
+  try {
+    return fs.readFileSync(path.join(os.tmpdir(), f), 'utf8').trim();
+  } catch {
+    return '';
+  }
+};
+let email = readTmp('prod-admin-email.txt');
+let pw = readTmp('prod-admin-pw.txt');
+// Fallback: local-dev universal admin from .env (gitignored). The %TEMP%
+// break-glass files are transient and get swept by temp cleanup; the values
+// themselves never leave the process (no logging, no repo writes).
+if (!email || !pw) {
+  try {
+    const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+    const get = (k) => {
+      const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+      return m ? m[1].trim() : '';
+    };
+    email = email || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+    pw = pw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+  } catch {
+    /* fall through to the error below */
+  }
+}
+if (!email || !pw) throw new Error('credentials not found in %TEMP% or .env');
 
 const results = [];
 async function check(name, fn) {

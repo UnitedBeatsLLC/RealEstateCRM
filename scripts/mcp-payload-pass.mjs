@@ -12,7 +12,8 @@
 // covers writes with labeled [QA-AUDIT-TEST] rows + cleanup.
 //
 // Usage: needs break-glass creds in %TEMP% (prod-admin-email.txt / prod-admin-pw.txt),
-// same as the console audit. node scripts/mcp-payload-pass.mjs  (exit 1 on any FAIL).
+// falling back to .env AUTH_UNIVERSAL_ADMIN_* / AUTH_DEMO_* at runtime, same as
+// the console audit. node scripts/mcp-payload-pass.mjs  (exit 1 on any FAIL).
 //
 // LESSON BANKED (v0.67.99): assert messages are EAGER — a template literal in an
 // assertion message evaluates even when the assertion passes. JSON.stringify(undefined).slice()
@@ -24,8 +25,32 @@ import os from 'node:os';
 import path from 'node:path';
 
 async function login() {
-  const email = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-email.txt'), 'utf8').trim();
-  const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').trim();
+  const readTmp = (f) => {
+    try {
+      return fs.readFileSync(path.join(os.tmpdir(), f), 'utf8').trim();
+    } catch {
+      return '';
+    }
+  };
+  let email = readTmp('prod-admin-email.txt');
+  let pw = readTmp('prod-admin-pw.txt');
+  // Fallback: local-dev universal admin from .env (gitignored). The %TEMP%
+  // break-glass files are transient and get swept by temp cleanup; the values
+  // themselves never leave the process (no logging, no repo writes).
+  if (!email || !pw) {
+    try {
+      const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+      const get = (k) => {
+        const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+        return m ? m[1].trim() : '';
+      };
+      email = email || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+      pw = pw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+    } catch {
+      /* fall through to the error below */
+    }
+  }
+  if (!email || !pw) throw new Error('credentials not found in %TEMP% or .env');
   const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
   const csrf = (await csrfRes.json()).csrfToken;
   const cookie = csrfRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
