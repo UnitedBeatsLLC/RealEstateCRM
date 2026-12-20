@@ -475,6 +475,44 @@ all 11/11 settings tabs click CLEAN in one run, including `Universal Sector & La
 
 ---
 
+## Cycle 2026-12-20 (.env fallback on the last six %TEMP%-only scripts)
+
+**Verified deltas:**
+
+- **Ported the .env credential fallback to the last six %TEMP%-only readers.** The
+  `%TEMP%` prod-admin break-glass files get swept by temp cleanup mid-session (hit
+  2026-12-19); the four CDP measurement scripts already fell back to `.env`
+  (`ca969aa1` + `2af19a12`). This closes the same sweep risk on the deploy/ smoke
+  suite so a sweep can no longer silently break it.
+
+| File | Behaviour when %TEMP% is empty |
+|------|-------------------------------|
+| `deploy/tenant-zero-dry-run.mjs` | `.env` fallback, then throw |
+| `deploy/smoke-auth.mjs` | `.env` fallback, then throw |
+| `deploy/isolation-probe.mjs` | `.env` fallback, then throw |
+| `deploy/seed-demo.mjs` | `.env` fallback, then throw |
+| `scripts/mcp-payload-pass.mjs` | `.env` fallback, then throw |
+| `scripts/cloud-fn-smoke.mjs` | `.env` fallback, then SKIP exit 0 (degradation-first, unchanged) |
+
+- Pattern is identical to the verified `cdp-click-tabs.mjs` one: `%TEMP%` first, then
+  `AUTH_UNIVERSAL_ADMIN_*` / `AUTH_DEMO_*` from `../.env` (relative to `import.meta.url`
+  - resolves to the repo root from both `deploy/` and `scripts/`, verified). Values are
+  never printed and never written; the only observable is booleans/lengths.
+- Path resolution verified from both dirs (`samePath=true`); `AUTH_UNIVERSAL_ADMIN_*`
+  present in `.env` (**verified**, booleans/lengths only). `AUTH_DEMO_*` absent there -
+  harmless, universal is tried first.
+- All six pass `node --check`. Committed `8210dd2e` (6 files, 152 insertions / 17
+  deletions).
+
+**Also this cycle:**
+
+- Cron dead 1 more time (25 total this session); re-armed `0c4c0737`.
+- T3 worktree cleanup remains escalated, untouched (9 aborts - do not retry).
+- P2 #310 local measurement stays closed at 11/11; box still unchecked pending the
+  post-deploy interact-audit or a Robert ruling.
+
+---
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
