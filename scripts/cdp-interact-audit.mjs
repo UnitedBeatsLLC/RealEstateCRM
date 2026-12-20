@@ -26,8 +26,8 @@
  *      when their form is empty (validation gate intact).
  *
  * Env: AUDIT_FILTER (substring route filter), PROD_BASE_URL / --base= override,
- * %TEMP% prod-admin creds (skips gracefully without them, same policy as
- * scripts/cdp-console-audit.mjs and deploy/smoke-auth.mjs).
+ * creds from %TEMP% prod-admin files or .env fallback (skips gracefully without
+ * them, same policy as scripts/cdp-console-audit.mjs and deploy/smoke-auth.mjs).
  *
  * Usage: node scripts/cdp-interact-audit.mjs [--base=https://host] [routes...]
  */
@@ -52,10 +52,26 @@ const readTemp = (name) => {
     return null;
   }
 };
-const adminEmail = readTemp('prod-admin-email.txt');
-const adminPw = readTemp('prod-admin-pw.txt');
+let adminEmail = readTemp('prod-admin-email.txt');
+let adminPw = readTemp('prod-admin-pw.txt');
+// Fallback: .env (gitignored) — the %TEMP% break-glass files are transient and
+// get swept by temp cleanup. Values never leave the process (no logging, no
+// repo writes). Same pattern as scripts/cdp-click-tabs.mjs.
 if (!adminEmail || !adminPw) {
-  console.log('SKIP interact audit: %TEMP% prod-admin credentials missing');
+  try {
+    const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+    const get = (k) => {
+      const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+      return m ? m[1].trim() : '';
+    };
+    adminEmail = adminEmail || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+    adminPw = adminPw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+  } catch {
+    /* fall through to the skip below */
+  }
+}
+if (!adminEmail || !adminPw) {
+  console.log('SKIP interact audit: credentials missing in %TEMP% and .env');
   process.exit(0);
 }
 

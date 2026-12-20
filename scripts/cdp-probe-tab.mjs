@@ -9,9 +9,36 @@ const os = await import('node:os');
 const path = await import('node:path');
 
 // Break-glass cookie login (same files the audit scripts use; values never printed).
+// %TEMP% files are transient and get swept by temp cleanup — fall back to .env.
+function creds() {
+  const read = (f) => {
+    try {
+      return fs.readFileSync(path.join(os.tmpdir(), f), 'utf8').trim();
+    } catch {
+      return '';
+    }
+  };
+  let email = read('prod-admin-email.txt');
+  let pw = read('prod-admin-pw.txt');
+  if (!email || !pw) {
+    try {
+      const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+      const get = (k) => {
+        const m = env.match(new RegExp(`^${k}=(.*)$`, 'm'));
+        return m ? m[1].trim() : '';
+      };
+      email = email || get('AUTH_UNIVERSAL_ADMIN_EMAIL') || get('AUTH_DEMO_EMAIL');
+      pw = pw || get('AUTH_UNIVERSAL_ADMIN_PASSWORD') || get('AUTH_DEMO_PASSWORD');
+    } catch {
+      /* fall through to the error below */
+    }
+  }
+  if (!email || !pw) throw new Error('credentials not found in %TEMP% or .env');
+  return { email, pw };
+}
+
 async function sessionCookies() {
-  const email = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-email.txt'), 'utf8').trim();
-  const pw = fs.readFileSync(path.join(os.tmpdir(), 'prod-admin-pw.txt'), 'utf8').trim();
+  const { email, pw } = creds();
   const csrf = (await (await fetch(`${BASE}/api/auth/csrf`)).json()).csrfToken;
   const res = await fetch(`${BASE}/api/auth/callback/credentials`, {
     method: 'POST',
