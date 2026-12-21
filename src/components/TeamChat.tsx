@@ -207,7 +207,7 @@ export default function TeamChat({ currentUserId }: { currentUserId: string }) {
           </div>
           {createError && <p className="text-[11px] font-semibold text-red-500">{createError}</p>}
           <button type="button"
-            disabled={selectedIds.length === 0 || (newChatType === 'GROUP' && selectedIds.length < 2)}
+            disabled={selectedIds.length === 0 || (newChatType === 'GROUP' && selectedIds.length < 2)} title="Select at least one member (two or more for a group chat)."
             onClick={async () => {
               setCreateError('');
               try {
@@ -338,7 +338,7 @@ export default function TeamChat({ currentUserId }: { currentUserId: string }) {
                 />
                 <button type="button"
                   onClick={sendMessage}
-                  disabled={!newMessage.trim()}
+                  disabled={!newMessage.trim()} title="Type a message first."
                   className="px-4 py-2 bg-secondary text-secondary-foreground text-xs font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50"
                 >
                   Send

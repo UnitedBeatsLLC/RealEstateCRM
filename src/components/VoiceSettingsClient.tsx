@@ -49,7 +49,7 @@ function AccentMorphingTest() {
         />
         <button type="button"
           onClick={handleTest}
-          disabled={loading || !phone.trim()}
+          disabled={loading || !phone.trim()} title={!phone.trim() ? "Enter a phone number first." : "Testing..."}
           className="rounded bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
         >
           {loading ? 'Testing...' : 'Test'}

@@ -205,7 +205,7 @@ export default function AIChat() {
               <button
                 type="submit"
                 aria-label="Send message"
-                disabled={!input.trim() || isLoading}
+                disabled={!input.trim() || isLoading} title={!input.trim() ? "Type a message first." : "Sending..."}
                 className="px-3 py-2 bg-primary text-primary-foreground rounded-md disabled:opacity-50"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

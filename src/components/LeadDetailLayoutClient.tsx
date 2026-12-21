@@ -1823,7 +1823,7 @@ export default function LeadDetailLayoutClient({
                     <div className="flex justify-end">
                       <button
                         type="submit"
-                        disabled={isPostingNote || !noteContent.trim()}
+                        disabled={isPostingNote || !noteContent.trim()} title={!noteContent.trim() ? "Type a note first." : "Posting..."}
                         className="px-4 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:opacity-90 disabled:opacity-50 transition-all shadow cursor-pointer"
                       >
                         {isPostingNote ? 'Logging...' : 'Post Log'}

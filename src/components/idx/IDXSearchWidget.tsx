@@ -174,7 +174,7 @@ export default function IDXSearchWidget({ domain = '' }: { domain?: string }) {
         <div className="flex justify-center gap-2">
           <button
             type="button"
-            disabled={page <= 1}
+            disabled={page <= 1} title="First page."
             onClick={() => setPage((p) => p - 1)}
             className="px-4 py-2 border rounded-lg disabled:opacity-50"
           >
@@ -185,7 +185,7 @@ export default function IDXSearchWidget({ domain = '' }: { domain?: string }) {
           </span>
           <button
             type="button"
-            disabled={page >= totalPages}
+            disabled={page >= totalPages} title="Last page."
             onClick={() => setPage((p) => p + 1)}
             className="px-4 py-2 border rounded-lg disabled:opacity-50"
           >

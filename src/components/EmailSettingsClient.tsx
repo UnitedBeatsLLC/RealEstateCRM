@@ -259,7 +259,7 @@ export default function EmailSettingsClient({ initialConfig }: { initialConfig: 
             />
             <button
               type="button"
-              disabled={isTesting || !testEmail}
+              disabled={isTesting || !testEmail} title={!testEmail ? "Enter a test email address first." : "Sending test..."}
               onClick={handleTestEmail}
               className="w-full py-2 bg-secondary text-secondary-foreground text-xs font-bold rounded-lg hover:bg-secondary/90 transition-colors"
             >

@@ -73,7 +73,7 @@ export default function SmsForm({ leadId, phone }: { leadId?: string; phone?: st
         onChange={(e) => setMessage(e.target.value)}
         className="w-full h-24 p-3 bg-background border border-border rounded-md text-sm focus:ring-1 focus:ring-primary focus:outline-none" 
         placeholder={targetPhone ? `Type message to ${targetPhone}...` : "Type message here..."}
-        disabled={!targetPhone}
+        disabled={!targetPhone} title="Enter a recipient phone number first."
         required
       ></textarea>
       <div className="flex flex-wrap gap-2 justify-end">
@@ -88,7 +88,7 @@ export default function SmsForm({ leadId, phone }: { leadId?: string; phone?: st
         </button>
         <button 
           onClick={handleTwilioSend}
-          disabled={!targetPhone || isSending || !message.trim()}
+          disabled={!targetPhone || isSending || !message.trim()} title={!targetPhone ? "Enter a recipient phone number first." : !message.trim() ? "Type a message first." : "Sending..."}
           className="px-3 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-md disabled:opacity-50 hover:bg-primary/90 transition-colors"
           type="button"
         >

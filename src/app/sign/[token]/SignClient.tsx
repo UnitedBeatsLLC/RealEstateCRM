@@ -266,7 +266,7 @@ export default function SignClient({ token }: { token: string }) {
                 <button
                   type="button"
                   onClick={() => submit('sign')}
-                  disabled={submitting || !consent || signatureText.trim().length < 3}
+                  disabled={submitting || !consent || signatureText.trim().length < 3} title={!consent ? "Check the consent box first." : signatureText.trim().length < 3 ? "Type your full name (at least 3 characters) to sign." : "Signing..."}
                   className="flex-1 px-4 py-3 text-white font-bold rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
                   style={{ backgroundColor: branding?.primaryColor || undefined }}
                 >

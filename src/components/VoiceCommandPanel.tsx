@@ -65,7 +65,7 @@ export default function VoiceCommandPanel() {
         <button
           type="button"
           onClick={submitCommand}
-          disabled={isLoading || !command.trim()}
+          disabled={isLoading || !command.trim()} title={!command.trim() ? "Type a command first." : "Running..."}
           className="px-4 py-2 text-xs font-bold text-primary-foreground bg-primary rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           {isLoading ? 'Running…' : 'Execute'}

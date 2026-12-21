@@ -78,7 +78,7 @@ export default function EmailForm({ leadId, email }: { leadId?: string; email?: 
           name="subject"
           className="w-full p-2.5 bg-background border border-border rounded-md text-sm focus:ring-1 focus:ring-primary focus:outline-none"
           placeholder="CRM Follow-up"
-          disabled={!targetEmail}
+          disabled={!targetEmail} title="Enter a recipient email first."
         />
       </div>
 
@@ -92,7 +92,7 @@ export default function EmailForm({ leadId, email }: { leadId?: string; email?: 
           placeholder={
             targetEmail ? `Type email to ${targetEmail}...` : 'Type email content here...'
           }
-          disabled={!targetEmail}
+          disabled={!targetEmail} title="Enter a recipient email first."
           required
         ></textarea>
       </div>
@@ -100,7 +100,7 @@ export default function EmailForm({ leadId, email }: { leadId?: string; email?: 
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={!targetEmail}
+          disabled={!targetEmail} title="Enter a recipient email first."
           className="px-4 py-2 bg-primary text-primary-foreground font-bold text-sm rounded-md disabled:opacity-50 hover:bg-primary/90 transition-colors"
         >
           Send Email

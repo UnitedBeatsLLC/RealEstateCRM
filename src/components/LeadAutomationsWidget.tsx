@@ -364,7 +364,7 @@ export default function LeadAutomationsWidget({
               
               <button
                 type="button"
-                disabled={isSubmitting || !selectedPlanId}
+                disabled={isSubmitting || !selectedPlanId} title={!selectedPlanId ? "Select a plan first." : "Enrolling..."}
                 onClick={() => handleEnroll(selectedPlanId)}
                 className="px-6 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:bg-primary/95 transition-all shadow-md disabled:opacity-50 cursor-pointer"
               >

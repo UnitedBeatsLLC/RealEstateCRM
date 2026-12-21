@@ -239,7 +239,7 @@ export function MyPlusImportModal() {
               {/* Import Button */}
               <button type="button"
                 onClick={handleCsvImport}
-                disabled={!file || importing}
+                disabled={!file || importing} title={!file ? "Choose a CSV file first." : "Importing..."}
                 className="w-full py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {importing ? (

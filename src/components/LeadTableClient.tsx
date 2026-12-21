@@ -1625,7 +1625,7 @@ export function LeadTableClient({
                 <button
                   type="button"
                   onClick={runBulkAssign}
-                  disabled={!bulkAssignTo || bulkBusy}
+                  disabled={!bulkAssignTo || bulkBusy} title={!bulkAssignTo ? "Choose an assignee first." : "Applying..."}
                   className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50"
                 >
                   {bulkBusy ? 'Assigning…' : 'Assign'}
@@ -1687,7 +1687,7 @@ export function LeadTableClient({
                 <button
                   type="button"
                   onClick={runBulkSmartPlan}
-                  disabled={!bulkSmartPlanId || bulkBusy}
+                  disabled={!bulkSmartPlanId || bulkBusy} title={!bulkSmartPlanId ? "Choose a smart plan first." : "Enrolling..."}
                   className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg disabled:opacity-50"
                 >
                   {bulkBusy ? 'Enrolling…' : 'Enroll'}
@@ -1881,7 +1881,7 @@ export function LeadTableClient({
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage <= 1}
+                disabled={currentPage <= 1} title="First page."
                 className="px-3 py-1.5 border border-border rounded-xl hover:bg-muted transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
                 Prev
@@ -1909,7 +1909,7 @@ export function LeadTableClient({
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage >= totalPages}
+                disabled={currentPage >= totalPages} title="Last page."
                 className="px-3 py-1.5 border border-border rounded-xl hover:bg-muted transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
                 Next
@@ -2529,7 +2529,7 @@ export function LeadTableClient({
                         <button
                           type="button"
                           onClick={handleAiParse}
-                          disabled={isParsing || !aiIntakeText.trim()}
+                          disabled={isParsing || !aiIntakeText.trim()} title={!aiIntakeText.trim() ? "Paste lead text first." : "Parsing..."}
                           className="px-4 py-2 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/95 text-xs shadow-md disabled:opacity-50 cursor-pointer"
                         >
                           {isParsing ? 'AI Parsing Info...' : '⚡ AI Extract Details'}

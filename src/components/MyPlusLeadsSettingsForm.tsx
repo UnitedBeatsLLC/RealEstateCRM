@@ -150,7 +150,7 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
         <button
           type="button"
           onClick={handleSync}
-          disabled={isSyncing || !email || !password}
+          disabled={isSyncing || !email || !password} title={isSyncing ? "Syncing..." : "Enter your MyPlus email and password first."}
           className="flex items-center gap-2 px-4 py-2 border border-border rounded-xl text-xs font-bold hover:bg-muted/30 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSyncing && <Loader2 className="h-3 w-3 animate-spin" />}

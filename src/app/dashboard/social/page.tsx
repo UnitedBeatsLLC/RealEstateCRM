@@ -205,7 +205,7 @@ export default function SocialConnectionsPage() {
                 type="button"
                 key={platform.id}
                 onClick={() => !isConnected && connectPlatform(platform.id)}
-                disabled={isConnected || connecting === platform.id}
+                disabled={isConnected || connecting === platform.id} title={isConnected ? "Already connected." : "Connecting..."}
                 className={`flex flex-col items-center gap-2 p-4 border rounded-xl transition-all ${
                   isConnected
                     ? 'border-green-500/30 bg-green-500/5 opacity-60 cursor-default'

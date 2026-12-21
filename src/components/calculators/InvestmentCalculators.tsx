@@ -555,7 +555,7 @@ export default function InvestmentCalculators(props: { defaultMode?: Mode; compa
               </div>
               <button
                 type="button"
-                disabled={recBusy || (!address && !parcel)}
+                disabled={recBusy || (!address && !parcel)} title={recBusy ? "Pulling records..." : "Enter a property address or parcel number first."}
                 onClick={pullRecords}
                 className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
               >
@@ -748,7 +748,7 @@ export default function InvestmentCalculators(props: { defaultMode?: Mode; compa
                     />
                     <button
                       type="button"
-                      disabled={mlsBusy || !mlsUser || !mlsSecret}
+                      disabled={mlsBusy || !mlsUser || !mlsSecret} title={mlsBusy ? "Connecting..." : "Enter your MLS username and secret first."}
                       onClick={connectMls}
                       className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
                     >

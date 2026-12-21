@@ -194,7 +194,7 @@ export default function AIModelsSettingsClient() {
           />
           <button type="button"
             onClick={setActive}
-            disabled={savingActive || !activeProvider}
+            disabled={savingActive || !activeProvider} title={!activeProvider ? "Select a provider first." : "Saving..."}
             className="px-4 py-2 bg-secondary text-secondary-foreground text-sm font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors"
           >
             {savingActive ? 'Saving...' : 'Set Active'}
@@ -251,7 +251,7 @@ export default function AIModelsSettingsClient() {
               />
               <button type="button"
                 onClick={() => saveKey(provider.id)}
-                disabled={saving === provider.id || !keys[provider.id]?.trim()}
+                disabled={saving === provider.id || !keys[provider.id]?.trim()} title={!keys[provider.id]?.trim() ? "Enter an API key first." : "Saving..."}
                 className="px-4 py-2 bg-secondary text-secondary-foreground text-sm font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors"
               >
                 {saving === provider.id ? 'Saving...' : isConfigured(provider.id) ? 'Update' : 'Save'}
