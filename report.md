@@ -749,6 +749,45 @@ This is the follow-on to the 31 disabled-state gate tooltips landed in `92019ccd
 - Git in sync with `origin/main` at commit time; held STOP dirt untouched
   (`M .gitmodules`, `m apps/leadg`).
 
+
+## Cycle 2026-12-21 (jargon-free action labels - clean census)
+
+**Delta (verified):** The §3.A "clear, jargon-free action labels (`Export CSV`, not
+`Process`)" mandate is satisfied in `src/`. Cheap-`rg` census before building any
+scanner (size-the-question rule) - the problem does not exist at the coarse level.
+
+| Question | Pattern | Hits |
+| --- | --- | --- |
+| Bare jargon button text | `>Submit<`, `>Process<`, `>Execute<`, `>Handle<`, `>Action<`, `>Do<`, `>OK<`, `>Go<`, `>Init<`, `>Manage<`, `>Proceed<` | **0** |
+| Jargon `aria-label` | `aria-label="(Submit|Process|Execute|Handle|Action|Manage|Proceed|OK|Go|Run|Do)"` | **0** |
+| Jargon `title` | `title="(Submit|Process|Execute|Handle|Action|Manage|Proceed)"` | **0** |
+| Non-descriptive link text | `>Click here<`, `>Read more<`, `>Learn more<`, `>More info<` | **0** |
+| Bare anchor text | `<a>here</a>`, `<a>link</a>`, `<a>this</a>`, `<a>page</a>`, `<a>more</a>` | **0** |
+| Jargon placeholders | `placeholder="(Submit|Process|Execute|Enter|Input|Text|Data|Value|Field)"` | **0** |
+
+**Labels already specific (sample of verified sites):** `Save connection`
+(`MlsConnectionForm:148`), `Add Member` (`TeamSettings:196`), `Export CSV File` /
+`Import CSV File` (`LeadTableClient:1311,1329`), `Add Smart Plan` (`LeadTableClient:246`),
+`Add Auto-Captions` / `Add Luxury Background Music` (`video-workflow:57,61`).
+
+**Borderline, already handled:** `LeadTableClient:149-155` overflow toggle shows `More`
+text but carries `title="More Actions"` for the accessible name - standard convention,
+not a jargon defect.
+
+**Scanner note:** `type="submit"` as a standalone rg pattern matches forms that pass
+`onSubmit` to the `<form>` element with a plain `<button>` child (no explicit type)
+- those buttons default to `type="submit"` at runtime. Label clarity was audited from
+the rendered text, not the type attribute.
+
+**Also this cycle:**
+
+- Cron dead 1 more time (31 total this session); re-armed `0f5c2ef9`
+  (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git in sync with `origin/main` at `a5ce35dc`; held STOP dirt untouched
+  (`M .gitmodules`, `m apps/leadg`).
+- All 7 Next-actions items remain Robert- or deploy-gated. This tick was a T3 baseline
+  slice on the remaining Section 3.A affordance gap - no feature work manufactured.
+
 ---
 ## Next actions
 
