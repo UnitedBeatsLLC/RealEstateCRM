@@ -294,6 +294,11 @@ export default function UniversalProvisioner({
           onSubmit={saveToWorkspace}
           className="space-y-6 rounded-2xl border border-border bg-card p-5 md:p-6 lg:col-span-7"
         >
+          {!editable && (
+            <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+              Read-only: you need manage permission to edit these settings. Ask a workspace admin to grant it.
+            </div>
+          )}
           {/* Step 1: Sector Pack */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">

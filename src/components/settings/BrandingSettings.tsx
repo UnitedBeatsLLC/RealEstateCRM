@@ -104,6 +104,11 @@ export default function BrandingSettings() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Form */}
         <form onSubmit={save} className="xl:col-span-2 bg-card border border-border/60 rounded-2xl p-6 space-y-5">
+          {!canManage && (
+            <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+              Read-only: you need manage permission to edit branding. Ask a workspace admin to grant it.
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-[10px] font-bold text-muted-foreground block uppercase mb-1">Brokerage Name</label>
