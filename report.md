@@ -640,6 +640,79 @@ Verified deltas:
   slice so the long-horizon surface stays warm - no feature work manufactured.
 
 ---
+
+## Cycle 2026-12-21 (disabled-state explanations - 31 gate tooltips)
+
+**T3 baseline slice - Section 3.A "informative tooltips/hints... especially on... disabled states (explaining *why* and *how to enable*)."**
+The icon-only button slice is done (26 labeled, prior cycle). This cycle covers the
+disabled-state half of the same mandate.
+
+**Census (verified, `tmp-scan-disabledtitle.cjs`):** 143 `disabled=` attributes across
+`src/**/*.tsx` (142 classified + 1 `<option>` outside tag scope). Buckets:
+
+| Bucket | Count | Action |
+|---|---|---|
+| GATE-NO-TITLE (precondition, no tooltip) | 64 | **this cycle fix** |
+| GATE-HAS-TITLE | 5 | already fine |
+| LOADING-ONLY (busy flag; the spinner is the feedback) | 61 | no tooltip needed |
+| LOADING-HAS | 4 | already fine |
+| ARCHIVE (`_archive/`) | 8 | skip |
+
+**Also verified: 0 stub / silent-no-op handlers.** `onClick={() => {}}`,
+`onClick={undefined}`, `onClick={noop}` = 0 hits in `src/`. The "no dead links, stub
+handlers, or silent no-ops" clause is clean on the handler side (dead links were 0 DEAD,
+prior cycle).
+
+**Fixed - 31 controls across 19 files (`92019ccd`):** added `title=` explaining why and
+how to enable.
+
+- Pure gates get a static title (e.g. "Enter a recipient email first." / "First page." /
+  "Choose a CSV file first." / "Select at least one member (two or more for a group chat).").
+- Mixed loading+gate buttons get a **conditional** title so the tooltip is never a lie
+  during the in-flight disable (e.g.
+  `title={!noteContent.trim() ? "Type a note first." : "Posting..."}`). Deliberate: a
+  static "Type a note first." would be false while the note is saving.
+- Pagination/photo edges get conventional "First page." / "Last page." / "First image." /
+  "Last image." tooltips.
+
+Files (verified count 31 insertions): `EmailForm` x3, `SmsForm` x2, `TeamChat` x2,
+`LeadTableClient` x5, `PhotoGalleryWithIntent` x2, `IDXSearchWidget` x2,
+`InvestmentCalculators` x2, `AIModelsSettingsClient` x2, and 1 each in `AIChat`,
+`AgentCoreConsole`, `EmailSettingsClient`, `LeadAutomationsWidget`,
+`LeadDetailLayoutClient`, `MyPlusImportModal`, `MyPlusLeadsSettingsForm`,
+`VoiceCommandPanel`, `VoiceSettingsClient`, `SignClient`, `dashboard/social/page`.
+
+**Deliberately NOT bulk-titled (33 remaining GATE-NO-TITLE, measured):**
+
+- **23 permission locks** (10x `!canManage` in `settings/BrandingSettings`, 13x `!editable`
+  in `universal/UniversalProvisioner`) plus 1 mixed (`saving || !canManage`,
+  `UniversalProvisioner:571`). The right fix is a **section-level hint** ("Read-only - you
+  need manage permission to edit"), not 23 identical per-input tooltips. Design call -
+  next cycle or Robert.
+- **9 loading-misclassified** as gates by the scanner (`actionLoading === '...'` x7 in
+  `dashboard/sync-queue/page`, `isDeleting === alert.id`, `leadStatus === 'sending'`).
+  These are in-flight disables, not gates. No tooltip needed.
+
+**Typecheck (verified):** `tsc --noEmit` clean (empty stdout+stderr from a background
+`node node_modules/typescript/bin/tsc`, PID 118832). A foreground run hit the 300s tool
+timeout with no output before the background pass completed.
+
+**Scanner lesson:** `tmp-scan-disabledtitle.cjs` classifies by stripping known busy-flag
+identifiers from the `disabled={...}` expression; any leftover logic (`!`, `===`, `&&`,
+comparison) marks a gate. False gates come from `busyFlag === id` patterns
+(`isDeleting === alert.id`) - reclassify those by hand. Pure loading disables are
+correctly left alone: the spinner IS the feedback, and a tooltip there would be noise.
+
+**Also this cycle:**
+
+- Cron dead 2 more times (30 total this session); re-armed `40fda6c4`
+  (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git in sync with `origin/main` at commit time; held STOP dirt untouched
+  (`M .gitmodules`, `m apps/leadg`).
+- All 7 Next-actions items remain Robert- or deploy-gated. This tick was a T3 baseline
+  slice on the remaining Section 3.A affordance gap - no feature work manufactured.
+
+---
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
