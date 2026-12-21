@@ -712,6 +712,43 @@ correctly left alone: the spinner IS the feedback, and a tooltip there would be 
 - All 7 Next-actions items remain Robert- or deploy-gated. This tick was a T3 baseline
   slice on the remaining Section 3.A affordance gap - no feature work manufactured.
 
+
+## Cycle 2026-12-21 (permission-lock read-only banners - section-level hint)
+
+**Delta (verified):** 23 permission-locked controls across 2 forms now carry a visible
+section-level read-only banner explaining why they are disabled and how to enable editing.
+One banner per form, not 23 identical per-input tooltips (design decision, see below).
+
+| Form | Gate | Controls | Banner text |
+| --- | --- | --- | --- |
+| `src/components/settings/BrandingSettings.tsx` | `!canManage` | 10 inputs (name, slug, logo, colors x4, phone, address, footer) | "Read-only: you need manage permission to edit branding. Ask a workspace admin to grant it." |
+| `src/components/universal/UniversalProvisioner.tsx` | `!editable` (`mode === 'public' \|\| canManage`) | 13 controls (sector, customer, work unit, offering, biz name, language, UX mode, 2 color presets, 2 color pickers, 2 hex inputs) | "Read-only: you need manage permission to edit these settings. Ask a workspace admin to grant it." |
+
+Banner styling matches the established amber-notice pattern at
+`src/app/dashboard/leads/page.tsx:191` (`rounded-xl border border-amber-400/30 bg-amber-500/10`
+`p-3 text-xs text-amber-800 dark:text-amber-200`).
+
+**Design decision (do not re-litigate without a human read):** when N controls in one form
+share the same permission flag, ONE visible section-level banner beats N identical
+per-input `title=` attributes (tooltip noise). Per-input `title` stays right for *distinct*
+user-precondition gates ("Enter a recipient email first." vs "Choose a CSV file first.").
+This is the follow-on to the 31 disabled-state gate tooltips landed in `92019ccd`.
+
+**Verification:**
+
+- `tsc --noEmit` clean (background pass, empty stdout+stderr).
+- `tmp-scan-disabledtitle.cjs` re-run: the 23 permission-lock controls still appear as
+  GATE-NO-TITLE because the scanner counts per-control `title=`. This is **scanner scope,
+  not a defect** - the banner is the section-level fix. The 9 loading-misclassified hits
+  (`actionLoading === '...'`, `isDeleting === alert.id`) are busy flags and need no tooltip.
+- No per-input tooltips were added to the 23 locks (deliberately rejected option).
+
+**Also this cycle:**
+
+- Cron alive (`f36129b4`) this tick.
+- Git in sync with `origin/main` at commit time; held STOP dirt untouched
+  (`M .gitmodules`, `m apps/leadg`).
+
 ---
 ## Next actions
 
