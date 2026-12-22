@@ -788,6 +788,44 @@ the rendered text, not the type attribute.
 - All 7 Next-actions items remain Robert- or deploy-gated. This tick was a T3 baseline
   slice on the remaining Section 3.A affordance gap - no feature work manufactured.
 
+
+## Cycle 2026-12-21 (dead LEAD_CAPTURE form wired - P1 lost-leads defect fixed)
+
+**Delta (verified):** The public `[domain]` site LEAD_CAPTURE block rendered a form
+that looked interactive but was a **silent no-op** - no `onSubmit` on the `<form>`,
+a `type="button"` CTA with no `onClick`, and inputs with no `name` attributes. A
+first-time visitor who filled in name+email and clicked "Submit Inquiry" got nothing.
+That is a P1 lost-leads defect on a customer-facing surface and a direct §3.A violation
+("no dead links, stub handlers, or silent no-ops" + "comprehension is part of the surface").
+
+**Root cause:** `src/app/(websites)/[domain]/page.tsx` LEAD_CAPTURE block (line ~134)
+shipped its own inline form markup instead of a client component with a submit handler.
+The floating `LeadCaptureModal` on the same page (line 190) is fully wired to
+`/api/leads/external` - so the capture pipeline works, but the inline block dropped leads.
+
+**Fix:**
+
+- New `src/components/websites/LeadCaptureInlineForm.tsx` (client component): `required`
+  name+email fields with `name` attrs, `type="submit"` CTA, submits to the same
+  `/api/leads/external` endpoint `LeadCaptureModal` uses, success state after submit,
+  `submitting` disabled state on the button.
+- `[domain]/page.tsx` LEAD_CAPTURE block now renders `<LeadCaptureInlineForm ctaText={...}/>`
+  instead of the dead inline form. The block heading and description text are unchanged.
+
+**Verification:**
+
+- `tsc --noEmit` clean (background pass, empty stdout+stderr, no process remaining).
+- Both lead-capture surfaces now feed the same API: `LeadCaptureModal` (popup, timed/scroll
+  trigger) and `LeadCaptureInlineForm` (inline block, always visible).
+- `LandingPagePortalClient` lead form (separate surface) already worked via a server action.
+
+**Also this cycle:**
+
+- Cron dead 2 more times (33 total this session); re-armed `f9d8c4fd`
+  (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git in sync at commit time; held STOP dirt untouched (`M .gitmodules`, `m apps/leadg`).
+- All 7 Next-actions items remain Robert- or deploy-gated.
+
 ---
 ## Next actions
 
