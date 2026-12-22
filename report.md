@@ -917,6 +917,34 @@ comment markers break down as:
 - Git in sync with `origin/main`; held STOP dirt untouched (`M .gitmodules`, `m apps/leadg`).
 - All 7 Next-actions items remain Robert- or deploy-gated.
 
+## Cycle 2026-12-22 (runtime health - dev server 3106 was down, restarted)
+
+**Delta (verified):** Section 3.B System Tray & Process Lifecycle / "what isn't running
+that should be". The local Next dev server on port 3106 (the session's verification
+vehicle) had stopped.
+
+**Finding:** `Get-NetTCPConnection -LocalPort 3106` returned no listener. The old log
+(`tmp-dev-3106.log`, 2946 lines) ended with clean `GET /api/cron/myplusleads 200` entries
+- **no crash signature, no error, no hang.** The process simply exited. Cause of the stop
+is `unknown` (not investigated - no error trail to follow).
+
+**Action:** restarted per the documented recipe (MEMORY-devserver-ops-identity).
+
+- Launcher PID 93248; child worker PID 59044 took the port (parent-exits/child-binds is
+  the documented pattern).
+- `✓ Ready in 4.2s`, Next.js 16.2.6 (webpack), env `.env`.
+- HTTP roundtrip `GET /auth/signin` -> **200, 15476 bytes** (first hit at 60s timed out
+  during `Compiling /auth/signin ...` - the known first-compile/idle-wake pattern, NOT a
+  wedge; corroborated by the log before retrying at a 120s budget).
+- Worker throttled to `BelowNormal` (resource-hygiene rule).
+- Error log `tmp-dev-3106.err.log` empty.
+
+**Also this cycle:**
+
+- Cron died (37th loss); re-armed `d13d6bc3` (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git in sync with `origin/main` at `3ac0de0d`; held STOP dirt untouched.
+- All 7 Next-actions items remain Robert- or deploy-gated.
+
 ---
 ## Next actions
 
