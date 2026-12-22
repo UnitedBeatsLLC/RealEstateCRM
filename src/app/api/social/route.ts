@@ -79,6 +79,11 @@ export async function DELETE(request: NextRequest) {
   const id = url.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id is required' }, { status: 400 });
 
-  await prisma.socialAccount.delete({ where: { id } }).catch(() => {});
+  try {
+    await prisma.socialAccount.delete({ where: { id } });
+  } catch (e: unknown) {
+    // P2025 = record not found — already removed; treat as idempotent success.
+    if ((e as { code?: string })?.code !== 'P2025') throw e;
+  }
   return NextResponse.json({ success: true });
 }

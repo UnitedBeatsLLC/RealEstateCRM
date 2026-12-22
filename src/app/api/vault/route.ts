@@ -102,6 +102,11 @@ export async function DELETE(request: NextRequest) {
   const provider = url.searchParams.get('provider');
   if (!provider) return NextResponse.json({ error: 'Provider is required' }, { status: 400 });
 
-  await prisma.apiKey.delete({ where: { provider } }).catch(() => {});
+  try {
+    await prisma.apiKey.delete({ where: { provider } });
+  } catch (e: unknown) {
+    // P2025 = record not found — already removed; treat as idempotent success.
+    if ((e as { code?: string })?.code !== 'P2025') throw e;
+  }
   return NextResponse.json({ success: true, message: `Key for ${provider} removed` });
 }
