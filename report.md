@@ -1001,6 +1001,32 @@ and tests are outside the scan scope).
 **Gap-extraction status:** fragile-path audit COMPLETE (prior cycle). Unused-export census
 COMPLETE (this cycle). Remaining gap-extraction categories: none identified beyond these
 recorded surfaces. Everything else is Robert- or deploy-gated.
+## Cycle 2026-12-22 (Tier 3 - unused-export census scope limitation; 3 false-positive patterns confirmed)
+
+**Trigger:** spot-checking unused-export candidates before any cleanup. The census from the
+prior cycle flagged ~75 runtime exports as "not cross-file imported in `src/`". Three of three
+spot-checked candidates turned out to be USED outside the scan scope.
+
+**Confirmed false-positive patterns (the census overcounts):**
+
+- **Subapp imports** — `logAudit` (`src/lib/audit.ts`): 31 references in
+  `apps/foreclosureworkflow/` (API routes, connectors, settings reset). NOT dead.
+- **Test imports** — `hashToken` (`src/lib/mcp/user-tokens.ts`): 2 references in
+  `tests/mcp-user-tokens.test.mts`. NOT dead.
+- **Dynamic imports** — `startCampaignScheduler` (`src/lib/campaign-scheduler.ts`): called via
+  `await import('./lib/campaign-scheduler')` in `src/instrumentation.ts:3-4`. NOT dead. A
+  static cross-file import scan cannot see `await import()` callers.
+
+**Verified delta:** the unused-export census's "~75 runtime exports" is an **upper bound**, not
+a dead-code list. The scan scope is `src/` static imports only. Subapps (`apps/*`), tests
+(`tests/`), and dynamic imports are all invisible to it. **Do NOT delete any export from this
+census alone** — each candidate needs a workspace-wide grep (including `apps/`, `tests/`, and
+`await import` patterns) before it can be declared dead.
+
+**Gap-extraction status (unchanged):** all four categories (unfinished logic, missing-UI,
+fragile paths, over-engineered abstractions) are CENSUS-COMPLETE. Individual cleanup of
+confirmed-dead exports requires the wider grep above and is a separate task. Everything else
+is Robert- or deploy-gated.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
