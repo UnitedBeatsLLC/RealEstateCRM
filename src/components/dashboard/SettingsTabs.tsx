@@ -337,10 +337,12 @@ export default function SettingsTabs({
         </div>
 
         {/* Active inline configuration panel */}
-        {/* key={active} — P2 React #310 lever (TODO, untried as of v0.67.167): force a clean
+        {/* key={active} — P2 React #310 lever: force a clean
             fiber mount per tab so a tab flip cannot reconcile the new panel's hooks against
-            the previous tab's fiber tree. Small and cheap; do not confuse with the two
-            measured-dead levers above (startTransition, router.replace). */}
+            the previous tab's fiber tree. Landed and measured locally 11/11 clean (tab-click
+            sample); remaining leg is a post-deploy cdp-interact-audit.mjs run (council-gated)
+            or Robert ruling the vehicle sufficient. Do not confuse with the two
+            measured-dead levers (startTransition, router.replace) — do not re-try those. */}
         <div
           key={active}
           className="rounded-xl border border-border bg-background p-5 space-y-5"
