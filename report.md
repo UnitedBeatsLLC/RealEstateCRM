@@ -886,6 +886,37 @@ initially-unreferenced that all resolve on inspection:
 - Git in sync with `origin/main` at `bbf856a2`; held STOP dirt untouched.
 - All 7 Next-actions items remain Robert- or deploy-gated.
 
+## Cycle 2026-12-22 (gap extraction - unfinished-logic marker census)
+
+**Delta (verified):** T3 baseline slice, Section 1.4 gap extraction ("unfinished logic").
+Census of `TODO|FIXME|HACK|XXX` markers in `src/**/*.ts(x)` (tests excluded).
+
+**30 raw hits. 21 are `status: 'TODO'` task-enum values (false positives).** The 9 real
+comment markers break down as:
+
+- **1 STALE comment, FIXED this cycle (`71feb767`):** `src/components/dashboard/SettingsTabs.tsx`
+  claimed `key={active}` was a "TODO, untried as of v0.67.167" lever. Reality: the lever is
+  **applied** (`<div key={active}>` on the tab-panel wrapper) and **measured 11/11 clean**
+  locally (tab-click sample). Comment rewritten to state the true status and the remaining
+  leg (post-deploy `cdp-interact-audit.mjs`, council-gated). Doc-truth defect in code —
+  the comment misrepresented the state to any future reader.
+- **8 accurate cross-references (verified intact):** every other real marker says "tracked
+  in TODO.md" and the entries exist — Magnific AI mock (`TODO.md:156`), partners enforcement
+  P2 (`:212`), MyPlusLeads phones P2 (`:225`), IDX `domain` filter (`:230`), per-viewer
+  timezone (`:434`), plus a deliberate code-comment map at `TODO.md:459-464` that pins these
+  exact files. No other stale claims.
+
+**Verification:**
+
+- `tsc --noEmit` clean (background pass, empty stdout+stderr, no process remaining).
+- `git push origin main` clean `898bdb7d..71feb767`.
+
+**Also this cycle:**
+
+- Cron died (36th loss); re-armed `9ac4abb5` (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git in sync with `origin/main`; held STOP dirt untouched (`M .gitmodules`, `m apps/leadg`).
+- All 7 Next-actions items remain Robert- or deploy-gated.
+
 ---
 ## Next actions
 
