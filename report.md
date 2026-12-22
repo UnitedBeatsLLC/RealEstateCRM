@@ -1106,6 +1106,20 @@ Prices are correctly gated behind `BILLING_CHECKOUT_ENABLED` (show "Pilot pricin
 All four consumers refactored to import from the shared module. **Net -32 lines** in the diff (4 files trimmed + 1 new component).
 
 **Verified:** `tsc --noEmit` clean (0 errors). Committed `416f9488`, pushed `0b5eefa8..416f9488`.
+---
+
+## Cycle record - 2026-12-22 - shared LandingPageBlock type: 3x copy-pasted block shapes collapsed
+
+**Type:** code quality refactor (directive: "aggressively merge duplicate code paths"). No behavior change.
+
+**Follow-on from the PropertyStatusBadge refactor (`416f9488`): the block TYPE was also triplicated with drift.** Three near-identical `LandingPageBlock`/`GeneratedBlock` definitions in:
+- `WebsitesClient.tsx` - had `CALCULATOR` type member + `links[]` field.
+- `LandingPagePortalClient.tsx` - had `links[]` but no `CALCULATOR`.
+- `AICreatorTab.tsx` (as `GeneratedBlock`) - had neither `CALCULATOR` nor `links[]`.
+
+**Fix (`31c2cfe1`):** New `src/components/websites/block-types.ts` exports the superset `LandingPageBlock` type (all fields optional except id/type) + `LandingPageBlockType` union. All three consumers now import it. `GeneratedBlock` in AICreatorTab is now a type alias to `LandingPageBlock` (zero call-site churn).
+
+**Verified:** `tsc --noEmit` clean (0 errors). 4 files, +32/-46 (net -14 lines + new shared module). Committed `31c2cfe1`, pushed `99593ca4..31c2cfe1`.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
