@@ -21,6 +21,7 @@ type LandingPageBlock = {
   beds?: number;
   baths?: number;
   remarks?: string;
+  status?: string;
   ctaText?: string;
   links?: { label: string; href: string }[];
 };
@@ -121,6 +122,7 @@ export default function WebsitesClient({
       newBlock.beds = 4;
       newBlock.baths = 3;
       newBlock.remarks = 'Bright open floor plan with custom lighting, updated deck, and spacious rooms.';
+      newBlock.status = 'Just Listed';
     } else if (type === 'LEAD_CAPTURE') {
       newBlock.ctaText = 'Claim Free Market Assessment Report';
     } else if (type === 'CALCULATOR') {
@@ -528,6 +530,18 @@ export default function WebsitesClient({
                                   className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs focus:outline-none"
                                 />
                               </div>
+                              <select
+                                value={block.status || ''}
+                                onChange={(e) => handleBlockChange(idx, 'status', e.target.value)}
+                                className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs focus:outline-none"
+                              >
+                                <option value="">No status badge</option>
+                                <option value="Coming Soon">Coming Soon</option>
+                                <option value="Just Listed">Just Listed</option>
+                                <option value="Open House">Open House</option>
+                                <option value="Price Improvement">Price Improvement</option>
+                                <option value="Just Sold">Just Sold</option>
+                              </select>
                               <textarea
                                 value={block.remarks || ''}
                                 onChange={(e) => handleBlockChange(idx, 'remarks', e.target.value)}

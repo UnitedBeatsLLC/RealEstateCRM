@@ -33,6 +33,7 @@ type GeneratedBlock = {
   beds?: number;
   baths?: number;
   remarks?: string;
+  status?: string;
   ctaText?: string;
 };
 
@@ -148,6 +149,7 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
             baths: 3,
             remarks:
               'Stunning modern chef kitchen, spacious backyard pool deck, open-concept layout.',
+            status: 'Open House',
           },
           {
             id: 'lc1',
@@ -519,6 +521,18 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
                               className="w-full bg-background border border-border/60 rounded-xl px-3 py-1.5 text-foreground focus:outline-none"
                             />
                           </div>
+                          <select
+                            value={block.status || ''}
+                            onChange={(e) => handleBlockChange(idx, 'status', e.target.value)}
+                            className="w-full bg-background border border-border/60 rounded-xl px-3 py-1.5 text-foreground focus:outline-none"
+                          >
+                            <option value="">No status badge</option>
+                            <option value="Coming Soon">Coming Soon</option>
+                            <option value="Just Listed">Just Listed</option>
+                            <option value="Open House">Open House</option>
+                            <option value="Price Improvement">Price Improvement</option>
+                            <option value="Just Sold">Just Sold</option>
+                          </select>
                         </div>
                       )}
                     </div>

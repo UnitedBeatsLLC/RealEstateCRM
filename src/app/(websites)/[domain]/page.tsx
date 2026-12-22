@@ -78,9 +78,23 @@ export default async function TenantWebsitePage({
             <section key={idx} className="max-w-5xl mx-auto py-16 px-6">
               <div className="bg-card border border-border shadow-lg rounded-2xl overflow-hidden p-8 flex flex-col md:flex-row gap-8">
                 <div className="flex-1 space-y-4">
-                  <div className="inline-block px-3 py-1 bg-green-500/10 text-green-600 font-bold text-xs uppercase tracking-wider rounded-full">
-                    Just Listed
-                  </div>
+                  {block.status ? (
+                    <div
+                      className={`inline-block px-3 py-1 font-bold text-xs uppercase tracking-wider rounded-full ${
+                        block.status === 'Just Sold'
+                          ? 'bg-red-500/10 text-red-600'
+                          : block.status === 'Coming Soon'
+                            ? 'bg-blue-500/10 text-blue-600'
+                            : block.status === 'Price Improvement'
+                              ? 'bg-orange-500/10 text-orange-600'
+                              : block.status === 'Open House'
+                                ? 'bg-purple-500/10 text-purple-600'
+                                : 'bg-green-500/10 text-green-600'
+                      }`}
+                    >
+                      {block.status}
+                    </div>
+                  ) : null}
                   <h2 className="text-3xl font-black">{block.address}</h2>
                   <div className="text-2xl font-bold text-primary">
                     ${block.price != null ? fmtNum(block.price) : ''}
