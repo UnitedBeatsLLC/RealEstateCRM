@@ -946,6 +946,34 @@ is `unknown` (not investigated - no error trail to follow).
 - All 7 Next-actions items remain Robert- or deploy-gated.
 
 ---
+## Cycle 2026-12-22 (gap extraction - fragile-path silent-catch audit; 2 silent-delete bugs fixed)
+
+**Trigger:** MASTER DIRECTIVE gap-extraction category "fragile paths" had not been audited.
+Sized with a cheap `rg` census before building any scanner.
+
+**Census:** 42 catch sites in `src/` across 35 files. Categorized:
+
+- **38 documented or handled** — `SAFETY: intentionally swallowed` comments on untrusted JSON
+  parse fallbacks, `toast.error(...)` user-facing handlers, `localStorage` private-mode guards,
+  `AudioContext.resume()` browser-block guards, best-effort denormalization writes
+  (`team/route.ts:224` role sync, `user-tokens.ts:93` lastUsedAt stamp).
+- **2 REAL BUGS (silent write + `success: true` response) — FIXED this cycle:**
+  - `src/app/api/vault/route.ts:105` — `prisma.apiKey.delete(...).catch(() => {})` then returned
+    `{ success: true, message: 'Key removed' }`. A failed delete was reported as success.
+  - `src/app/api/social/route.ts:82` — `prisma.socialAccount.delete(...).catch(() => {})` then
+    returned `{ success: true }`. Same pattern.
+  - **Fix (both):** catch only Prisma `P2025` (record not found = idempotent success); rethrow
+    real failures so the API returns an error instead of lying. `tsc --noEmit` clean.
+- **2 soft-UX (not bugs):** client-side initial-data fetches (`DealDetailLayoutClient.tsx:87,92`,
+  `AILearningMemory.tsx:40`, `social/page.tsx:264`) show empty state on failure instead of an
+  error message. Degraded UX, no data loss. Left as-is.
+- **4 truly empty `catch {}` bodies:** `webhooks/voice/route.ts:113` (best-effort tag enrichment in
+  a webhook — main processing already succeeded), `myplusleads.ts:115,120` (fallback-response
+  builder + error-body read), `CampaignsListClient.tsx:132` (localStorage private mode). All benign.
+
+**Verified delta:** 2 API endpoints no longer report success on a failed delete.
+**Category status:** fragile-path silent-catch audit COMPLETE for `src/`. Over-engineered
+abstractions audit NOT started (next gap-extraction slice).
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
