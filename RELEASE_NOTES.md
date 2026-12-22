@@ -9,3 +9,8 @@
 
 ## Property Listing Modules
 - **RESO Web API Foundation:** Initiated property module integration testing ensuring CRM readiness for live MLS data normalization. The Next.js production build compiler successfully ingested the `PropertyListing` Prisma schema extensions.
+
+## Public Site Lead Capture & UI Feedback
+- **Inline lead-capture form wired (`85a30609`):** the `LEAD_CAPTURE` block on public `/(websites)/[domain]` sites now submits visitor inquiries via `POST /api/leads/external` (same pipeline as the floating capture widget). Previously the inline form was decorative and silently discarded submissions.
+- **Disabled-state tooltips:** controls disabled by a precondition (missing input, empty selection, permission lock) now carry a tooltip explaining why they are disabled and how to enable them. In-flight (loading) disables are left unlabeled — the spinner is the feedback.
+- **Read-only permission banners:** shared permission gates (`canManage`, `editable`) show one amber banner per form explaining the lock, instead of leaving every control silently inert.
