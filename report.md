@@ -1027,6 +1027,20 @@ census alone** — each candidate needs a workspace-wide grep (including `apps/`
 fragile paths, over-engineered abstractions) are CENSUS-COMPLETE. Individual cleanup of
 confirmed-dead exports requires the wider grep above and is a separate task. Everything else
 is Robert- or deploy-gated.
+---
+
+## Cycle record - 2026-12-22 - owner standing directives (continue development / promote / keep copy current)
+
+**Type:** directive acknowledgment + project-notes recording. No code change.
+
+New OWNER DIRECTIVES arrived via main chat (Dec 22, 2026):
+
+1. **ESSENTIAL tab classification (FINAL):** realestatecrm is ESSENTIAL and runs regardless. The 12 ESSENTIAL tabs: hypernexus, hyperharness, bg, fwber, realestatecrm, unitedcore, unitedbeats, angelagent, aicrm, bible2, hyperporno, sitcom. LESS-CRITICAL: none currently. The cache rule pause half has no live targets. The 8 paused tabs (atlas-engine, omniaudio, omnimesh, omniinput, bobmarks, bobsgame-native-bridge, chamber-law, basilisk-iii) stay paused until Robert explicit resume.
+2. **STANDING DIRECTIVE (Robert, Dec 22, 2026):** (1) CONTINUE DEVELOPMENT OF ALL - keep developing, do not stall. (2) KEEP PROMOTING - promotion of properties across all channels continues inside standing outreach rules (honest live offers, prices visible, no spam, suppression lists/caps respected; NEW recipients and billing/credential/irreversible still gate on Robert). (3) KEEP COPY CURRENT - copy on app websites and all property pages must reflect latest verified status; update copy in the same pass when status changes; never let public copy claim more than the verified state.
+
+**Actions this pass:** Standing directives recorded in MEMORY.md (project rules) and here. No standing gate changes: STOP-1/2/3 unchanged, T3 worktree cleanup still escalated, P2 #310 still unchecked, competitive audit still Robert-gated.
+
+**Status:** verified (directives recorded). Development continues next slice.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
