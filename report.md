@@ -1062,6 +1062,30 @@ The `ListingStage` type in `src/lib/media-pipeline/social-copy.ts` already defin
 **Verified:** `tsc --noEmit` clean (0 errors). 4 files, +63/-6. Committed `520a2e9b`, pushed `037af0d8..520a2e9b`.
 
 **Note:** Existing PROPERTY blocks in DB have no `status` field - they now render with no badge (previously a false "Just Listed"). Editors can set the real stage per block. This is the correct behavior under the honesty rule.
+---
+
+## Cycle record - 2026-12-22 - copy-accuracy audit extension + universal add-on catalog honesty finding
+
+**Type:** audit (standing directive: KEEP COPY CURRENT). No code change.
+
+**Extended the copy-accuracy audit beyond the PROPERTY status badges (fixed `520a2e9b`):**
+
+- **Billing gate VERIFIED solid:** `isBillingCheckoutArmed()` requires `BILLING_CHECKOUT_ENABLED=true` explicitly; `BILLING_CHECKOUT_ENABLED` alone is intentionally insufficient. Checked in both `/universal` page UI and `/api/billing/checkout` route. Unapproved prices show "Pilot pricing" when unarmed. No leak.
+- **Trust-services page honest:** careful legal disclaimers ("not practicing law", attorney-review required), $0 kit priced accurately in JSON-LD. No false claims.
+- **Blog / website copy is DB-driven** (Prisma `blogPost` + `landingPage.blocks`) — no hardcoded stale version claims in public strings.
+
+**FINDING (product question for Robert — NOT self-resolved): Universal add-on catalog blurbs describe unbuilt features.**
+
+The `ADD_ONS` catalog (`src/lib/universal/platform.ts`) lists 8 add-ons with marketing blurbs and monthly prices. Three describe capabilities with zero in-repo implementation:
+- `ai-receptionist` ($149/mo): "Answers, qualifies, and books in every language, 24/7." — no voice/receptionist code exists.
+- `compliance-vault` ($129/mo): "Sector checklists, disclosures, and audit trails, always on." — no checklist/audit-trail engine exists.
+- `digital-team` ($199/mo): "A 5-agent digital workforce: Concierge, Revenue, Dispatch, Oracle, and Truth Consultant." — `digital-team.ts` is config/labels only; no agent runtime.
+
+Prices are correctly gated behind `BILLING_CHECKOUT_ENABLED` (show "Pilot pricing" when unarmed). But the **blurbs** always claim these capabilities. Under the honesty rule ("never let public copy claim more than the verified state"), these describe unverified features.
+
+**Why not self-resolved:** These are "by United Beats LLC" product/service offerings, not necessarily code features — some (like TSF trust assembly) are real human-delivered services. Whether to (a) mark unbuilt add-ons as "Planned", (b) remove them from the catalog, or (c) keep them as forward-looking offerings is a **product/pricing decision for Robert**. The parallel to the PROPERTY status-badge fix (add a `status` field showing real state) is the likely pattern if Robert wants honesty enforcement here.
+
+**Verified:** billing gate checked live (source read, both UI + API paths). No prices leak. Audit is source-based, not a browser pass.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
