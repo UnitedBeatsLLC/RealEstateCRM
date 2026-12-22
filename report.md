@@ -1086,6 +1086,26 @@ Prices are correctly gated behind `BILLING_CHECKOUT_ENABLED` (show "Pilot pricin
 **Why not self-resolved:** These are "by United Beats LLC" product/service offerings, not necessarily code features — some (like TSF trust assembly) are real human-delivered services. Whether to (a) mark unbuilt add-ons as "Planned", (b) remove them from the catalog, or (c) keep them as forward-looking offerings is a **product/pricing decision for Robert**. The parallel to the PROPERTY status-badge fix (add a `status` field showing real state) is the likely pattern if Robert wants honesty enforcement here.
 
 **Verified:** billing gate checked live (source read, both UI + API paths). No prices leak. Audit is source-based, not a browser pass.
+---
+
+## Cycle record - 2026-12-22 - PropertyStatusBadge refactor: 3x duplicate status-color ternaries collapsed
+
+**Type:** code quality refactor (directive: "aggressively merge duplicate code paths"). No behavior change.
+
+**The previous tick's status-badge fix (`520a2e9b`) left three copies of the same status-color ternary chain** (Just Sold/Coming Soon/Price Improvement/Open House -> bg/text classes) in:
+- `src/app/(websites)/[domain]/page.tsx` (public renderer, light palette)
+- `src/components/websites/LandingPagePortalClient.tsx` (portal client, muted palette)
+- Two builder selects (`WebsitesClient.tsx` + `AICreatorTab.tsx`) with hardcoded option lists.
+
+**Fix (`416f9488`):** New `src/components/websites/PropertyStatusBadge.tsx` exports:
+- `PROPERTY_STATUS_OPTIONS` - single source of truth for the 5 stage labels.
+- `PropertyStatusBadge` - public-site badge (light palette, green default).
+- `PropertyStatusBadgeMuted` - portal badge (muted palette on dark cards).
+- Both render nothing when status is absent (honest absence preserved).
+
+All four consumers refactored to import from the shared module. **Net -32 lines** in the diff (4 files trimmed + 1 new component).
+
+**Verified:** `tsc --noEmit` clean (0 errors). Committed `416f9488`, pushed `0b5eefa8..416f9488`.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
