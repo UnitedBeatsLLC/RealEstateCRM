@@ -826,6 +826,35 @@ The floating `LeadCaptureModal` on the same page (line 190) is fully wired to
 - Git in sync at commit time; held STOP dirt untouched (`M .gitmodules`, `m apps/leadg`).
 - All 7 Next-actions items remain Robert- or deploy-gated.
 
+## Cycle 2026-12-21 (docs-sync - UI changes mirrored in RELEASE_NOTES)
+
+**Delta (verified):** Section 3.B docs-sync slice. Searched all user manuals and help
+docs for descriptions of the surfaces changed this session (inline lead-capture form,
+disabled-state tooltips, read-only permission banners, icon-only button labels).
+
+**Docs census (clean where nothing to mirror):**
+
+- `docs/USER_GUIDE_CAMPAIGNS.md` and `docs/USER_GUIDE_SEGMENTS.md` cover drip campaigns
+  and segment/bulk/scrapers workflows only - they do not describe any changed surface.
+- In-app help center (`src/app/dashboard/help-center/page.tsx`, 20 topics) describes SMS
+  keyword capture and the INSTA GEN landing-page creator, but not the public-site
+  `LEAD_CAPTURE` inline form, disabled-state feedback, or settings permission banners.
+- No doc claimed the old (broken) form behavior, so there was no stale claim to correct.
+
+**Delta applied:**
+
+- `RELEASE_NOTES.md` now carries a "Public Site Lead Capture & UI Feedback" section
+  covering: (1) the inline lead-capture form now wired to `POST /api/leads/external`
+  (`85a30609`), (2) disabled-state precondition tooltips, (3) read-only permission
+  banners on shared gates. This is the existing user-facing doc for the website-builder
+  surface, so the behavior change belongs there.
+
+**Also this cycle:**
+
+- Cron re-armed `e81e52c5` (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git pushed clean `f80acb64..354a9c54`; held STOP dirt untouched.
+- All 7 Next-actions items remain Robert- or deploy-gated.
+
 ---
 ## Next actions
 
