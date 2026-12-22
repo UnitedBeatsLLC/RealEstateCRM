@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { submitLandingPageLeadAction } from '@/lib/actions/website';
+import { PropertyStatusBadgeMuted } from './PropertyStatusBadge';
 
 type LandingPageBlock = {
   id: string;
@@ -125,23 +126,7 @@ export default function LandingPagePortalClient({
                 <div key={block.id} className="bg-card/50 border border-border/80 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl backdrop-blur-sm">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
                     <div>
-                      {block.status ? (
-                        <span
-                          className={`text-[10px] border px-2 py-0.5 rounded font-bold uppercase tracking-wider ${
-                            block.status === 'Just Sold'
-                              ? 'bg-red-500/10 text-red-400 border-red-500/20'
-                              : block.status === 'Coming Soon'
-                                ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                : block.status === 'Price Improvement'
-                                  ? 'bg-orange-500/10 text-orange-400 border-orange-500/20'
-                                  : block.status === 'Open House'
-                                    ? 'bg-purple-500/10 text-purple-400 border-purple-500/20'
-                                    : 'bg-green-500/10 text-green-400 border-green-500/20'
-                          }`}
-                        >
-                          {block.status}
-                        </span>
-                      ) : null}
+                      <PropertyStatusBadgeMuted status={block.status} />
                       <h3 className="text-xl md:text-2xl font-bold text-foreground mt-2">
                         {block.address || 'Address not configured'}
                       </h3>

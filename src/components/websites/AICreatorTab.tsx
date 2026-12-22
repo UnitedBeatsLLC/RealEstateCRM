@@ -14,6 +14,7 @@ import {
   Video,
 } from 'lucide-react';
 import { createLandingPageAction, updateLandingPageBlocksAction } from '@/lib/actions/website';
+import { PROPERTY_STATUS_OPTIONS } from './PropertyStatusBadge';
 import { useRouter } from 'next/navigation';
 
 type ChatMessage = {
@@ -527,11 +528,9 @@ export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
                             className="w-full bg-background border border-border/60 rounded-xl px-3 py-1.5 text-foreground focus:outline-none"
                           >
                             <option value="">No status badge</option>
-                            <option value="Coming Soon">Coming Soon</option>
-                            <option value="Just Listed">Just Listed</option>
-                            <option value="Open House">Open House</option>
-                            <option value="Price Improvement">Price Improvement</option>
-                            <option value="Just Sold">Just Sold</option>
+                            {PROPERTY_STATUS_OPTIONS.map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
                           </select>
                         </div>
                       )}

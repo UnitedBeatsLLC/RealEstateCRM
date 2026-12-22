@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { createLandingPageAction, updateLandingPageBlocksAction, deleteLandingPageAction } from '@/lib/actions/website';
+import { PROPERTY_STATUS_OPTIONS } from './PropertyStatusBadge';
 import AICreatorTab from './AICreatorTab';
 import AnalyticsTab from './AnalyticsTab';
 import SEOBlogTab from './SEOBlogTab';
@@ -536,11 +537,9 @@ export default function WebsitesClient({
                                 className="w-full bg-background border border-border/60 rounded-lg px-3 py-1.5 text-xs focus:outline-none"
                               >
                                 <option value="">No status badge</option>
-                                <option value="Coming Soon">Coming Soon</option>
-                                <option value="Just Listed">Just Listed</option>
-                                <option value="Open House">Open House</option>
-                                <option value="Price Improvement">Price Improvement</option>
-                                <option value="Just Sold">Just Sold</option>
+                                {PROPERTY_STATUS_OPTIONS.map((s) => (
+                                  <option key={s} value={s}>{s}</option>
+                                ))}
                               </select>
                               <textarea
                                 value={block.remarks || ''}
