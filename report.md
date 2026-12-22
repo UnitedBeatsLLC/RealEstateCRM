@@ -855,6 +855,37 @@ disabled-state tooltips, read-only permission banners, icon-only button labels).
 - Git pushed clean `f80acb64..354a9c54`; held STOP dirt untouched.
 - All 7 Next-actions items remain Robert- or deploy-gated.
 
+## Cycle 2026-12-22 (gap extraction - API route vs UI reference census)
+
+**Delta (verified):** T3 baseline slice, Section 1.4 gap extraction ("backend capabilities
+missing UI"). Sized the question first with a single cross-reference script
+(`tmp-gap-apiroutes.cjs`) rather than 92 individual greps. Census scope: all 92
+`src/app/api/**/route.ts` handlers vs every non-api `src/**/*.tsx` / `src/**/*.ts`
+caller (path-based matching; tests excluded).
+
+**Result: 0 true backend-capability-missing-UI gaps.**
+
+92 routes = 81 referenced from UI/other source + 3 infra/external (expected) + 8
+initially-unreferenced that all resolve on inspection:
+
+- `/api/leads/[id]/read` - FALSE NEGATIVE: called via template literal in
+  `LeadAlertListener.tsx:54,174` (`/api/leads/${leadId}/read`).
+- `/api/voice-settings`, `/api/search-alerts` - PARALLEL REST SURFACES: the UI uses
+  server actions (`saveVoiceSettingsAction`, `createSearchAlertAction`/`deleteSearchAlertAction`);
+  the REST routes are documented in `src/lib/openapi.ts` and have no in-app fetch callers.
+  Capability has UI. Not a gap; a possible future de-duplication (Section 3.B
+  "merge duplicate code paths") but NOT executed - the routes are public API surface.
+- `/api/integrations/foreclosure`, `/api/integrations/media`,
+  `/api/integrations/trigger/content`, `/api/integrations/trigger/voice`,
+  `/api/lead-gen/social` - EXTERNAL INTEGRATION ENDPOINTS: POST-only (social also GET),
+  workspace-scoped, called by outside systems / ContentPlanner. No in-app UI by design.
+
+**Also this cycle:**
+
+- Cron died (35th loss); re-armed `c5cd6d35` (`*/30 * * * *`, full MASTER DIRECTIVE body).
+- Git in sync with `origin/main` at `bbf856a2`; held STOP dirt untouched.
+- All 7 Next-actions items remain Robert- or deploy-gated.
+
 ---
 ## Next actions
 
