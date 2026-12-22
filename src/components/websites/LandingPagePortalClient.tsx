@@ -4,22 +4,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { submitLandingPageLeadAction } from '@/lib/actions/website';
 import { PropertyStatusBadgeMuted } from './PropertyStatusBadge';
-
-type LandingPageBlock = {
-  id: string;
-  type: 'HEADER' | 'VIDEO' | 'PROPERTY' | 'LEAD_CAPTURE' | 'LINKS';
-  title?: string;
-  subtitle?: string;
-  videoUrl?: string;
-  address?: string;
-  price?: number;
-  beds?: number;
-  baths?: number;
-  remarks?: string;
-  status?: string;
-  ctaText?: string;
-  links?: { label: string; href: string }[];
-};
+import type { LandingPageBlock } from './block-types';
 
 export default function LandingPagePortalClient({
   pageTitle,

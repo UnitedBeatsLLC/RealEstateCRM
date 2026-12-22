@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { createLandingPageAction, updateLandingPageBlocksAction } from '@/lib/actions/website';
 import { PROPERTY_STATUS_OPTIONS } from './PropertyStatusBadge';
+import type { LandingPageBlock } from './block-types';
 import { useRouter } from 'next/navigation';
 
 type ChatMessage = {
@@ -23,20 +24,7 @@ type ChatMessage = {
   media?: string[];
 };
 
-type GeneratedBlock = {
-  id: string;
-  type: 'HEADER' | 'VIDEO' | 'PROPERTY' | 'LEAD_CAPTURE' | 'LINKS';
-  title?: string;
-  subtitle?: string;
-  videoUrl?: string;
-  address?: string;
-  price?: number;
-  beds?: number;
-  baths?: number;
-  remarks?: string;
-  status?: string;
-  ctaText?: string;
-};
+type GeneratedBlock = LandingPageBlock;
 
 export default function AICreatorTab({ workspaceId }: { workspaceId: string }) {
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);

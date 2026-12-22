@@ -5,27 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { createLandingPageAction, updateLandingPageBlocksAction, deleteLandingPageAction } from '@/lib/actions/website';
 import { PROPERTY_STATUS_OPTIONS } from './PropertyStatusBadge';
+import type { LandingPageBlock } from './block-types';
 import AICreatorTab from './AICreatorTab';
 import AnalyticsTab from './AnalyticsTab';
 import SEOBlogTab from './SEOBlogTab';
 import SocialAgentTab from './SocialAgentTab';
 import { Plus, Search, ChevronRight, LayoutGrid, Sparkles, BarChart3, Globe, Trash, Copy, BookOpen, Share2 } from 'lucide-react';
-
-type LandingPageBlock = {
-  id: string;
-  type: 'HEADER' | 'VIDEO' | 'PROPERTY' | 'LEAD_CAPTURE' | 'LINKS' | 'CALCULATOR';
-  title?: string;
-  subtitle?: string;
-  videoUrl?: string;
-  address?: string;
-  price?: number;
-  beds?: number;
-  baths?: number;
-  remarks?: string;
-  status?: string;
-  ctaText?: string;
-  links?: { label: string; href: string }[];
-};
 
 type LandingPageData = {
   id: string;
