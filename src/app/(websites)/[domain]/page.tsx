@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import { AgentSiteChatWidget } from '@/components/websites/AgentSiteChatWidget';
 import { LeadCaptureModal } from '@/components/websites/LeadCaptureModal';
+import { LeadCaptureInlineForm } from '@/components/websites/LeadCaptureInlineForm';
 import { PhotoGalleryWithIntent } from '@/components/websites/PhotoGalleryWithIntent';
 import InvestmentCalculators from '@/components/calculators/InvestmentCalculators';
 // Deterministic SSR-safe number display (see src/lib/format-display.ts — bare toLocale*() causes hydration mismatches).
@@ -132,34 +133,7 @@ export default async function TenantWebsitePage({
                 <p className="text-muted-foreground">
                   Contact us today to schedule a private showing or request a free home valuation.
                 </p>
-                <form className="bg-background border border-border p-6 rounded-2xl shadow-xl space-y-4 text-left">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2"
-                      placeholder="John Doe"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2"
-                      placeholder="john@example.com"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="w-full bg-primary text-primary-foreground font-bold py-3 rounded-lg hover:bg-primary/90 transition-colors mt-4"
-                  >
-                    {block.ctaText || 'Submit Inquiry'}
-                  </button>
-                </form>
+                <LeadCaptureInlineForm ctaText={block.ctaText} />
               </div>
             </section>
           );
