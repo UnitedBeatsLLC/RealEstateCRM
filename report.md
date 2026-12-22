@@ -974,6 +974,33 @@ Sized with a cheap `rg` census before building any scanner.
 **Verified delta:** 2 API endpoints no longer report success on a failed delete.
 **Category status:** fragile-path silent-catch audit COMPLETE for `src/`. Over-engineered
 abstractions audit NOT started (next gap-extraction slice).
+## Cycle 2026-12-22 (gap extraction - unused-export census; over-engineered-abstractions surface measured)
+
+**Trigger:** MASTER DIRECTIVE gap-extraction category "over-engineered abstractions". Sized first.
+Vehicle: `tmp-unused-exports.cjs` (static cross-reference of export names vs import names in `src/`).
+
+**Census (498 files scanned):** 532 exported names, 596 referenced names, 221 exported names with
+zero cross-file import. Breakdown of the 221:
+
+- **12 Next.js framework conventions** (not dead code) — `GET`/`POST`/`PUT`/`PATCH`/`DELETE` route
+  handlers, `dynamic`, `runtime`, `maxDuration`, `revalidate`, `generateMetadata`, `metadata`,
+  `register`. Consumed by the framework, never imported.
+- **4 in `src/components/_archive/`** (intentionally parked) — `ContactTableClient`,
+  `LeadIntelligence`, `MyPlusSyncFeed`, `SyncLogList`.
+- **~130 TypeScript type/interface exports** (PascalCase) — many used within their own file as
+  return types or internal annotations. Not necessarily dead.
+- **~75 runtime-value exports** (camelCase/SCREAMING) never cross-file imported. Spot-checks:
+  `getPrismaClient` is used locally (`prisma.ts:22`) — not dead, just not cross-file imported.
+  `logAudit` has 0 callers — genuinely dead. The scan cannot distinguish these two cases.
+
+**Verified delta:** the dead-code / over-engineering surface is ~75 runtime exports (upper bound;
+includes locally-used exports) out of 532 total. Individual triage of each candidate is a
+separate cleanup task — do NOT bulk-delete from this scan alone (dynamic imports, scripts,
+and tests are outside the scan scope).
+
+**Gap-extraction status:** fragile-path audit COMPLETE (prior cycle). Unused-export census
+COMPLETE (this cycle). Remaining gap-extraction categories: none identified beyond these
+recorded surfaces. Everything else is Robert- or deploy-gated.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
