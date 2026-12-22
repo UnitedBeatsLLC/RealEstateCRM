@@ -1041,6 +1041,27 @@ New OWNER DIRECTIVES arrived via main chat (Dec 22, 2026):
 **Actions this pass:** Standing directives recorded in MEMORY.md (project rules) and here. No standing gate changes: STOP-1/2/3 unchanged, T3 worktree cleanup still escalated, P2 #310 still unchecked, competitive audit still Robert-gated.
 
 **Status:** verified (directives recorded). Development continues next slice.
+---
+
+## Cycle record - 2026-12-22 - PROPERTY block status badge: hardcoded "Just Listed" replaced with real status field
+
+**Type:** code fix (standing directive: KEEP COPY CURRENT - "never let public copy claim more than the verified state").
+
+**Bug found:** Both public PROPERTY block renderers hardcoded their status badge regardless of actual listing state:
+- `src/app/(websites)/[domain]/page.tsx` always showed "Just Listed" (green badge) - a lie for Coming Soon / Open House / Price Improvement / Just Sold listings.
+- `src/components/websites/LandingPagePortalClient.tsx` always showed "Active MLS Sync" (blue badge) - an unverified infrastructure claim on every listing.
+
+The `ListingStage` type in `src/lib/media-pipeline/social-copy.ts` already defines 5 real stages (Coming Soon / Just Listed / Open House / Price Improvement / Just Sold) but the block schema never carried a status field.
+
+**Fix (`520a2e9b`):**
+1. Added `status?: string` to the `LandingPageBlock` type (WebsitesClient, LandingPagePortalClient) and `GeneratedBlock` (AICreatorTab).
+2. Public renderers now show `block.status` with status-aware color (green/blue/purple/orange/red) - and NO badge when status is absent (honest absence beats a false claim).
+3. Builder UIs (WebsitesClient + AICreatorTab) got a status dropdown with the 5 real stages + "No status badge".
+4. Default new PROPERTY blocks to `Just Listed` (explicit in the editor); AICreatorTab open-house template defaults to `Open House`.
+
+**Verified:** `tsc --noEmit` clean (0 errors). 4 files, +63/-6. Committed `520a2e9b`, pushed `037af0d8..520a2e9b`.
+
+**Note:** Existing PROPERTY blocks in DB have no `status` field - they now render with no badge (previously a false "Just Listed"). Editors can set the real stage per block. This is the correct behavior under the honesty rule.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
