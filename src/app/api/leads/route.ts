@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { geocodeAddress } from '@/lib/geocode';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 
 /**
  * GET /api/leads — list leads in the caller's workspace.
@@ -176,6 +177,16 @@ export async function POST(request: NextRequest) {
         },
       });
     }
+
+    // Non-blocking automation hook (AgentCore if-this-then-that workflows).
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: access.workspaceId,
+      userId: access.userId,
+      leadId: lead.id,
+      contactId: contact.id,
+      data: { source: lead.source, status: lead.status, type: lead.type },
+    });
 
     return NextResponse.json(
       {

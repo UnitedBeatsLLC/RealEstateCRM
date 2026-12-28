@@ -1306,6 +1306,20 @@ individual look; the census rule is "no bulk-delete from the scan alone." Refine
 - **P2: `synthesizeSpeech` (TTS) zero callers** — `transcribeSpeech` is wired; TTS direction is not.
 
 **Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated.
+### Cycle record - 2026-12-28 - builder loop tick: agent automation engine wired (3/6 events) + trigger vocabulary aligned
+
+**Verified deltas (this tick):**
+
+1. **Trigger vocabulary ALIGNED.** The Agent Studio workflow form offered `NEW_LEAD_MANUAL` / `NEW_LEAD_ZILLOW` / `LEAD_STATUS_PREFORECLOSURE` / `LEAD_STATUS_FSBO` / `MLS_ALERT_MATCHED` — none of which match the engine's `TriggerEvent` union. Workflows built in this UI could never fire. Form now renders `TRIGGER_EVENTS` imported from `src/lib/agentcore/workflows.ts`. Seed workflows re-triggered: `NEW_LEAD_ZILLOW` → `lead_created`, `LEAD_PREFORECLOSURE` → `lead_updated`.
+2. **`triggerWorkflows` UNWIRED → wired at 3 canonical points via a non-blocking `emitWorkflowEvent` helper.** A workflow failure can never fail the underlying CRM action. Call sites:
+   - `lead_created` — `src/app/api/leads/route.ts` POST (canonical lead-create API)
+   - `lead_updated` — `src/lib/actions/lead.ts` `updateLeadStatusAction` (status change)
+   - `task_completed` — `src/lib/actions/task.ts` `toggleTaskStatus` when newStatus is DONE
+   **Verified:** rg shows `emitWorkflowEvent` defined once (`workflows.ts:80`) and called at 3 sites with matching imports. tsc 0 errors; suite 323 tests / 321 pass / 0 fail / 2 skipped.
+
+**Remaining (recorded in TODO.md as P1 partial):** wire `communication_received`, `contact_created`, `deal_stage_changed`; extend emission to the non-canonical lead-create paths (webhooks, chat, external, website, social, handshake, bulk import). Each is a one-line non-blocking call.
+
+**Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated. P2 `synthesizeSpeech` TTS still open.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

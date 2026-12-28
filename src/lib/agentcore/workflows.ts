@@ -72,6 +72,18 @@ async function executeAction(action: WorkflowAction, payload: WorkflowEventPaylo
   }
 }
 
+/**
+ * Emit a workflow event without blocking the caller.
+ * A workflow failure must never fail the underlying CRM action (lead create,
+ * task complete, ...). Errors are logged and swallowed.
+ */
+export async function emitWorkflowEvent(payload: WorkflowEventPayload): Promise<void> {
+  try {
+    await triggerWorkflows(payload);
+  } catch (err) {
+    console.error('[AgentCore] emitWorkflowEvent failed:', err);
+  }
+}
 export async function triggerWorkflows(payload: WorkflowEventPayload): Promise<{ triggered: number; results: string[] }> {
   const workflows = await prisma.agentWorkflow.findMany({
     where: { workspaceId: payload.workspaceId, isActive: true, trigger: payload.event },

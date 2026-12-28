@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { taskSchema, taskActionSchema, taskUpdateSchema } from '@/lib/validations/task';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 import { revalidatePath } from 'next/cache';
@@ -271,6 +272,17 @@ export async function toggleTaskStatusAction(formData: FormData) {
       where: { id: taskId },
       data: { status: newStatus },
     });
+
+    if (newStatus === 'DONE') {
+      // Non-blocking automation hook (AgentCore).
+      await emitWorkflowEvent({
+        event: 'task_completed',
+        workspaceId: access.workspaceId,
+        userId: access.userId,
+        ...(leadId ? { leadId } : {}),
+        data: { taskId },
+      });
+    }
 
     if (leadId) revalidatePath(`/dashboard/leads/${leadId}`);
     revalidatePath('/dashboard/tasks');

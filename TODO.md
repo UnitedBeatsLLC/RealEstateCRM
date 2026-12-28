@@ -227,16 +227,14 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       contacts also gain `additionalPhones` when the source has phones we lack? (Currently never
       touches existing contacts — user edits win.)
 
-- [ ] **P1 — Agent automation engine unwired + trigger vocabulary mismatch** (found 2026-12-28):
-      `src/lib/agentcore/workflows.ts` `triggerWorkflows` (the if-this-then-that engine) has **zero
-      callers in the main app** — only `apps/aicrm` calls its own `hypernexus/workflows` copy. So
-      "Autonomous AI Workflows" in Agent Studio can be created/toggled but **never execute**. Compounding
-      this, the studio form offers triggers (`NEW_LEAD_MANUAL`, `NEW_LEAD_ZILLOW`, `LEAD_STATUS_*`,
-      `MLS_ALERT_MATCHED`) and the seed workflows use `NEW_LEAD_ZILLOW`/`LEAD_PREFORECLOSURE`, none of
-      which match the engine's `TriggerEvent` union (`communication_received`/`lead_created`/`lead_updated`/
-      `contact_created`/`task_completed`/`deal_stage_changed`). A workflow built in this UI can never fire.
-      Fix: wire `triggerWorkflows` into the real event points (lead create/update, communication, deal stage),
-      and align the form + seed trigger vocabulary with `TRIGGER_EVENTS` (see `src/lib/agentcore/workflows.ts`).
+- [ ] **P1 — Agent automation engine: 3/6 events wired** (found 2026-12-28; partial fix same day):
+      Trigger vocabulary ALIGNED — studio form now renders `TRIGGER_EVENTS` (engine enum) and seed
+      workflows use `lead_created`/`lead_updated`. Non-blocking `emitWorkflowEvent` helper added and
+      wired at 3 canonical points: `lead_created` (`api/leads` POST), `lead_updated` (`updateLeadStatusAction`),
+      `task_completed` (`toggleTaskStatus` when DONE). **Remaining to wire:** `communication_received`,
+      `contact_created`, `deal_stage_changed`. Also: bulk/import lead-create paths (webhooks, chat,
+      external, website, social, handshake, importLeadsBulkAction) do not yet emit — only the canonical
+      `api/leads` POST does. Each addition is a one-line non-blocking call; keep it that way.
 - [ ] **P2 — `synthesizeSpeech` (TTS) has zero callers** (`src/lib/voice.ts`): `transcribeSpeech` is wired
       (`/api/chat/voice`), but the TTS direction is not. Decide whether voice reply playback is in scope;
       if not, keep the export and mark it reserved, or remove it (rg-verified dead).

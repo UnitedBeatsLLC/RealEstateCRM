@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
 import { createAgentWorkflowAction, toggleAgentWorkflowAction, seedAgentWorkflowsIfEmpty } from '@/lib/actions/agent';
+import { TRIGGER_EVENTS } from '@/lib/agentcore/workflows';
 
 import { revalidatePath } from 'next/cache';
 
@@ -111,11 +112,11 @@ export default async function AgentStudioPage() {
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider">Database Trigger</label>
                   <select name="trigger" required className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none appearance-none h-[38px]">
-                    <option value="NEW_LEAD_MANUAL">On Manual Lead Created</option>
-                    <option value="NEW_LEAD_ZILLOW">On Zillow Lead Created</option>
-                    <option value="LEAD_STATUS_PREFORECLOSURE">On Status Preforeclosure</option>
-                    <option value="LEAD_STATUS_FSBO">On Status FSBO</option>
-                    <option value="MLS_ALERT_MATCHED">On MLS Search Alert Match</option>
+                    {TRIGGER_EVENTS.map((ev) => (
+                      <option key={ev.value} value={ev.value}>
+                        {ev.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { revalidatePath } from 'next/cache';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 
@@ -79,6 +80,17 @@ export async function updateLeadStatusAction(leadId: string, status: string) {
 
     revalidatePath(`/dashboard/leads/${leadId}`);
     revalidatePath('/dashboard/leads');
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'lead_updated',
+      workspaceId: access.workspaceId,
+      userId: access.userId,
+      leadId,
+      contactId: lead.contact?.id,
+      data: { oldStatus, newStatus: status },
+    });
+
     return { success: true };
   } catch (error) {
     console.error('Failed to update status:', error);

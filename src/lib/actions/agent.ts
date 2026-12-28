@@ -105,7 +105,7 @@ export async function seedAgentWorkflowsIfEmpty(workspaceId: string) {
         {
           name: 'Zillow Instant SMS Outreach',
           description: 'Instantly fires a greeting text when a lead is captured from Zillow.',
-          trigger: 'NEW_LEAD_ZILLOW',
+          trigger: 'lead_created',
           actions: JSON.stringify([
             { type: 'SMS', template: 'Hi {{firstName}}, thanks for viewing {{address}} on Zillow! Do you want to schedule a showing?' }
           ]),
@@ -114,7 +114,7 @@ export async function seedAgentWorkflowsIfEmpty(workspaceId: string) {
         {
           name: 'Macomb Foreclosure Valuation Audit',
           description: 'Audits preforeclosure addresses using public record search alerts and notifies agent.',
-          trigger: 'LEAD_PREFORECLOSURE',
+          trigger: 'lead_updated',
           actions: JSON.stringify([
             { type: 'MLS_SEARCH_ALERT', frequency: 'INSTANT' },
             { type: 'TASK', title: 'Audit comparable sales value for foreclosing address.' }
