@@ -2,3 +2,7 @@
 # ("$'\r': command not found"), so they must stay LF in the repo and in
 # every checkout regardless of core.autocrlf.
 *.sh text eol=lf
+
+# Canonical builder prompt (owner-asserted SHA-256 eadb1ac0… at 13,170 bytes).
+# The ruling hash is the LF form; CRLF checkouts must not rewrite it.
+prompt-cycle.txt text eol=lf
