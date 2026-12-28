@@ -1292,6 +1292,20 @@ individual look; the census rule is "no bulk-delete from the scan alone." Refine
 **Remaining gap questions (open):** should `synthesizeSpeech` (TTS) be wired to any surface? should `triggerAgentRun` log to agent-studio (table is read there; writer unused)?
 
 **Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated.
+### Cycle record - 2026-12-28 - builder loop tick: agent-studio honesty (fake logs + lying badge + real logging)
+
+**Verified deltas (this tick):**
+
+1. **Fabricated agentLog seeds REMOVED.** `seedAgentWorkflowsIfEmpty` wrote two demo rows on first visit ("Auto-responded to Sarah Jenkins regarding MLS listing...", "Sent MLS Alert match summary email containing 3 new properties in Troy, MI.") under an explicit `// Add default logs for show` comment. The studio "AI Execution Reports" column presented these as real autonomous-agent actions. Removed the seed block; the existing honest empty state ("No AI executions recorded yet.") now shows instead. **MISSING beats a lying action log.**
+2. **Real agent-action logging WIRED.** `src/lib/agentcore/engine.ts` `executeCommand` (the NL command engine behind AgentCore console / sidebar / voice) now writes `agentLog` on every successful execution (rule path + LLM-interpreted path) via a non-blocking `logAgentAction` helper. Previously `agentLog.create` matched only `triggerAgentRun` (zero callers). The studio log now reflects real executed commands.
+3. **Lying status badge FIXED.** Agent Studio header claimed "AI Agent Online & Monitoring" with a pulsing green dot. Verified: no background agent process exists (`rg` for setInterval/cron/worker/daemon in agentcore returns nothing) — the engine runs on-demand only. Badge now reads "AgentCore On-Demand" with a static indicator.
+   **Verified:** `triggerAgentRun` still has zero callers (rg); the only `agentLog.createMany` site is now gone (rg). tsc 0 errors; suite 323 tests / 321 pass / 0 fail / 2 skipped.
+
+**Gaps recorded in TODO.md (not fixed this tick):**
+- **P1: Agent automation engine unwired + trigger vocabulary mismatch.** `src/lib/agentcore/workflows.ts` `triggerWorkflows` has zero main-app callers (only `apps/aicrm` uses its own copy). Studio form trigger options and seed workflows use vocabulary (`NEW_LEAD_ZILLOW`, `LEAD_STATUS_*`, `MLS_ALERT_MATCHED`) that does not match the engine's `TriggerEvent` union — workflows built in this UI can never fire.
+- **P2: `synthesizeSpeech` (TTS) zero callers** — `transcribeSpeech` is wired; TTS direction is not.
+
+**Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

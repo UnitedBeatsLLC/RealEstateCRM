@@ -125,27 +125,8 @@ export async function seedAgentWorkflowsIfEmpty(workspaceId: string) {
     });
   }
 
-  const logCount = await prisma.agentLog.count({ where: { workspaceId } });
-  if (logCount === 0) {
-    // Add default logs for show
-    const firstLead = await prisma.lead.findFirst({ where: { workspaceId } });
-    if (firstLead) {
-      await prisma.agentLog.createMany({
-        data: [
-          {
-            actionType: 'SMS',
-            details: 'Auto-responded to Sarah Jenkins regarding MLS listing: "Hi Sarah, saw your inquiry..."',
-            leadId: firstLead.id,
-            workspaceId,
-          },
-          {
-            actionType: 'EMAIL',
-            details: 'Sent MLS Alert match summary email containing 3 new properties in Troy, MI.',
-            leadId: firstLead.id,
-            workspaceId,
-          }
-        ]
-      });
-    }
-  }
+  // NOTE: fabricated demo agentLog seeds ("Auto-responded to Sarah Jenkins...",
+  // "Sent MLS Alert match summary...") were removed 2026-12-28. The studio shows an
+  // honest empty state until real agent actions are logged via triggerAgentRun /
+  // agentcore executeCommand logging. MISSING beats a lying action log.
 }

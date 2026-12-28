@@ -227,6 +227,19 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       contacts also gain `additionalPhones` when the source has phones we lack? (Currently never
       touches existing contacts — user edits win.)
 
+- [ ] **P1 — Agent automation engine unwired + trigger vocabulary mismatch** (found 2026-12-28):
+      `src/lib/agentcore/workflows.ts` `triggerWorkflows` (the if-this-then-that engine) has **zero
+      callers in the main app** — only `apps/aicrm` calls its own `hypernexus/workflows` copy. So
+      "Autonomous AI Workflows" in Agent Studio can be created/toggled but **never execute**. Compounding
+      this, the studio form offers triggers (`NEW_LEAD_MANUAL`, `NEW_LEAD_ZILLOW`, `LEAD_STATUS_*`,
+      `MLS_ALERT_MATCHED`) and the seed workflows use `NEW_LEAD_ZILLOW`/`LEAD_PREFORECLOSURE`, none of
+      which match the engine's `TriggerEvent` union (`communication_received`/`lead_created`/`lead_updated`/
+      `contact_created`/`task_completed`/`deal_stage_changed`). A workflow built in this UI can never fire.
+      Fix: wire `triggerWorkflows` into the real event points (lead create/update, communication, deal stage),
+      and align the form + seed trigger vocabulary with `TRIGGER_EVENTS` (see `src/lib/agentcore/workflows.ts`).
+- [ ] **P2 — `synthesizeSpeech` (TTS) has zero callers** (`src/lib/voice.ts`): `transcribeSpeech` is wired
+      (`/api/chat/voice`), but the TTS direction is not. Decide whether voice reply playback is in scope;
+      if not, keep the export and mark it reserved, or remove it (rg-verified dead).
 - [ ] **P1 — product decision pending**: `src/app/api/idx/search/route.ts:20` — MLS-wide vs per-agent
       search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
 

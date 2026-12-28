@@ -171,12 +171,39 @@ const RULE_EXECUTORS: Record<string, ActionExecutor> = {
   draft: draftContent,
 };
 
+/**
+ * Record a real executed agent action to agentLog (studio "AI Execution Reports").
+ * leadId is optional — AgentCore commands are often workspace-scoped, not lead-scoped.
+ * Failures here never block the command result.
+ */
+async function logAgentAction(
+  ctx: AgentCoreContext,
+  actionType: string,
+  details: string,
+  leadId?: string,
+) {
+  try {
+    await prisma.agentLog.create({
+      data: {
+        actionType,
+        details,
+        workspaceId: ctx.workspaceId,
+        ...(leadId ? { leadId } : {}),
+      },
+    });
+  } catch (err) {
+    console.error('[AgentCore] failed to write agentLog:', err);
+  }
+}
 export async function executeCommand(command: string, ctx: AgentCoreContext, opts: { useLLMFallback?: boolean } = {}): Promise<AgentCoreResult> {
   const detected = detectIntent(command);
   if (detected) {
     const executor = RULE_EXECUTORS[detected.intent];
     if (executor) {
       const result = await executor(ctx, detected.params);
+      if (result.success) {
+        await logAgentAction(ctx, detected.intent, result.message);
+      }
       return { ...result, intent: detected.intent, action: detected.intent };
     }
   }
@@ -186,6 +213,9 @@ export async function executeCommand(command: string, ctx: AgentCoreContext, opt
       const executor = INTERPRETED_EXECUTORS[interpreted.intent];
       if (executor) {
         const result = await executor(ctx, interpreted.params);
+        if (result.success) {
+          await logAgentAction(ctx, interpreted.intent, result.message);
+        }
         return { ...result, intent: interpreted.intent, action: interpreted.intent, usedLLM: true };
       }
       if (interpreted.intent === 'unknown') {

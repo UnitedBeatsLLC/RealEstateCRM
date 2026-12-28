@@ -49,9 +49,9 @@ export default async function AgentStudioPage() {
           <p className="text-muted-foreground">Build, monitor, and control autonomous actions taken by your CRM AI Agents.</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-3.5 h-3.5 rounded-full bg-green-500 animate-pulse"></span>
-          <span className="text-xs font-bold text-green-500 uppercase tracking-widest">
-            AI Agent Online & Monitoring
+          <span className="w-3.5 h-3.5 rounded-full bg-blue-500"></span>
+          <span className="text-xs font-bold text-blue-500 uppercase tracking-widest">
+            AgentCore On-Demand
           </span>
         </div>
       </div>
