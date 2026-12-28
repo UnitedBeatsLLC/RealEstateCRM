@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { saveWorkflowSession } from '@/lib/actions/workflow';
+import { saveWorkflowSession, submitWorkflowSession } from '@/lib/actions/workflow';
 
 import {
   createEmptyWorkflowSnapshot,
@@ -277,6 +277,8 @@ export function WorkflowStudio({
   );
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'fallback'>('idle');
   const [hydrated, setHydrated] = useState(false);
+  // Track the workflowSession id so submit can target the same record save created.
+  const [sessionId, setSessionId] = useState<string | undefined>(existingSessionId);
 
   const autosaveRef = useRef<number | null>(null);
   const saveSequenceRef = useRef(0);
@@ -464,10 +466,11 @@ export function WorkflowStudio({
       });
 
       const payload = JSON.stringify(draft);
-      const res = await saveWorkflowSession(workspaceId, workflowId, payload, existingSessionId);
+      const res = await saveWorkflowSession(workspaceId, workflowId, payload, sessionId);
       if (res.error) {
         toast.error(res.error);
       } else {
+        if (res.id) setSessionId(res.id);
         toast.success('Workflow draft saved!');
       }
       return;
@@ -558,13 +561,51 @@ export function WorkflowStudio({
         return;
       }
 
+      // Persist the draft first so the submitted record carries the latest data.
       await persistSnapshot({
-        note: 'Submission prepared and queued for authorized handoff.',
+        note: 'Saving draft before submission.',
         entry: {
-          title: 'Submission queued',
-          detail: 'The draft can now be sent to the external system.',
+          title: 'Draft saved',
+          detail: 'Latest edits written before submission.',
           timestamp: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
         },
+      });
+
+      const payload = JSON.stringify(draft);
+      const saved = await saveWorkflowSession(workspaceId, workflowId, payload, sessionId);
+      if (saved.error) {
+        toast.error(saved.error);
+        setBanner('Submission stopped: the draft could not be saved.');
+        return;
+      }
+      const targetSessionId = saved.id ?? sessionId;
+      if (saved.id) setSessionId(saved.id);
+
+      if (!targetSessionId) {
+        setBanner('Submission stopped: no workflow session to submit.');
+        return;
+      }
+
+      // Real status transition (BROKER-gated server action). Report the actual
+      // outcome — never claim "queued" when the status did not change.
+      const result = await submitWorkflowSession(targetSessionId);
+      if (result.error) {
+        toast.error(result.error);
+        setBanner(`Submission failed: ${result.error}`);
+        setActivityEntry({
+          title: 'Submission failed',
+          detail: result.error,
+          timestamp: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+        });
+        return;
+      }
+
+      toast.success('Workflow submitted.');
+      setBanner('Workflow submitted for broker review.');
+      setActivityEntry({
+        title: 'Submitted',
+        detail: 'Session status set to SUBMITTED for broker review.',
+        timestamp: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
       });
       return;
     }

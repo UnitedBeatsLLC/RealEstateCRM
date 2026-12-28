@@ -1279,6 +1279,19 @@ individual look; the census rule is "no bulk-delete from the scan alone." Refine
 `getRecordDisplayLabel` (live `crm-records.ts`), `synthesizeSpeech` (live `voice.ts` — `transcribeSpeech` is the live path; gap question: should TTS response synthesis be wired?), `triggerAgentRun` (live `actions/agent.ts` — `agentLog` table IS read by agent-studio; gap question: should agent actions log?), `submitWorkflowSession` (live `actions/workflow.ts` — `saveWorkflowSession` is used; gap question: should workflow-studio expose Submit/BROKER approval?), `LiveRegion`/`AccessibleButton`/`AccessibleTable` (live `accessibility.tsx` — `SkipToContent` is used), `WorkflowScreen` (whole `workflow-screen.tsx`, superseded by `workflow-studio.tsx`).
 
 **Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated. Archive defaults stay parked.
+### Cycle record - 2026-12-28 - builder loop tick: submit button honesty fix (workflow studio)
+
+**Verified delta (this tick):**
+
+1. **Lying-button bug FIXED — workflow studio `submit` claimed "Submission queued" but never submitted.** The action only called `persistSnapshot` (workflow-state store); `submitWorkflowSession` — the BROKER-gated server action that sets `workflowSession.status = SUBMITTED` — was defined at `src/lib/actions/workflow.ts:85` with **zero callers**. The UI said "Submission queued / The draft can now be sent to the external system" while the session status stayed `DRAFT`. This is exactly the zero-ambiguity affordance class (silent no-op on a status transition).
+   **Fix:** `submit` now (a) persists the draft snapshot, (b) saves/ensures the `workflowSession` row via `saveWorkflowSession`, (c) calls `submitWorkflowSession(targetSessionId)`, (d) reports the **actual** outcome — including the BROKER role-gate error if the caller lacks the role — instead of a canned success. Also fixed adjacent id leak: `saveWorkflowSession` returned `id` but the studio discarded it, so every save created a NEW session row (autosave churn). Now tracked in component state (`sessionId`) and reused.
+   **Verified:** `submitWorkflowSession` previously matched only its own definition (rg); after the fix the studio imports and calls it. tsc 0 errors; suite 323 tests / 321 pass / 0 fail / 2 skipped.
+
+**Note (design, not fixed):** `saveWorkflowSession` force-sets `status: DRAFT` on every update. Consequence: an edit + autosave after submission reopens the draft (SUBMITTED → DRAFT). Reasonable "edits reopen" semantics, but worth a ruling if broker approval should pin the submitted snapshot.
+
+**Remaining gap questions (open):** should `synthesizeSpeech` (TTS) be wired to any surface? should `triggerAgentRun` log to agent-studio (table is read there; writer unused)?
+
+**Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
