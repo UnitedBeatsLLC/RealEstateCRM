@@ -1215,6 +1215,42 @@ idle-wake pattern, not a wedge. Process left running; BelowNormal throttle uncha
 **Not actionable this tick (do not manufacture work):** Next actions 1/2/4/5/7 remain Robert-gated;
 item 6 is deploy-gated. Competitive element audit stays blocked on the competitor-set pin.
 
+---
+
+## Cycle record - 2026-12-28 - Tier 3 dead-abstraction cleanup: crm-view-model.ts removed
+
+**Type:** code cleanup (directive: "aggressively merge duplicate code paths" + gap-extraction
+"over-engineered abstractions" follow-through). No behavior change.
+
+**Trigger:** the 2026-12-22 unused-export census left "~75 runtime exports" as an upper bound with
+the explicit follow-up: each candidate needs a workspace-wide grep (`apps/`, `tests/`, dynamic
+imports) before it can be declared dead. This cycle ran that wide grep (1,516 code files across
+`src/`, `apps/`, `tests/`, `scripts/`, `docs/`, plus dynamic `import(`/`require(` patterns).
+
+**Wide-triage result (verified):** of 584 non-framework export records, 539 are referenced outside
+their own file. 45 remain with zero outside refs (of which 8 are `_archive/` parked components —
+kept). Spot-check corrected the scanner twice (`propertyStatusColor` is used in-file;
+`getWorkflowHref` is used in-file) — **spot-check before delete remains load-bearing**.
+
+**One confirmed-dead cluster removed (verified):** `src/lib/crm-view-model.ts` — a complete
+parallel of `src/lib/crm-records.ts` that was never wired up:
+
+| | `crm-view-model.ts` (DEAD) | `crm-records.ts` (LIVE) |
+|---|---|---|
+| Record type | `CrmRecordView` | `CrmRecordInput` / `CrmRecord` |
+| Builders | `build*FromView` × 6 | `build*` × 6 |
+| Consumers | **none** (0 refs workspace-wide) | offer-draft + listing-entry wizards |
+| Honesty fallbacks | empty-string defaults (honest) | empty-string defaults (honest) |
+
+The live path already carries the honest empty-fallback behavior ("never pre-filled with fabricated
+names/prices"); the `FromView` twin added nothing but an unused view-model layer. Deleted the file
+(`git rm`). **Verified:** `npx tsc --noEmit` 0 errors; tests **321 pass / 0 fail** (2 skipped).
+
+**Not deleted this cycle (deliberate):** the other ~44 zero-ref candidates (archive components,
+one-off helpers, server actions that may be form-action targets). Each still deserves an
+individual look; the census rule is "no bulk-delete from the scan alone." Refined list written to
+`tmp-triage-refined.json` (scratch, untracked).
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
