@@ -52,7 +52,7 @@ workflow-sessions · workflows
 ### Core lib modules (`src/lib/*.ts`)
 
 auth · permissions · password · encryption · rate-limit · audit · branding ·
-calculators · commission · agent-seats · crm-records · crm-view-model · csv-export ·
+calculators · commission · agent-seats · crm-records · csv-export ·
 deal-stages · geocode · mls-connection · mls-crypto · reso-api · reso-normalize ·
 myplusleads / myplusleads-sync · campaign-{processor,schedule,scheduler,validation,
 default,ensure-default} · contentplanner-api · media-pipeline-state · offline-sync ·

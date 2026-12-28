@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { authenticate, fetchListings } from '@/lib/myplusleads';
+import { routeLeadAction } from '@/lib/routing';
 
 function collectPhoneValues(value: unknown, out: string[] = []): string[] {
   if (!value) return out;
@@ -111,11 +112,32 @@ export async function GET(request: Request) {
           // complete, tested helpers ORPHANED here — the import read only contact1.phone1 and
           // silently dropped phone2+ even though Contact.additionalPhones exists for exactly the
           // JSON shape serializeAdditionalPhones produces. Wire them: harvest every phone-shaped
-          // field on the contact record, keep phone1 as the primary, persist the labeled rest.
+          // field across contact1/contact2/owner, keep phone1 as the primary, persist the labeled rest.
           // Scope note: only NEW contact creation — existing contacts are matched by email/phone
           // and their data is never overwritten here (user edits win; tracked in TODO.md).
-          const allPhones = collectPhoneValues(listing.contact1);
-          const phonesOrdered = [phone, ...allPhones.filter((p) => p !== phone)].filter(Boolean);
+          const allPhones = collectPhoneValues({
+            contact1: listing.contact1,
+            contact2: listing.contact2,
+            owner: listing.owner,
+          });
+          const primaryPhone =
+            listing.contact1?.phone1 || listing.owner?.phone1 || allPhones[0] || '';
+          const phonesOrdered = [
+            primaryPhone,
+            ...allPhones.filter((p) => p !== primaryPhone),
+          ].filter(Boolean);
+          const primaryEmail = listing.contact1?.email || listing.owner?.email || '';
+          const spouseName = listing.contact2?.name || null;
+          const spousePhone = listing.contact2?.phone1 || null;
+          const spouseEmail = listing.contact2?.email || null;
+          const fullAddress = [
+            listing.propertyAddress?.streetAddress,
+            listing.propertyAddress?.city,
+            listing.propertyAddress?.state,
+            listing.propertyAddress?.zip,
+          ]
+            .filter(Boolean)
+            .join(', ');
 
           // If no contact found, create one
           if (!contactId) {
@@ -129,11 +151,14 @@ export async function GET(request: Request) {
               data: {
                 firstName,
                 lastName,
-                email: email || null,
-                phone: phone || null,
+                email: primaryEmail || null,
+                phone: primaryPhone || null,
                 additionalPhones:
                   phonesOrdered.length > 1 ? serializeAdditionalPhones(phonesOrdered) : null,
-                address: listing.propertyAddress?.streetAddress || null,
+                address: fullAddress || null,
+                spouseName,
+                spousePhone,
+                spouseEmail,
                 workspaceId: integration.workspaceId,
               },
             });
@@ -141,19 +166,63 @@ export async function GET(request: Request) {
           }
 
           // Now create the lead
-          await prisma.lead.create({
+          const listingId = (listing as { listingId?: string | number }).listingId;
+          const lead = await prisma.lead.create({
             data: {
               type: 'SELLER', // Expired/FSBO are typically sellers
               source: 'MyPlusLeads',
               status: 'NEW', // Keep as NEW so agent sees it
               workspaceId: integration.workspaceId,
               contactId,
-              tags: generatedTag || null,
+              tags: `${generatedTag} id:${listingId || ''}`.trim() || null,
               publicRecords: listing.propertyDetails
                 ? JSON.stringify(listing.propertyDetails)
                 : null,
             },
           });
+
+          // Timeline note: the lead card alone hides the listing detail agents need.
+          // Merged from the retired runMyPlusLeadsSync parallel (2026-12-28).
+          const ownerOrContactName = listing.owner?.name || listing.contact1?.name || '';
+          const priceVal = listing.price || listing.propertyDetails?.price;
+          let timelineNotes = `Detailed Summary: ${ownerOrContactName || 'Unknown'} is a new lead from MyPlusLeads.\n`;
+          if (fullAddress) timelineNotes += `Property Address: ${fullAddress}\n`;
+          if (listing.listDate) timelineNotes += `List Date: ${listing.listDate}\n`;
+          if (priceVal) timelineNotes += `Listing Price: ${priceVal}\n`;
+          const bed = listing.propertyDetails?.bedrooms;
+          const bath = listing.propertyDetails?.bathrooms;
+          const sqft = listing.propertyDetails?.square_footage;
+          const year = listing.propertyDetails?.yearBuilt;
+          const mls = listing.propertyDetails?.mlsNumber;
+          if (bed) timelineNotes += `Bedrooms: ${bed}\n`;
+          if (bath) timelineNotes += `Bathrooms: ${bath}\n`;
+          if (sqft) timelineNotes += `Square Footage: ${sqft}\n`;
+          if (year) timelineNotes += `Year Built: ${year}\n`;
+          if (mls) timelineNotes += `MLS Number: ${mls}\n`;
+          if (primaryPhone) timelineNotes += `Contact 1 Phone 1: ${primaryPhone}\n`;
+          phonesOrdered.slice(1).forEach((p, i) => {
+            timelineNotes += `Contact 1 Phone ${i + 2}: ${p}\n`;
+          });
+          if (spouseName || spousePhone) {
+            timelineNotes += `Contact 2 Name: ${spouseName || 'Spouse/co-owner'}\n`;
+            if (spousePhone) timelineNotes += `Contact 2 Phone 1: ${spousePhone}\n`;
+          }
+          if (listing.remarks) timelineNotes += `Remarks: ${listing.remarks}\n`;
+          await prisma.activity.create({
+            data: {
+              type: 'NOTE',
+              content: timelineNotes.trim(),
+              workspaceId: integration.workspaceId,
+              leadId: lead.id,
+            },
+          });
+
+          // Round-robin / source-based routing (was only in the retired parallel).
+          try {
+            await routeLeadAction(lead.id);
+          } catch (routingErr) {
+            console.error(`[Lead Routing] Error auto-routing lead ${lead.id}:`, routingErr);
+          }
 
           processedCount++;
         }

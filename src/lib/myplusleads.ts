@@ -58,12 +58,27 @@ export type MPLListing = {
     name?: string;
     firstName?: string;
     lastName?: string;
+    phone1?: string;
+    phone2?: string;
+    phone3?: string;
+    email?: string;
   };
   contact1?: {
     name?: string;
     phone1?: string;
+    phone2?: string;
+    phone3?: string;
     email?: string;
   };
+  contact2?: {
+    name?: string;
+    phone1?: string;
+    phone2?: string;
+    email?: string;
+  };
+  price?: string;
+  listDate?: string;
+  remarks?: string;
 };
 
 export type MPLResponse = {

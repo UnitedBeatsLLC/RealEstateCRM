@@ -1263,6 +1263,22 @@ individual look; the census rule is "no bulk-delete from the scan alone." Refine
 `WebhooksForm` (now WIRING FIXED — still needs its route-folder file reference updated in docs), `LiveRegion`/`AccessibleButton`/`AccessibleTable` (dead names in live `accessibility.tsx`), `WorkflowScreen` (whole file `workflow-screen.tsx` superseded by `workflow-studio.tsx`), `triggerAgentRun` (dead action in live `actions/agent.ts`), `submitWorkflowSession` (dead action in live `actions/workflow.ts`), `getRecordDisplayLabel` (dead export in live `crm-records.ts`), `runMyPlusLeadsSync`, `synthesizeSpeech` (dead export in live `voice.ts` — `transcribeSpeech` is the live path).
 
 **Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated. Archive defaults stay parked.
+### Cycle record - 2026-12-28 - builder loop tick: crm-view-model doc note + MyPlusLeads divergence merge
+
+**Verified deltas (this tick):**
+
+1. **Owed doc note for `crm-view-model` deletion (571bb801) CLOSED.** `VERIFIED_BASELINE.md` core-lib list no longer names the deleted module; `HANDOFF.md` fake-UI sweep row 13 now records the deletion and names `crm-records` as the live implementation. **Verified:** docs-anchor rule applied (count==1 assertion on all 3 replaces); read back — `crm-view-model` remains only in the historical annotation.
+2. **P1 data-path gap — MyPlusLeads divergence MERGED into the live cron route.** `src/lib/myplusleads-sync.ts` (`runMyPlusLeadsSync`) was a dead parallel of `src/app/api/cron/myplusleads/route.ts` with two-sided drift:
+   - Library had, cron lacked: rich timeline Activity notes (address/list date/price/beds/baths/sqft/year/MLS/phones/spouse/remarks), `routeLeadAction` round-robin routing, spouse fields (`spouseName/Phone/Email`), full-address join (street+city+state+zip), `owner`/`contact2` phone fallbacks, `id:<listingId>` tag.
+   - Cron had, library lacked (and library had BUGS): `collectPhoneValues` multi-phone harvest (library read only `contact1.phone1` — the pre-v0.67.130 data-loss bug), no-overwrite policy for existing contacts (library UPDATED them — violates "user edits win", TODO.md:458), `publicRecords` payload on the lead.
+   **Resolution:** merged the library-only value into the live cron path; kept the cron fixes; deleted the dead parallel (git history is the archive). Widened `MPLListing` (`src/lib/myplusleads.ts`) with the upstream fields the merge reads (`owner.phone1-3/email`, `contact1.phone2-3`, `contact2.*`, `price`, `listDate`, `remarks`).
+   **Verified:** `rg` zero remaining callers of `runMyPlusLeadsSync` outside its own file before `git rm`; splice read back (`routeLeadAction` import + timeline + spouse + routing present); tsc 0 errors; suite 323 tests / 321 pass / 0 fail / 2 skipped.
+3. **Export triage continued.** `WebhooksForm` dropped off the dead list (now wired). `getRecordDisplayLabel` remains a confirmed dead export in live `crm-records.ts` (its sibling `getWorkflowHref` IS used at :292-293). Not removed this tick — this tick took the data-path merge instead.
+
+**Remaining dead-export candidates (not deleted; rg-verified zero external refs; NOT a deletion list):**
+`getRecordDisplayLabel` (live `crm-records.ts`), `synthesizeSpeech` (live `voice.ts` — `transcribeSpeech` is the live path; gap question: should TTS response synthesis be wired?), `triggerAgentRun` (live `actions/agent.ts` — `agentLog` table IS read by agent-studio; gap question: should agent actions log?), `submitWorkflowSession` (live `actions/workflow.ts` — `saveWorkflowSession` is used; gap question: should workflow-studio expose Submit/BROKER approval?), `LiveRegion`/`AccessibleButton`/`AccessibleTable` (live `accessibility.tsx` — `SkipToContent` is used), `WorkflowScreen` (whole `workflow-screen.tsx`, superseded by `workflow-studio.tsx`).
+
+**Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated. Archive defaults stay parked.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

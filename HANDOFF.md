@@ -640,7 +640,7 @@ All 7 services green on <https://excellegacyrealtygroup.site> (PM2):
 10. contentplanner research — MockSearchProvider etc. returned fake articles → real Tavily/NewsAPI/RSS/URL providers (mocks kept as TEST-ONLY)
 11. contentplanner social — `MOCK_TW_CLIENT_ID` + fake connected accounts → real OAuth code→token exchange + SocialAccount persistence
 12. leadg adapters — ALL providers (Vapi/SendGrid/Twilio/Lob/GCal) silently fell back to Mock\*Provider returning `true` (fake success) → explicit failures
-13. main `crm-records`/`crm-view-model` — workflow forms pre-filled "Jordan Smith"/"412 Lakeview Dr"/$385,000 → empty fields; demo seed opt-in `DEMO_SEED=true`
+13. main `crm-records` — workflow forms pre-filled "Jordan Smith"/"412 Lakeview Dr"/$385,000 → empty fields; demo seed opt-in `DEMO_SEED=true`; the parallel `crm-view-model` copy was deleted 2026-12-28 as a dead duplicate — `crm-records` is the live implementation
 
 **Security fixes (same purge):**
 
