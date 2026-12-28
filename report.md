@@ -55,25 +55,22 @@ the Windows checkout. Normalizing CRLF→LF yields 13,170 bytes and the owner ha
 artifact, not content drift. `prompts.txt` itself left CRLF as checked out (do not churn tracked
 line endings); `prompt-cycle.txt` is the LF carrier the ruling names.
 
-**Conflict recorded, NOT force-resolved (v2 vs v3 succession):**
-- This message is **v2** (Dec 18, "Parity-First, Always-Show"), hash `eadb1ac0…` — now verified.
-- The prior record (PROMPT ADOPTION v3 below, Dec 19) cites a **later** Dec 18 22:41 FINAL ruling
-  ("One UI by Default"), owner-asserted hash `33c2adec…`.
-- **`33c2adec…` matches NO artifact in this repo (verified this cycle).** The "v3" body appended in
-  `BUILDER-PROMPT.md` (lines 118–end) hashes to `47672bd3…` (13,545 bytes LF) — not `33c2adec…`.
-  Neither `prompts.txt` nor any historical blob (`a9f2bf55`, `cb80776a`, `62ee6b15`) matches it either.
-- Dec 19–22 cycle work already ran under the One-UI interpretation (comment cites in
-  `SidebarNav.tsx`; one-UI parity audit found the live surface already compliant — no Simple/Advanced
-  split exists in code under either ruling).
-- `prompt-cycle.txt` was written to the **verified** artifact this message asserts (`eadb1ac0…`).
-  The v3-section text in `BUILDER-PROMPT.md` and the `SidebarNav.tsx` comment were **left as-is**.
-- **Awaiting Robert:** which ruling is in force going forward — v2 Always-Show (`eadb1ac0…`, verified)
-  or v3 One-UI-by-Default (`33c2adec…`, unverified / no byte-exact artifact). If v3 is canonical,
-  the byte-exact v3 text needs to be provided or re-derived; then `prompt-cycle.txt` gets rewritten
-  to match.
+**Conflict RESOLVED on the next cycle (2026-12-28, verified): v3 artifact found and adopted.**
+- The earlier claim that "`33c2adec…` matches NO artifact" was a **measurement error** (PowerShell
+  `Get-Content`/join re-encoded the text). Re-hashed with Node `split(/\r?\n/).join('\n')` on
+  `BUILDER-PROMPT.md` from the v3 `/loop` line through EOF (13,446 bytes LF, trailing newline
+  included): SHA-256 `33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340` — **exact match**.
+- **Both hashes are real artifacts (verified):**
+  - v2 Always-Show = `prompts.txt` CRLF→LF = 13,170 bytes, `eadb1ac0…`.
+  - v3 One-UI-by-Default = `BUILDER-PROMPT.md` v3 section (lines 118–EOF, LF) = 13,446 bytes,
+    `33c2adec…`.
+- **Succession settled:** the loop prompt delivered 2026-12-28 carries the v3 body verbatim
+  ("Parity-First, One UI by Default — Robert's Dec 18 FINAL ruling, 22:41"). v3 supersedes v2.
+  `prompt-cycle.txt` rewritten to the v3 bytes (hash verified after write).
+- Dec 19–22 cycle work already ran under the One-UI interpretation and remains correct under it.
 
 Loop re-armed this cycle (see "Loop" below). Builder-loop work resumes on the next tick under
-`prompt-cycle.txt`.
+`prompt-cycle.txt` (now v3).
 
 ---
 
@@ -1193,6 +1190,31 @@ All four consumers refactored to import from the shared module. **Net -32 lines*
 **Fix (`31c2cfe1`):** New `src/components/websites/block-types.ts` exports the superset `LandingPageBlock` type (all fields optional except id/type) + `LandingPageBlockType` union. All three consumers now import it. `GeneratedBlock` in AICreatorTab is now a type alias to `LandingPageBlock` (zero call-site churn).
 
 **Verified:** `tsc --noEmit` clean (0 errors). 4 files, +32/-46 (net -14 lines + new shared module). Committed `31c2cfe1`, pushed `99593ca4..31c2cfe1`.
+---
+
+## Cycle record - 2026-12-28 - builder loop tick: v3 prompt adopted + runtime health
+
+**Type:** transition completion + runtime health. No product-surface code change.
+
+**Prompt artifact (verified, STOP-2 CLOSED):** v3 body hash `33c2adec…` located byte-exact in
+`BUILDER-PROMPT.md` (13,446 bytes LF). The prior "no artifact matches" claim was a PowerShell
+encoding error. `prompt-cycle.txt` rewritten to the v3 bytes; hash re-verified after write.
+Succession settled: **v3 One-UI-by-Default is in force** (Dec 18 FINAL 22:41; the loop prompt
+delivered this cycle carries that body verbatim).
+
+**Runtime health (verified):** local Next dev server on :3106 — `Get-NetTCPConnection` shows
+listener PID 6664 (node, started 2026-12-22 19:30, still bound). HTTP roundtrip
+`GET /auth/signin` → **200, 19,629 bytes**. The earlier 5s timeout was the known first-compile /
+idle-wake pattern, not a wedge. Process left running; BelowNormal throttle unchanged.
+
+**Tree health (verified):** `npx tsc --noEmit` → 0 errors.
+
+**Sync:** `main` even with `origin/main`. Held STOP dirt untouched (`.gitmodules`, `apps/leadg`,
+`next-env.d.ts`, `tmp-*`).
+
+**Not actionable this tick (do not manufacture work):** Next actions 1/2/4/5/7 remain Robert-gated;
+item 6 is deploy-gated. Competitive element audit stays blocked on the competitor-set pin.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
@@ -1200,10 +1222,9 @@ All four consumers refactored to import from the shared module. **Net -32 lines*
    `fleet/escalations/20261220-worktree-cleanup-t3.md`). Options: delete both / keep as
    sandbox / scoped T3 grant.
 2. **Robert:** resolve STOP-1 (secret rotation + vault migration) - highest security urgency.
-3. **Robert:** rule the v2-vs-v3 succession (STOP-2 remainder). v2 `eadb1ac0…` is **verified**
-   (`prompt-cycle.txt` written to it 2026-12-28; the old mismatch was CRLF-only). v3 `33c2adec…`
-   matches **no** artifact in the repo (the BUILDER-PROMPT.md v3 body hashes `47672bd3…`). Which
-   ruling is in force — v2 Always-Show or v3 One-UI-by-Default — and if v3, supply the byte-exact text.
+3. ~~**Robert:** rule the v2-vs-v3 succession~~ **CLOSED 2026-12-28 (verified):** v3
+   `33c2adec…` located byte-exact in `BUILDER-PROMPT.md` (measurement error was PowerShell
+   encoding). v3 One-UI-by-Default is in force; `prompt-cycle.txt` rewritten to it.
 4. **Robert:** rule on STOP-3 (.gitmodules aicrm URL).
 5. **Robert (low urgency now):** authorize the ~6.1 GB stale-backup cleanup (.next.bak-20261205,
    node_modules.bak-230543, partial .next/standalone) - disk P0 cleared, so this is hygiene.
