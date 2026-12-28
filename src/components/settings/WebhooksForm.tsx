@@ -17,10 +17,10 @@ export function WebhooksForm() {
     if (typeof window !== 'undefined') {
       setWebhookBase(window.location.origin);
 
-      // Load saved mock settings
-      setZillowProfile(localStorage.getItem('zillow_profile_url') || 'https://www.zillow.com/profile/agent-john-smith');
-      setRealtorProfile(localStorage.getItem('realtor_profile_url') || 'https://www.realtor.com/realestateagents/john-smith');
-      setHomesProfile(localStorage.getItem('homes_profile_url') || 'https://www.homes.com/agent/john-smith');
+      // Honest empty fallback — never pre-filled with fabricated profile URLs.
+      setZillowProfile(localStorage.getItem('zillow_profile_url') || '');
+      setRealtorProfile(localStorage.getItem('realtor_profile_url') || '');
+      setHomesProfile(localStorage.getItem('homes_profile_url') || '');
     }
   }, []);
 

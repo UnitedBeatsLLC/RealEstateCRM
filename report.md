@@ -1251,6 +1251,18 @@ one-off helpers, server actions that may be form-action targets). Each still des
 individual look; the census rule is "no bulk-delete from the scan alone." Refined list written to
 `tmp-triage-refined.json` (scratch, untracked).
 
+### Cycle record - 2026-12-28 - builder loop tick: webhook-UI gap closed + export triage refined
+
+**Verified deltas (this tick):**
+
+1. **P1 gap closed — live webhook API had zero UI.** `/api/leads/webhooks/[provider]` (zillow/realtor/homes ingestion) is a live route, but `WebhooksForm.tsx` — the only surface that shows users the ingestion URLs to paste into provider accounts — was orphaned when the integrations tab was consolidated onto `IntegrationCenterClient` + `MlsConnectionForm` (v0.67.0 settings dedup). Wired into SettingsTabs `?tab=integrations`. **Verified:** import + render read back at `SettingsTabs.tsx:19,366`; tsc 0 errors; suite 323 tests / 321 pass / 0 fail / 2 skipped.
+2. **Honesty fix in the same pass.** WebhooksForm profile URL fields pre-filled fabricated mock defaults (`agent-john-smith` Zillow/Realtor/Homes URLs). Replaced with honest empty fallbacks + placeholder-only guidance — same `?? ''` pattern as `crm-records.ts` builders. **Verified:** `agent-john-smith` gone, "Honest empty fallback" comment present.
+3. **Export triage recount (scanner bug fixed).** v2 scanner used `String.match` without `/g`, so every in-file call looked like a declaration (ownUses inflated). v3 (`tmp-triage-v3.cjs`) counts all matches. Result: 1,517 code files, 495 exports, 458 used elsewhere, 18 local-only, **19 dead** (was 45). 8 of 19 are `_archive/*` (parked). **`PortalListingsClient` is a scanner FALSE POSITIVE** — imported as default `PortalListings` at `app/(portal)/portal/page.tsx:6`. Do not delete.
+
+**Remaining dead-export candidates (11, each rg-verified zero external refs — NOT a deletion list):**
+`WebhooksForm` (now WIRING FIXED — still needs its route-folder file reference updated in docs), `LiveRegion`/`AccessibleButton`/`AccessibleTable` (dead names in live `accessibility.tsx`), `WorkflowScreen` (whole file `workflow-screen.tsx` superseded by `workflow-studio.tsx`), `triggerAgentRun` (dead action in live `actions/agent.ts`), `submitWorkflowSession` (dead action in live `actions/workflow.ts`), `getRecordDisplayLabel` (dead export in live `crm-records.ts`), `runMyPlusLeadsSync`, `synthesizeSpeech` (dead export in live `voice.ts` — `transcribeSpeech` is the live path).
+
+**Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated. Archive defaults stay parked.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

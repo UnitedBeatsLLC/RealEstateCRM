@@ -16,6 +16,7 @@ import BrandingSettings from '@/components/settings/BrandingSettings';
 import TeamSettings from '@/components/settings/TeamSettings';
 import IntegrationCenterClient from '@/components/IntegrationCenterClient';
 import MlsConnectionForm from '@/components/MlsConnectionForm';
+import { WebhooksForm } from '@/components/settings/WebhooksForm';
 import EmailSettingsClient from '@/components/EmailSettingsClient';
 import { VoiceSettingsClient } from '@/components/VoiceSettingsClient';
 import AIModelsSettingsClient from '@/components/AIModelsSettingsClient';
@@ -362,6 +363,7 @@ export default function SettingsTabs({
             <div className="space-y-6">
               <IntegrationCenterClient initialData={integrationData} workspaceId={workspaceId} />
               <MlsConnectionForm />
+              <WebhooksForm />
             </div>
           )}
 
