@@ -1320,6 +1320,34 @@ individual look; the census rule is "no bulk-delete from the scan alone." Refine
 **Remaining (recorded in TODO.md as P1 partial):** wire `communication_received`, `contact_created`, `deal_stage_changed`; extend emission to the non-canonical lead-create paths (webhooks, chat, external, website, social, handshake, bulk import). Each is a one-line non-blocking call.
 
 **Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated. P2 `synthesizeSpeech` TTS still open.
+
+---
+
+### Cycle 2026-12-28 (tick: wire remaining AgentCore events)
+
+**Verified deltas (this tick):**
+
+1. **All 6 `TriggerEvent` values now have live call sites.** The previous tick wired 3/6;
+   this tick completes the event vocabulary:
+   - `deal_stage_changed` — `src/lib/actions/deal-actions.ts` `updateDealStageAction` (emits `oldStage`/`newStage` in `data`)
+   - `communication_received` — `src/app/api/webhooks/voice/route.ts` (inbound call activity log; system webhook, no acting user)
+   - `contact_created` — now co-fired with `lead_created` at all 6 product-facing create sites
+   - `lead_created` extended from 1 to 6 sites: `api/leads` POST (already), `api/leads/external`,
+     `api/leads/webhooks/[provider]`, `api/chat` createLead tool, `dashboard/leads` addLead action,
+     `lib/actions/website.ts` saveInboundLead (landing-page form)
+2. **`WorkflowEventPayload.userId` made optional** — system webhooks (voice, provider intake) have no acting
+   user. `create_task` now omits `assignedToId` when `userId` is absent instead of writing a dangling FK.
+3. **TODO gap narrowed from P1 to P2:** the engine is no longer unwired. Remaining gap is the bulk/automated
+   lead-create long tail (CSV import, cron sync, sync-queue, integrations, social, handshake) which still
+   does not emit. Engine actions are internal only (task/activity/notify/status) — per-row firing is safe,
+   so the open question is product semantics, not correctness.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` → 323 tests / 321 pass / 0 fail / 2 skipped.
+rg read-back: `emitWorkflowEvent` imported at 10 files, called at 17 sites covering all 6 enum values.
+
+**Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated.
+P2 `synthesizeSpeech` TTS still open.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

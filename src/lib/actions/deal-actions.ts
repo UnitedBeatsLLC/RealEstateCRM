@@ -7,6 +7,7 @@ import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { isDealStage } from '@/lib/deal-stages';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 import { revalidatePath } from 'next/cache';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 
 // Update deal stage
 export async function updateDealStageAction(dealId: string, stage: string) {
@@ -46,6 +47,15 @@ export async function updateDealStageAction(dealId: string, stage: string) {
 
     revalidatePath(`/dashboard/deals/${dealId}`);
     revalidatePath('/dashboard/deals');
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'deal_stage_changed',
+      workspaceId: access.workspaceId,
+      userId: access.userId,
+      data: { dealId, oldStage, newStage: stage },
+    });
+
     return { success: true };
   } catch (error) {
     console.error('Failed to update deal stage:', error);

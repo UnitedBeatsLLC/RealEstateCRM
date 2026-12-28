@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { leadSchema } from '@/lib/validations/lead';
 import { resolveWorkspaceAccess } from '@/lib/workspace-access';
 import { syncContactToVectorStore, syncLeadToVectorStore } from '@/lib/rag';
@@ -93,6 +94,22 @@ async function addLead(formData: FormData) {
     await Promise.all([syncContactToVectorStore(contact), syncLeadToVectorStore(lead, contact)]);
     
     // Check for auto-apply campaigns triggered by Lead Creation
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'contact_created',
+      workspaceId: workspaceId,
+      userId: access.userId,
+      contactId: contact.id,
+    });
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: workspaceId,
+      userId: access.userId,
+      leadId: lead.id,
+      contactId: contact.id,
+      data: { source: lead.source, status: lead.status, type: lead.type },
+    });
+
     await checkAndAutoEnrollLead(lead.id, 'LEAD_CREATED');
 
     return { success: true };

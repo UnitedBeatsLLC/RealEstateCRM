@@ -180,6 +180,12 @@ export async function POST(request: NextRequest) {
 
     // Non-blocking automation hook (AgentCore if-this-then-that workflows).
     await emitWorkflowEvent({
+      event: 'contact_created',
+      workspaceId: access.workspaceId,
+      userId: access.userId,
+      contactId: contact.id,
+    });
+    await emitWorkflowEvent({
       event: 'lead_created',
       workspaceId: access.workspaceId,
       userId: access.userId,

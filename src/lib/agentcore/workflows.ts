@@ -29,7 +29,7 @@ export interface WorkflowAction {
 export interface WorkflowEventPayload {
   event: TriggerEvent;
   workspaceId: string;
-  userId: string;
+  userId?: string;
   contactId?: string;
   leadId?: string;
   data?: Record<string, unknown>;
@@ -56,7 +56,7 @@ async function executeAction(action: WorkflowAction, payload: WorkflowEventPaylo
     }
     case 'create_task': {
       if (!action.title) return 'skipped: missing title';
-      await prisma.task.create({ data: { workspaceId: payload.workspaceId, assignedToId: payload.userId, title: action.title, description: action.note || null } });
+      await prisma.task.create({ data: { workspaceId: payload.workspaceId, ...(payload.userId ? { assignedToId: payload.userId } : {}), title: action.title, description: action.note || null } });
       return `task created: ${action.title}`;
     }
     case 'add_activity': {

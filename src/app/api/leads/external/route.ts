@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { syncContactToVectorStore, syncLeadToVectorStore } from '@/lib/rag';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
@@ -93,6 +94,22 @@ export async function POST(req: Request) {
       syncContactToVectorStore(contact),
       syncLeadToVectorStore(lead, contact),
     ]);
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'contact_created',
+      workspaceId: workspace.id,
+      userId: agent ? agent.id : undefined,
+      contactId: contact.id,
+    });
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: workspace.id,
+      userId: agent ? agent.id : undefined,
+      leadId: lead.id,
+      contactId: contact.id,
+      data: { source: lead.source, status: lead.status, type: lead.type },
+    });
 
     return NextResponse.json({ success: true, leadId: lead.id });
   } catch (err: any) {

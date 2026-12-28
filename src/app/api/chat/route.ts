@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { buildChatContext } from '@/lib/rag';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { enrollLeadInCampaignAction } from '@/lib/actions/campaign';
 import { getActiveChatEndpoint, completeWithActiveProvider } from '@/lib/ai/active-provider';
 
@@ -169,6 +170,22 @@ export async function POST(req: Request) {
           },
         });
       }
+      // Non-blocking automation hook (AgentCore).
+      await emitWorkflowEvent({
+        event: 'contact_created',
+        workspaceId: access.workspaceId,
+        userId: access.userId,
+        contactId: contact.id,
+      });
+      await emitWorkflowEvent({
+        event: 'lead_created',
+        workspaceId: access.workspaceId,
+        userId: access.userId,
+        leadId: lead.id,
+        contactId: contact.id,
+        data: { source: lead.source, status: lead.status, type: lead.type },
+      });
+
       return { success: true, leadId: lead.id, name: `${firstName} ${lastName || ''}`.trim() };
     },
     explainFeature: async ({ feature }) => {

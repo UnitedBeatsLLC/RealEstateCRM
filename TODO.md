@@ -227,14 +227,16 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       contacts also gain `additionalPhones` when the source has phones we lack? (Currently never
       touches existing contacts — user edits win.)
 
-- [ ] **P1 — Agent automation engine: 3/6 events wired** (found 2026-12-28; partial fix same day):
-      Trigger vocabulary ALIGNED — studio form now renders `TRIGGER_EVENTS` (engine enum) and seed
-      workflows use `lead_created`/`lead_updated`. Non-blocking `emitWorkflowEvent` helper added and
-      wired at 3 canonical points: `lead_created` (`api/leads` POST), `lead_updated` (`updateLeadStatusAction`),
-      `task_completed` (`toggleTaskStatus` when DONE). **Remaining to wire:** `communication_received`,
-      `contact_created`, `deal_stage_changed`. Also: bulk/import lead-create paths (webhooks, chat,
-      external, website, social, handshake, importLeadsBulkAction) do not yet emit — only the canonical
-      `api/leads` POST does. Each addition is a one-line non-blocking call; keep it that way.
+- [ ] **P2 — Agent automation: bulk/import lead-create paths do not emit** (found 2026-12-28; core wiring done same day):
+      All 6 `TriggerEvent` values now fire at product-facing sites via the non-blocking `emitWorkflowEvent`
+      helper: `lead_created` + `contact_created` (api/leads POST, api/leads/external, api/leads/webhooks/[provider],
+      api/chat createLead, dashboard/leads addLead, website.ts saveInboundLead), `lead_updated` (updateLeadStatusAction),
+      `task_completed` (toggleTaskStatus DONE), `deal_stage_changed` (updateDealStageAction),
+      `communication_received` (api/webhooks/voice inbound call log). **Still silent:** bulk/automated create
+      paths — `lib/actions/lead.ts` importLeadsBulkAction, `lib/actions/imports.ts` (3 sites),
+      `api/cron/myplusleads`, `api/sync-queue`, `api/lead-gen/social`, `api/integrations/{leads,foreclosure}`,
+      `api/agents/handshake`. Decide whether per-row automation during bulk import is desired (engine actions
+      are internal — task/activity/notify — so per-row firing is safe) or should batch-suppress.
 - [ ] **P2 — `synthesizeSpeech` (TTS) has zero callers** (`src/lib/voice.ts`): `transcribeSpeech` is wired
       (`/api/chat/voice`), but the TTS direction is not. Decide whether voice reply playback is in scope;
       if not, keep the export and mark it reserved, or remove it (rg-verified dead).

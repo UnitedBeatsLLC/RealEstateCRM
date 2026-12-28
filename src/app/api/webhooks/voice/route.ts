@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 
 /**
  * Voice → CRM Timeline Webhook
@@ -96,6 +97,15 @@ export async function POST(request: NextRequest) {
         ...(lead && { leadId: lead.id }),
         ...(contact && { contactId: contact.id }),
       },
+    });
+
+    // Non-blocking automation hook (AgentCore). System webhook - no acting user.
+    await emitWorkflowEvent({
+      event: 'communication_received',
+      workspaceId: workspace.id,
+      ...(lead && { leadId: lead.id }),
+      ...(contact && { contactId: contact.id }),
+      data: { callId, direction, from, to, status, duration, sentiment, outcome },
     });
 
     // If sentiment is negative, flag the lead

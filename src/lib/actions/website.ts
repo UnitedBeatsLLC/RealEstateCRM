@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { revalidatePath } from 'next/cache';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 
@@ -134,6 +135,20 @@ export async function submitLandingPageLeadAction(
         workspaceId,
         leadId: lead.id,
       },
+    });
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'contact_created',
+      workspaceId: workspaceId,
+      contactId: contact.id,
+    });
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: workspaceId,
+      leadId: lead.id,
+      contactId: contact.id,
+      data: { source: lead.source, status: lead.status, type: lead.type },
     });
 
     return { success: true };
