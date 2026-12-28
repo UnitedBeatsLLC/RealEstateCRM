@@ -195,9 +195,10 @@ hygiene), not committed (not deliverable).
 
 - Interval request: `29m` → **rounded to `30m`** (`*/30 * * * *`) so fires stay evenly spaced;
   `*/29` skews at the hour wrap.
-- Job id: `69db2e17` (recurring). Note: earlier jobs from this session (`a64f4fba`, `2994f4b8`,
-  `a6fa4fba`) did not persist across turns — the scheduler state appears session-scoped and was
-  reset when the loop prompt was re-delivered. If ticks stop firing, re-issue `/loop 29m <prompt>`.
+- Job id: `7f484d05` (re-armed 2026-12-28, 38th loss of the prior chain). Note: earlier jobs from
+  this session (`69db2e17`, `a64f4fba`, `2994f4b8`, `d13d6bc3`, …) did not persist across turns —
+  the scheduler state appears session-scoped and was reset when the loop prompt was re-delivered.
+  If ticks stop firing, re-issue the schedule against `prompt-cycle.txt` (canonical carrier).
 
 ---
 
