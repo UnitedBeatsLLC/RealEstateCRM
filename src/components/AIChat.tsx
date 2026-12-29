@@ -8,6 +8,9 @@ export default function AIChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [ttsNotice, setTtsNotice] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -94,6 +97,56 @@ export default function AIChat() {
     }
   };
 
+  // Play a reply aloud via the workspace TTS provider. Honest about
+  // simulation mode: the endpoint returns a JSON notice instead of fake audio.
+  const speakMessage = async (id: string, text: string) => {
+    if (speakingId === id) {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setSpeakingId(null);
+      return;
+    }
+    audioRef.current?.pause();
+    setTtsNotice(null);
+    setSpeakingId(id);
+    try {
+      const res = await fetch('/api/chat/voice/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        setTtsNotice(data.error || 'Speech synthesis is unavailable.');
+        setSpeakingId(null);
+        return;
+      }
+      if (!res.ok) {
+        setTtsNotice('Speech synthesis failed.');
+        setSpeakingId(null);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        setSpeakingId(null);
+      };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        setTtsNotice('Audio playback failed.');
+        setSpeakingId(null);
+      };
+      await audio.play();
+    } catch {
+      setTtsNotice('Speech synthesis failed.');
+      setSpeakingId(null);
+    }
+  };
+
   return (
     <>
       {!isOpen && (
@@ -143,6 +196,23 @@ export default function AIChat() {
                 >
                   {m.content}
 
+                  {m.role === 'assistant' && m.content && (
+                    <button
+                      type="button"
+                      onClick={() => speakMessage(m.id, m.content)}
+                      aria-label={speakingId === m.id ? 'Stop speaking' : 'Speak this reply'}
+                      title={speakingId === m.id ? 'Stop speaking' : 'Speak this reply'}
+                      className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-tight text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {speakingId === m.id ? (
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                      ) : (
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+                      )}
+                      {speakingId === m.id ? 'Stop' : 'Speak'}
+                    </button>
+                  )}
+
                   {m.toolInvocations?.map((toolInvocation: any) => {
                     const toolCallId = toolInvocation.toolCallId;
 
@@ -184,6 +254,11 @@ export default function AIChat() {
           </div>
 
           <div className="p-4 border-t border-border bg-background">
+            {ttsNotice && (
+              <div className="mb-2 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-md px-2 py-1">
+                {ttsNotice}
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="flex gap-2">
               <input
                 type="text"

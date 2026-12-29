@@ -1374,6 +1374,31 @@ rg read-back: `lead_created` x16, `contact_created` x14 across 14 files.
 
 **Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. `synthesizeSpeech` TTS decision still open.
 
+
+---
+
+### Cycle 2026-12-28 (tick: chat TTS wire + dead-export removal)
+
+**Verified deltas (this tick):**
+
+1. **False TTS capability claim FIXED by wiring the backing.** `VoiceSettingsClient` advertised OpenAI TTS
+   as "natively integrated with the ChatGPT agent" but `synthesizeSpeech` had zero callers — the TTS half
+   of the voice config was configurable and unused. New `POST /api/chat/voice/speak` (auth + workspace-scoped,
+   same contract as `/api/chat/voice`) calls `synthesizeSpeech` and returns `audio/mpeg`. `AIChat.tsx` now
+   renders a Speak/Stop control on every assistant message with playback lifecycle (revokeObjectURL on end).
+2. **SIMULATION mode handled honestly.** The default provider (no key configured) returns `simulated-audio-data`
+   — not playable audio. The endpoint detects SIMULATION and returns a JSON notice the UI surfaces as an
+   amber hint ("configure an OpenAI or ElevenLabs provider in Settings → Voice") instead of a broken audio element.
+3. **`getRecordDisplayLabel` removed** from `crm-records.ts` — rg-verified dead across `src/`, `apps/`, `tests/`
+   (only the definition existed). Sibling `getWorkflowHref` is live and untouched.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` → 323 tests / 321 pass / 0 fail / 2 skipped.
+Live smoke: `POST /api/chat/voice/speak` unauthenticated → 401 (route registered, auth gate honest).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Remaining dead-export candidates
+(`LiveRegion`/`AccessibleButton`/`AccessibleTable`, `WorkflowScreen`, `triggerAgentRun`) each still need
+their own gap-question resolution — wire or delete, never bulk.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

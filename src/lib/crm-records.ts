@@ -173,9 +173,6 @@ export async function getCrmRecord(recordId: string, options: CrmQueryOptions = 
   return records.find((record) => record.id === recordId) ?? null;
 }
 
-export function getRecordDisplayLabel(record: CrmRecord) {
-  return record.primaryAddress ? `${record.displayName} • ${record.primaryAddress}` : record.displayName;
-}
 
 export function buildOfferDefaults(record: CrmRecordInput | null): Record<string, string> {
   const payload = record?.payload ?? {};

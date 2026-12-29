@@ -236,9 +236,15 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       Engine actions are internal-only (task/activity/notify/status) — per-row firing during bulk import
       is safe by design; no outbound sends to suppress. If batch-suppression is ever wanted, that is a
       future engine flag, not a missing wire.
-- [ ] **P2 — `synthesizeSpeech` (TTS) has zero callers** (`src/lib/voice.ts`): `transcribeSpeech` is wired
-      (`/api/chat/voice`), but the TTS direction is not. Decide whether voice reply playback is in scope;
-      if not, keep the export and mark it reserved, or remove it (rg-verified dead).
+- [x] **Chat TTS wired — `synthesizeSpeech` no longer a dead parallel** (2026-12-28): the voice settings
+      panel claimed TTS was "natively integrated with the ChatGPT agent" while `synthesizeSpeech` had zero
+      callers — a false capability claim. Backing now matches the surface: new `POST /api/chat/voice/speak`
+      synthesizes assistant replies (auth + workspace-scoped), and `AIChat.tsx` renders a Speak/Stop control
+      on every assistant message. SIMULATION provider (the no-key default) returns an honest JSON notice
+      instead of a non-audio placeholder buffer. Real telephony TTS remains in `apps/leadg` `voice-pipeline.ts`
+      — that path is separate and unchanged.
+- [x] **`getRecordDisplayLabel` removed from `src/lib/crm-records.ts`** (2026-12-28, rg-verified dead: only
+      the definition existed; sibling `getWorkflowHref` is live). Part of the unused-export candidate pass.
 - [ ] **P1 — product decision pending**: `src/app/api/idx/search/route.ts:20` — MLS-wide vs per-agent
       search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
 
