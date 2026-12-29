@@ -97,7 +97,7 @@ export default function MassOutreachModal({
 
               <div className="flex justify-between items-center pt-2">
                 <span className="text-[10px] text-muted-foreground max-w-[280px]">
-                  💡 Integrates automatically with Amazon SES for maximum deliverability and tracking.
+                  💡 Integrates automatically with Amazon SES for deliverability.
                 </span>
                 <div className="flex gap-2">
                   <button

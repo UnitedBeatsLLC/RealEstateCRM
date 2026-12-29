@@ -187,6 +187,17 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       toasted "simulation triggered" while dispatching nothing (now honest; the real
       SMS engine is the P1 TextCodes build above).
 
+- [ ] **P2 - AgentCore voice-command intents claim sends they do not perform (Tick X,
+      2026-01-05).** `src/app/api/agentcore/voice-command/route.ts` answered `SEND_SMS`
+      and `SEND_EMAIL` with "Ready to send" and `START_CALL` with "Starting a calling
+      dialer..." while performing no send, no dial, and no task write. The panel tooltip
+      advertised "Text all my Hot leads" and "text my sphere" that the local parser does
+      not accept. The two true intents (`GET_LEAD`, `SEARCH_LEADS`) were left alone.
+      Honest passthrough now: "Matched N lead(s)" / "Query complete" / "Command parsed"
+      / "not connected yet". Also dropped the false SES open/click-tracking claim in
+      `MassOutreachModal.tsx` (SES sends are real; tracking is not configured). Feature
+      build is the P1 TextCodes SMS engine plus an email-send + task-write action surface.
+
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:
       (1) `testConnection` no longer rolls `Math.random() > 0.3` — it HEAD-fetches

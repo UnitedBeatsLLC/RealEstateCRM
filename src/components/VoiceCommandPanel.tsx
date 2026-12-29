@@ -28,7 +28,12 @@ export default function VoiceCommandPanel() {
       if (!res.ok) throw new Error('Command failed');
       const data = await res.json();
       setLastResult(data);
-      toast.success('Command executed');
+      // The route is a query/parse surface - it never dispatches SMS/email/calls.
+      // Toast what actually happened, not a bare "executed" that implies a send.
+      const verb = data?.parsed?.action === 'SEARCH' || data?.parsed?.action === 'SHOW_REPORT'
+        ? 'Query complete'
+        : 'Command parsed';
+      toast.success(`${verb}. ${data?.response || ''}`);
     } catch {
       toast.error('Failed to execute voice command');
     } finally {
@@ -44,7 +49,7 @@ export default function VoiceCommandPanel() {
           Voice Command
         </h3>
         <span
-          title="Type natural-language commands like 'Text all my Hot leads about the open house' or 'Create a task for John tomorrow'. Parsed into structured CRM actions."
+          title="Type natural-language commands like 'show me today's leads' or 'show me the report'. Parsed into a workspace query. SMS, email, and calling dispatch are not connected yet."
           aria-label="Voice commands parse natural language into structured CRM actions"
           className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] text-muted-foreground cursor-help"
         >
@@ -58,7 +63,7 @@ export default function VoiceCommandPanel() {
           value={command}
           onChange={(e) => setCommand(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submitCommand()}
-          placeholder='e.g. "Text all my Hot leads about the open house"'
+          placeholder='e.g. "show me the report"'
           className="flex-1 px-3 py-2 text-sm bg-muted border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           disabled={isLoading}
         />

@@ -1915,6 +1915,55 @@ Documents cloud integrations (P2, this tick); SocialAgent publish stack (P1); ob
 KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status history;
 `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
 
+### Tick X - AgentCore voice-command honesty + MassOutreach tracking claim (2026-01-05)
+
+**Gap (verified).** Adverb/capability-claim scan found a new honesty cluster in the
+AgentCore voice-command surface. `src/app/api/agentcore/voice-command/route.ts`
+answered `SEND_SMS` and `SEND_EMAIL` with `message: "Ready to send"` and `START_CALL`
+with `"Starting a calling dialer..."` while performing no send, no dial, and no task
+write. `VoiceCommandPanel.tsx` toasted bare `"Command executed"` for every intent,
+including the three that do nothing. The panel tooltip advertised "Text all my Hot
+leads" / "text my sphere" / task-create phrases the local parser does not accept.
+
+**1 - Honest passthrough for the three no-op intents.** `SEND_SMS` / `SEND_EMAIL` /
+`START_CALL` now return `"not connected yet"` style copy and the panel toast reports
+what actually happened (`Matched N lead(s)` / `Query complete` / `Command parsed`) instead
+of bare "Command executed". The two true intents (`GET_LEAD`, `SEARCH_LEADS`) were left
+alone - they are real query paths. Feature build is the P1 TextCodes SMS engine plus an
+email-send + task-write action surface (P2 TODO).
+
+**2 - Tooltip examples scoped to what the parser accepts.** The VoiceCommandPanel
+placeholder and examples no longer advertise texting or task-create.
+
+**3 - MassOutreachModal SES tracking claim dropped.** It said SES "provides
+deliverability and tracking for every send". SES sends are real (Tick S verified), but
+no open/click tracking is configured - the copy now says delivery only.
+
+**Checked and left alone (backed or out of scope):** routing-rules "automatically
+assign" copy (the rule engine is the campaign `autoApplyTrigger` path, already enforced),
+AIModels "automatically use the stored keys" (`completeWithActiveProvider` reads the
+stored keys - verified Tick R), campaign-trigger tooltips (vocabulary matches
+`autoApplyTrigger`), IntegrationCenter Zapier catalog blurb (gold-standard honest
+toggle), marketing-media "seamlessly" (puffery on a catalog row, not a capability
+claim).
+
+**Pinned:** new `tests/voice-command-honesty.test.mts` (7 tests) holds the three
+no-op-intent honesty assertions, the tooltip-scope assertion, the panel-toast honesty
+assertion, the MassOutreach tracking-claim assertion, and the real-query-path
+preservation assertion.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 390 tests /
+388 pass / 0 fail / 2 skipped (up from 383/381/0/2). Read-back: both source files
+re-grepped after write - zero "Ready to send" / "Command executed" / "Starting a
+calling" / "Text all my Hot" / "deliverability and tracking" remain.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; SEO blog publish stack
+(P1); Lead Nurturing action stack (P1); TextCodes SMS engine (P1, also covers Mass SMS
+and voice-command SEND_SMS); SocialAgent publish stack (P1); Documents cloud
+integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs
+lead-status history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert
+ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

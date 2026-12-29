@@ -7,7 +7,10 @@ import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-
 /**
  * AgentCore Mobile Voice Commands
  * Natural language command processing for mobile/voice input.
- * "Text all my Hot leads about the open house" → structured action.
+ * Parses mobile/voice phrasing into a structured action and runs a read-only
+ * query against the workspace. SEND_SMS / SEND_EMAIL / START_CALL do NOT dispatch
+ * anything - they return a matched-lead list. (The real NL action engine lives in
+ * src/lib/agentcore/engine.ts and is used by /api/agentcore.)
  */
 export async function POST(request: NextRequest) {
   let body;
@@ -129,7 +132,7 @@ async function executeCommand(parsed: ParsedCommand, workspaceId: string, _userI
         action: 'SEND_SMS',
         recipients: leads.length,
         leads: leads.map(l => ({ id: l.id, name: (l.contact?.firstName || '') + ' ' + (l.contact?.lastName || ''), phone: l.contact?.phone })),
-        message: 'Ready to send SMS to ' + leads.length + ' leads. Message: ' + (parsed.message || 'your custom message'),
+        message: 'Matched ' + leads.length + ' lead' + (leads.length === 1 ? '' : 's') + ' for SMS. SMS sending is not connected yet - nothing was sent. Compose the message in a lead timeline or the TextCodes surface once the SMS engine ships.',
       };
     }
 
@@ -140,7 +143,7 @@ async function executeCommand(parsed: ParsedCommand, workspaceId: string, _userI
       return {
         action: 'SEND_EMAIL',
         recipients: leads.length,
-        message: 'Ready to send email to ' + leads.length + ' leads.',
+        message: 'Matched ' + leads.length + ' lead' + (leads.length === 1 ? '' : 's') + ' for email. No message was composed or sent here - use Mass Outreach or the lead page to actually send.',
       };
     }
 
@@ -175,9 +178,9 @@ async function executeCommand(parsed: ParsedCommand, workspaceId: string, _userI
       return { action: 'CREATE_LISTING', message: 'I can help create a listing. Please provide the address and details.', needsInput: true };
 
     case 'START_CALL':
-      return { action: 'START_CALL', message: 'Starting a calling session for Hot leads.', needsConfirmation: true };
+      return { action: 'START_CALL', message: 'Matched Hot leads for a call. Outbound calling is not connected yet - no dialer was started.', needsConfirmation: true };
 
     default:
-      return { action: parsed.action, message: 'I understood "' + parsed.action + '" but need more details. Try "text my hot leads about the open house" or "show me today\'s leads".' };
+      return { action: parsed.action, message: 'I understood "' + parsed.action + '" but need more details. Try "show me today\'s leads" or "show me the report".' };
   }
 }
