@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  CheckCircle2,
   AlertCircle,
   Settings,
   RefreshCw,
@@ -22,7 +21,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
   const [keywords, setKeywords] = useState('');
   const [tone, setTone] = useState('Professional');
 
-  // Phase 2 outline structure — starts empty; the AI outline step populates these.
+  // Phase 2 outline structure - starts empty; the local outline step fills only the
+  // title. AI outline generation is not connected (handleGenerateOutline is a timer).
   const [title, setTitle] = useState('');
   const [headings, setHeadings] = useState<string[]>([]);
   const [includeCTA, setIncludeCTA] = useState(true);
@@ -56,7 +56,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
       setIsGenerating(false);
       setTitle(topic);
       setPhase(2);
-      toast.success('AI outline generated! Review and edit the section headings below.');
+      toast.success('Outline placeholders created locally. AI outline generation is not connected yet.');
     }, 1800);
   };
 
@@ -82,8 +82,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
     setArticles([newArt, ...articles]);
     toast.success(
       status === 'PUBLISHED'
-        ? 'SEO Article published successfully!'
-        : 'Article draft saved for later.',
+        ? 'Held in this browser tab only. Blog publishing is not connected yet.'
+        : 'Draft held in this browser tab only. It is not saved to the server.',
     );
     setPhase(1);
     setTopic('');
@@ -99,9 +99,15 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
             ✍️ SEO & Blog Creator
           </h2>
           <p className="text-xs text-muted-foreground font-semibold mt-1">
-            Build high-ranking organic content, capture local Michigan search index traffic, and
-            insert lead-capture pages instantly.
+            Plan SEO articles and lead-capture outlines locally. AI content generation,
+            blog publishing, and live lead-capture insertion are not connected yet.
           </p>
+        </div>
+
+        {/* Honest-surface banner: this tab is a local planner, not a connected publisher. */}
+        <div className="w-full rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+          Planner only: outlines, drafts, and settings stay in this browser tab. AI generation,
+          blog publishing, Google My Business push, and live lead-capture embeds are not connected yet.
         </div>
 
         {/* Phase Indicator */}
@@ -151,8 +157,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                   Phase 1: Set Target
                 </span>
                 <p>
-                  Enter your article topic, key phrases, and tone of voice. Let the AI generator
-                  draft a high-ranking blog outline for your local market.
+                  Enter your article topic, key phrases, and tone of voice. The outline step
+                  creates local placeholders only - AI outline generation is not connected yet.
                 </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
@@ -160,8 +166,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                   Phase 2: Refine Outline
                 </span>
                 <p>
-                  Review the generated section headings. You can add or rephrase headings and toggle
-                  the custom lead capture Call-To-Action (CTA).
+                  Edit the local section headings and set your lead capture Call-To-Action (CTA)
+                  preference. The CTA preference is not applied yet - publishing is not connected.
                 </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
@@ -169,8 +175,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                   Phase 3: Meta & Publish
                 </span>
                 <p>
-                  Customize the SEO Search Title, URL slug, and metadata, then publish to your blog
-                  and auto-push it to Google My Business.
+                  Customize the SEO Search Title, URL slug, and metadata. Publishing to your blog
+                  and Google My Business auto-push are not connected yet - entries stay in this tab.
                 </p>
               </div>
             </div>
@@ -327,7 +333,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                       Insert Lead Capture Form block
                     </span>
                     <p className="text-[10px] text-muted-foreground font-medium">
-                      Embed a styled contact form automatically inside the final blog template.
+                      Preference for the future publish step. Not applied yet - publishing is not connected.
                     </p>
                   </div>
                   <input
@@ -423,8 +429,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                     </label>
                     <div className="bg-muted/40 p-2 border border-border/40 rounded-xl flex items-center justify-between text-foreground">
                       <span className="text-[10px] font-bold">LocalBusiness & Article Schema</span>
-                      <span className="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded font-black text-[9px]">
-                        AUTO READY
+                      <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded font-black text-[9px]">
+                        NOT GENERATED
                       </span>
                     </div>
                   </div>
@@ -461,20 +467,20 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
 
             <div className="space-y-3 text-xs font-semibold text-muted-foreground">
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="text-foreground">Title Keywords Density</span>
                   <p className="text-[10px] font-medium leading-relaxed">
-                    Keywords included in primary title (H1) and meta settings successfully.
+                    Not analyzed. Keyword density checks are not connected yet.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="text-foreground">Sitemap Queued</span>
                   <p className="text-[10px] font-medium leading-relaxed">
-                    Auto-queues target slug to rebuild index file next cron cycle.
+                    Not queued. Sitemap rebuild from this form is not connected yet.
                   </p>
                 </div>
               </div>

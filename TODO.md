@@ -146,6 +146,35 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       (2) POST /api/posts, (3) per-network OAuth + publish adapters, (4) analytics
       ingest for views/comments/leads, (5) ad-boost account link. Multi-tick feature.
 
+- [ ] **P1 - SEO Blog publish stack has zero backing (Tick V, 2026-12-29).**
+      `SEOBlogTab.tsx` is a local planner: `handleGenerateOutline` is a 1.8s `setTimeout`
+      that copies the topic into the title (zero `fetch`, zero LLM call), `handlePublish`
+      writes local React state and toasts "published successfully", and `includeCTA` /
+      `gmbVerification` are set but never consumed. `prisma.blogPost` exists but has zero
+      write sites (`blogPost.create/update/upsert` never called); `/api/posts` is
+      GET-only. The SEO Indexing Checklist showed green checks for keyword density and
+      sitemap queue with no analyzer or queue behind them, and the Schema.org badge said
+      AUTO READY. All surfaces now honest (banner + truthful toasts + honest checklist).
+      Feature build needs: (1) LLM outline + body generation, (2) `blogPost.create`
+      write path + POST /api/posts, (3) GMB publish integration, (4) lead-capture CTA
+      block injection into the published template, (5) sitemap requeue on publish.
+      Multi-tick feature.
+
+- [ ] **P1 - Lead Nurturing / Closing dropdown stubs + Market Snapshot schedulers have
+      zero backing (Tick V, 2026-12-29).** `LeadDetailLayoutClient.tsx` More-dropdown
+      shipped 11 buttons whose `onClick` only fired a `toast.success(...)` claiming the
+      action ran (Mailer, Market Snapshots, Market Reports, Welcome Email, Microsoft
+      Teams, AI Sales Agent, Closely Link, Mailing Label, Consent Request, CMA Builder,
+      Listing Presentation). `handleCreateMarketSnapshot` / `handleCreateValuationReport`
+      call `addActivityAction` (real) but toasts claimed "configured and scheduled" -
+      `MARKET_SNAPSHOT` / `VALUATION_REPORT` exist only in the activity enum; no
+      scheduler, engine, or API consumer reads them. Live valuation lookup via
+      `/api/property-data` IS real and was left alone. All 11 stubs + 2 activity toasts
+      now say "not connected yet"; the two card claims no longer promise recurring
+      delivery. Feature build needs: (1) per-action real handlers or removal to a
+      spec surface, (2) a MARKET_SNAPSHOT/VALUATION_REPORT scheduler that reads the
+      activity rows and delivers on the requested cadence. Multi-tick feature.
+
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:
       (1) `testConnection` no longer rolls `Math.random() > 0.3` — it HEAD-fetches

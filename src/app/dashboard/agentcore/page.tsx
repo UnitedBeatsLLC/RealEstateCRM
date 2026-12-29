@@ -58,7 +58,7 @@ export default function AgentCorePage() {
             <span className="text-lg">🔌</span>
             <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">MCP</h3>
           </div>
-          <p className="text-sm text-foreground">9 CRM tools via JSON-RPC 2.0</p>
+          <p className="text-sm text-foreground">11 tools via JSON-RPC 2.0</p>
           <p className="text-[10px] text-muted-foreground mt-1">Connect Claude Desktop, Cursor, custom agents</p>
         </div>
       </div>

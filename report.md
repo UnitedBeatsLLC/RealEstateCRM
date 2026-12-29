@@ -1797,6 +1797,73 @@ after write - zero "published successfully" / "social scheduler" / "all networks
 STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT reopen still
 needs a Robert ruling (the "pause and resume" draft claim itself is true).
 
+### Tick V - SEOBlogTab + LeadDetail stub-button honesty (2026-12-29)
+
+**Gap (verified).** Two TextCodes-class clusters and one count fix.
+
+**Cluster 1 - SEOBlogTab.tsx (14 unbacked surfaces).** Zero `fetch`, zero `useEffect`.
+`handleGenerateOutline` is a 1.8s `setTimeout` that sets `title = topic` and toasts
+"AI outline generated!". `handlePublish` builds a local object and toasts "SEO Article
+published successfully!" / "Article draft saved for later." (both lost on refresh).
+`includeCTA` and `gmbVerification` are set by inputs and never consumed. The SEO
+Indexing Checklist showed green CheckCircle2 badges for "Title Keywords Density ...
+successfully" and "Sitemap Queued ... next cron cycle" with no analyzer and no queue.
+The Schema.org badge said AUTO READY. Header claimed "Build high-ranking organic
+content ... insert lead-capture pages instantly"; walkthrough claimed an AI generator,
+a live CTA embed, and "publish to your blog and auto-push it to Google My Business".
+`prisma.blogPost` exists but has zero write sites; `/api/posts` is GET-only. No
+blog-generation helper exists anywhere in `src/`. Multi-tick build - Tick Q pattern.
+
+**Cluster 2 - LeadDetailLayoutClient.tsx More-dropdown (11 lying stubs + 2
+success-shaped-activity toasts).** The Lead Nurturing / Lead Closing dropdown shipped
+buttons whose `onClick` only fired `toast.success(...)` claiming the action ran:
+Mailer tool opened!, Market snapshot configured!, Market reports added!, Welcome email
+scheduled!, Linked to Microsoft Teams!, AI Sales Agent activated!, Closely Link Sent!,
+Mailing label generated!, Consent Request Sent!, CMA Builder opened!, Listing
+presentation tool launched!. Separately, `handleCreateMarketSnapshot` and
+`handleCreateValuationReport` call `addActivityAction` (real) but toasted "configured
+and scheduled!" / "scheduled!" - `MARKET_SNAPSHOT` / `VALUATION_REPORT` appear only in
+the activity enum; no scheduler or engine reads them. The two cards claimed "Send
+real-time neighborhood metrics ... dynamically" and "Automated monthly CMA equity
+updates". This is the success-shaped-activity class plus the lying-stub-button class
+Tick Q once reported as zero hits - the stubs live in this file, not the dashboard
+pages that census covered. Real handlers in the same dropdown (Add Smart Plans, Add
+Task, Add Appointment, Add Document, Create Transaction, Facebook/LinkedIn search
+links) were left alone. Live valuation via `/api/property-data` is real and untouched.
+
+**Cluster 3 - AgentCore MCP tool count.** `agentcore/page.tsx:61` said "9 CRM tools via
+JSON-RPC 2.0"; `MCP_TOOLS` in `src/lib/mcp/server.ts` defines 11 (9 CRM actions +
+`find_tools` + `list_all_tools` discovery). Backing is more capable than the claim -
+copy-fixed to "11 tools via JSON-RPC 2.0" per the Tick S rule. NL engine claim
+("Rule-based with optional LLM fallback") is ACCURATE (`detectIntent` first,
+`interpretWithLLM` only behind `useLLMFallback`) and was left alone.
+
+**Fix (honesty pass, this tick).** SEOBlogTab: amber planner banner, honest toasts
+("Outline placeholders created locally", "Held in this browser tab only"), honest
+walkthrough, CTA description no longer claims auto-embed, checklist items swapped to
+AlertCircle + "Not analyzed"/"Not queued", Schema badge to NOT GENERATED. LeadDetail:
+all 11 stub toasts now `toast.error(... is not connected yet)`, the two activity
+toasts now say the request is logged as a follow-up activity with recurring delivery
+not connected, both card claims no longer promise recurring delivery. AgentCore count
+fixed. `CheckCircle2` import removed after its uses disappeared.
+
+**Pinned:** new `tests/seoblog-leaddetail-honesty.test.mts` (8 tests) holds the no-AI-
+outline, no-publish, no-auto-CTA, honest-checklist, banner, no-scheduled-automation,
+no-stub-success-toasts, and MCP-count-matches-MCP_TOOLS assertions (the count test
+derives N from `src/lib/mcp/server.ts` and asserts the page copy says N, so a future
+tool add cannot silently drift).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 377 tests /
+375 pass / 0 fail / 2 skipped (up from 369/367/0/2). Read-back: both component files
+re-grepped after write - zero "published successfully" / "AI outline generated" /
+"Mailer tool opened" / "configured and scheduled" remain.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; SEO blog publish stack
+(P1 TODO, multi-tick); Lead Nurturing action stack (P1 TODO, multi-tick); SocialAgent
+publish stack (P1); TextCodes build (P1); objection KB seeding (P2); autoPauseOn
+STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT reopen still
+needs a Robert ruling (the "pause and resume" draft claim itself is true).
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

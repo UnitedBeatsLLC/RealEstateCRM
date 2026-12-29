@@ -461,7 +461,7 @@ export default function LeadDetailLayoutClient({
       if (res && res.error) {
         toast.error(res.error);
       } else {
-        toast.success('Market snapshot configured and scheduled!');
+        toast.success('Request logged as a follow-up activity. Recurring market snapshots are not connected yet.');
         setShowMarketSnapshotModal(false);
         setSnapshotCity('');
         router.refresh();
@@ -490,7 +490,7 @@ export default function LeadDetailLayoutClient({
       if (res && res.error) {
         toast.error(res.error);
       } else {
-        toast.success('Valuation report scheduled!');
+        toast.success('Request logged as a follow-up activity. Recurring valuation reports are not connected yet.');
         setShowValuationModal(false);
         router.refresh();
       }
@@ -1093,7 +1093,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Mailer tool opened!');
+                                toast.error('Send Mailers is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1103,7 +1103,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Market snapshot configured!');
+                                toast.error('Add Market Snapshots is not connected yet. Use + Create New Market Snapshot to log a request.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1113,7 +1113,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Market reports added!');
+                                toast.error('Add Market Reports is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1133,7 +1133,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Welcome email scheduled!');
+                                toast.error('Send Welcome Email is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1175,7 +1175,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Linked to Microsoft Teams!');
+                                toast.error('Send to Microsoft Teams is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1185,7 +1185,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('AI Sales Agent activated!');
+                                toast.error('Activate Sales Agent is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1195,7 +1195,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Closely Link Sent!');
+                                toast.error('Send Closely Link is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1205,7 +1205,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Mailing label generated!');
+                                toast.error('Mailing Label is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1215,7 +1215,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Consent Request Sent!');
+                                toast.error('Send Consent Request is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1233,7 +1233,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('CMA Builder opened!');
+                                toast.error('Create CMA is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1243,7 +1243,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.success('Listing presentation tool launched!');
+                                toast.error('Create Listing Presentation is not connected yet.');
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -2760,8 +2760,8 @@ export default function LeadDetailLayoutClient({
                       )}
                     </h4>
                     <p className="text-xs text-muted-foreground">
-                      Send real-time neighborhood metrics, pricing comps, and local trends
-                      dynamically.
+                      Log a market snapshot request for this lead. Recurring delivery of
+                      neighborhood metrics and pricing comps is not connected yet.
                     </p>
                     <button
                       type="button"
@@ -2787,7 +2787,8 @@ export default function LeadDetailLayoutClient({
                       )}
                     </h4>
                     <p className="text-xs text-muted-foreground">
-                      Automated monthly CMA equity updates and property valuation metrics.
+                      Log a valuation report request for this lead. Automated monthly CMA
+                      equity updates are not connected yet.
                     </p>
                     <button
                       type="button"
