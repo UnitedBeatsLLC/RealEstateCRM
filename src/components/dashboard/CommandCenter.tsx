@@ -212,11 +212,11 @@ const SECTIONS: Section[] = [
       {
         label: 'SMS Sign Riders & Text Codes',
         description:
-          'Yard-sign keyword auto-responders (e.g. 8485SHERMAN) that capture mobile leads 24/7.',
+          'Yard-sign keyword templates (e.g. 8485SHERMAN). SMS auto-responder not yet connected.',
         href: '/dashboard/marketing?tab=text-codes',
         icon: '💬',
         tooltip:
-          'Opens the inline SMS Text Codes tab in the Marketing Hub. Prospects text your keyword and immediately receive listing photos + portal link.',
+          'Opens the inline SMS Text Codes tab in the Marketing Hub. Keyword templates with response copy - the Twilio auto-responder is not yet wired.',
         priority: 1,
       },
       {

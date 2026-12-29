@@ -35,7 +35,7 @@ const MARKETING_TABS: {
     id: 'text-codes',
     label: 'SMS Sign Riders & Text Codes',
     icon: '💬',
-    tooltip: 'Create yard-sign SMS keywords (e.g. 8485SHERMAN) that auto-reply with property links and capture leads into the CRM.',
+    tooltip: 'Yard-sign SMS keyword templates (e.g. 8485SHERMAN) with response copy. Auto-reply and lead capture not yet wired.',
   },
   {
     id: 'funnels',

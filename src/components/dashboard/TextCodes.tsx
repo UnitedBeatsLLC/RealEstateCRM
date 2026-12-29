@@ -19,8 +19,8 @@ type TextCode = {
   createdAt: string;
 };
 
-// No seeded rows — codes are loaded from the API. Keeping an empty list here
-// ensures no demo/placeholder text codes are presented as real data.
+// Text codes live in component state only. There is no DB model, no API route,
+// and no Twilio webhook - the SMS auto-responder has not been built yet (TODO.md).
 const INITIAL_CODES: TextCode[] = [];
 
 export default function TextCodes() {
@@ -65,18 +65,18 @@ export default function TextCodes() {
     setKeyword('');
     setListingAddress('');
     setResponseMessage('');
-    toast.success('SMS Text Code rider created successfully!');
+    toast.success('Text code drafted locally. SMS auto-responder is not yet connected.');
   };
 
   const toggleStatus = (id: string) => {
     setCodes(codes.map(c => c.id === id ? { ...c, status: c.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE' } : c));
-    toast.success('Text code status updated.');
+    toast.success('Status toggled locally.');
   };
 
   const handleDelete = (id: string) => {
     if (!confirm('Are you sure you want to delete this SMS text code?')) return;
     setCodes(codes.filter(c => c.id !== id));
-    toast.success('Text code deleted.');
+    toast.success('Text code removed locally.');
   };
 
   const filteredCodes = codes.filter(c =>
@@ -93,7 +93,7 @@ export default function TextCodes() {
             💬 SMS Text Codes
           </h1>
           <p className="text-sm text-muted-foreground font-semibold mt-1">
-            Create high-converting sign rider keyword codes to capture mobile leads directly from physical listing signs.
+            Draft sign rider keyword codes and response templates for physical listing signs.
           </p>
         </div>
         <button type="button"
@@ -102,6 +102,12 @@ export default function TextCodes() {
         >
           <Plus className="w-4 h-4" /> Create Text Code
         </button>
+      </div>
+
+      {/* Honest-state banner: the SMS engine is not connected (Tick Q, 2026-12-28). */}
+      <div className="bg-amber-500/[0.08] border border-amber-500/25 rounded-xl px-4 py-3 text-xs text-amber-700 dark:text-amber-400 font-semibold">
+        SMS auto-responder is not yet connected. Keywords and response copy created here are draft-only -
+        they do not receive incoming texts, send auto-replies, or capture leads into the CRM.
       </div>
 
       {/* Info Card */}

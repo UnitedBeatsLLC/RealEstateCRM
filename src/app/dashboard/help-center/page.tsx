@@ -76,12 +76,12 @@ const VIDEOS: VideoTopic[] = [
     title: 'SMS Sign Riders & Keyword Capture',
     category: 'Marketing',
     description:
-      'Configure SMS text keywords for yard signs that text prospects list prices and photos back instantly.',
+      'Draft SMS text keywords for yard signs with a response template. The SMS auto-responder is not yet connected.',
     steps: [
       'Navigate to SMS Text Codes in the marketing submenus.',
       'Create a keyword (e.g. 8485SHERMAN) and select your broker number.',
       'Write the auto-reply text template containing the landing page URL.',
-      'Text keyword from any mobile phone to test lead capture.',
+      'Note: incoming-keyword auto-reply is not yet wired - codes are draft-only until the Twilio webhook ships.',
     ],
     simulationLogs: [
       '💬 [SMS Engine] Incoming text message to (586) 555-0190: "8485SHERMAN"',

@@ -1579,6 +1579,43 @@ CommandCenter, and tcpa.ts all re-read after write; enforcement and copy fixes p
 **Open residue (TODO):** autoPauseOn STAGE_CHANGE needs a lead-status history (schema gap);
 Fair Housing cross-app call is optional. STOP-1 / STOP-3 Robert-gated as always.
 
+### Tick Q - TextCodes SMS auto-responder honesty (2026-12-28)
+
+**Gap (verified).** The TextCodes surface (`src/components/dashboard/TextCodes.tsx`) is
+pure decorative UI. All mutations are `setCodes` (React state) - zero `useEffect`, zero
+`fetch`, zero API calls. No `TextCode` Prisma model exists. No Twilio incoming-SMS webhook
+exists in the main app. No auto-reply engine exists anywhere in the fleet (checked leadG
+too). The create toast claimed "SMS Text Code rider created successfully!" on a state-only
+mutation. The code comment claimed "codes are loaded from the API" with no API.
+
+**Overclaim census (4 surfaces, all verified).**
+1. `CommandCenter.tsx` card: "Yard-sign keyword auto-responders ... that capture mobile
+   leads 24/7" + tooltip "Prospects text your keyword and immediately receive listing
+   photos + portal link."
+2. `marketing/page.tsx` tab tooltip: "auto-reply with property links and capture leads
+   into the CRM."
+3. `help-center/page.tsx` card: "text prospects list prices and photos back instantly" +
+   step "Text keyword from any mobile phone to test lead capture."
+4. `TextCodes.tsx` header: "capture mobile leads directly from physical listing signs" +
+   create toast "created successfully!"
+
+**Fix (honesty pass, this tick).** All four surfaces now say what is true: keyword +
+response-template drafts, SMS auto-responder not yet connected. Visible amber banner in
+the TextCodes panel. Toasts say "drafted locally". Lying comment replaced with an honest
+one. Feature build (DB model + API + Twilio webhook + auto-reply + lead capture) recorded
+as a P1 TODO - multi-tick, not built mid-tick.
+
+**Pinned:** new `tests/textcodes-honesty.test.mts` (5 tests) holds the no-persistence-claim,
+banner-present, and all three cross-surface copy-accuracy assertions.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 341 tests /
+339 pass / 0 fail / 2 skipped (up from 336/334/0/2). Read-back: TextCodes.tsx, CommandCenter,
+marketing/page.tsx, help-center/page.tsx all re-read after write.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; autoPauseOn STAGE_CHANGE needs
+lead-status history; trigger/voice leadG contract gap (submodule); TextCodes feature build
+(P1 TODO, multi-tick).
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
