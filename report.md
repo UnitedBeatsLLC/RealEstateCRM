@@ -1498,7 +1498,54 @@ Activity fork re-grepped after write.
 **Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; `saveWorkflowSession`
 force-DRAFT reopen needs a Robert ruling; `recordingUrl` payload wiring and `voiceId`
 auto-coupling are cross-subapp (leadG submodule) and recorded as TODO, not built here.
-### Tick N - trigger/content wired to the real ContentPlanner API (2026-12-28)**Gap (verified).** `POST /api/integrations/trigger/content` (AgentCore contenttrigger) was non-functional against ContentPlanner - same defect class as Tick M's`trigger/voice` finding, but worse. Four separate breaks, all in the main app:1. **Dead path.** It POSTed to `${CONTENT_SERVICE_URL}/api/generate`. ContentPlanner's   Express app mounts `aiRouter` at `/ai` (`packages/api/src/index.ts:49`), so the real   route is `POST /ai/generate` (`routes/ai.ts:19`). No `/api/generate` exists.2. **Wrong auth.** It forwarded the raw `INTEGRATION_TOKEN` as a Bearer token.   ContentPlanner `requireAuth` (`middleware/auth.ts:42`) verifies an HS256 JWT   against `AUTH_JWT_SECRET`/`NEXTAUTH_SECRET` and rejects any non-JWT.3. **Wrong payload.** It sent `{type, platform, prompt, context, workspaceId}`. The   route requires `{topic, platforms, tone, businessType, workspaceId}` (`topic` is   mandatory - missing it is a 400).4. **Lying Activity (same class as Tick M).** It logged "Content generation requested"   regardless of `resp.ok`.**Fix (applied, main-app only - ContentPlanner untouched).** New shared mint`src/lib/contentplanner-jwt.ts` (`signContentplannerServiceJwt`), used by BOTH thedashboard proxy and the trigger so the token contract cannot drift. `trigger/content`now POSTs `/ai/generate` with the real payload shape, authenticates with the serviceJWT (503 fail-closed when `CONTENTPLANNER_SERVICE_SECRET` is unset), and forks theActivity on `resp.ok` (CONTENT_REQUESTED / "request failed"). The proxy's duplicateprivate `signServiceJwt` was deleted in favor of the shared mint.**Pinned:** new `tests/content-trigger-contract.test.mts` (5 tests) holds the path,payload shape, JWT-not-raw-token rule, outcome-honest Activity, and theone-implementation mint invariant.**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 328 tests /326 pass / 0 fail / 2 skipped (up from 323/321/0/2). Read-back: trigger route andproxy both re-read after write; `/api/generate` gone, `/ai/generate` present, noduplicate `signServiceJwt` remains.**Open coupling (TODO, not a code bug):** the CRM signs with`CONTENTPLANNER_SERVICE_SECRET` while the API verifies `AUTH_JWT_SECRET` - they mustbe the same value in each environment. Also `CONTENT_SERVICE_URL` defaults disagree(`:3216` Hetzner vs `:3031` local). Both recorded in TODO.md for a DEPLOY.md note.**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; `saveWorkflowSession`force-DRAFT reopen needs a Robert ruling; `trigger/voice` still forwards to anon-existent leadG `campaigns/trigger` (contract question recorded in Tick M).## Next actions
+### Tick N - trigger/content wired to the real ContentPlanner API (2026-12-28)**Gap (verified).** `POST /api/integrations/trigger/content` (AgentCore contenttrigger) was non-functional against ContentPlanner - same defect class as Tick M's`trigger/voice` finding, but worse. Four separate breaks, all in the main app:1. **Dead path.** It POSTed to `${CONTENT_SERVICE_URL}/api/generate`. ContentPlanner's   Express app mounts `aiRouter` at `/ai` (`packages/api/src/index.ts:49`), so the real   route is `POST /ai/generate` (`routes/ai.ts:19`). No `/api/generate` exists.2. **Wrong auth.** It forwarded the raw `INTEGRATION_TOKEN` as a Bearer token.   ContentPlanner `requireAuth` (`middleware/auth.ts:42`) verifies an HS256 JWT   against `AUTH_JWT_SECRET`/`NEXTAUTH_SECRET` and rejects any non-JWT.3. **Wrong payload.** It sent `{type, platform, prompt, context, workspaceId}`. The   route requires `{topic, platforms, tone, businessType, workspaceId}` (`topic` is   mandatory - missing it is a 400).4. **Lying Activity (same class as Tick M).** It logged "Content generation requested"   regardless of `resp.ok`.**Fix (applied, main-app only - ContentPlanner untouched).** New shared mint`src/lib/contentplanner-jwt.ts` (`signContentplannerServiceJwt`), used by BOTH thedashboard proxy and the trigger so the token contract cannot drift. `trigger/content`now POSTs `/ai/generate` with the real payload shape, authenticates with the serviceJWT (503 fail-closed when `CONTENTPLANNER_SERVICE_SECRET` is unset), and forks theActivity on `resp.ok` (CONTENT_REQUESTED / "request failed"). The proxy's duplicateprivate `signServiceJwt` was deleted in favor of the shared mint.**Pinned:** new `tests/content-trigger-contract.test.mts` (5 tests) holds the path,payload shape, JWT-not-raw-token rule, outcome-honest Activity, and theone-implementation mint invariant.**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 328 tests /326 pass / 0 fail / 2 skipped (up from 323/321/0/2). Read-back: trigger route andproxy both re-read after write; `/api/generate` gone, `/ai/generate` present, noduplicate `signServiceJwt` remains.**Open coupling (TODO, not a code bug):** the CRM signs with`CONTENTPLANNER_SERVICE_SECRET` while the API verifies `AUTH_JWT_SECRET` - they mustbe the same value in each environment. Also `CONTENT_SERVICE_URL` defaults disagree(`:3216` Hetzner vs `:3031` local). Both recorded in TODO.md for a DEPLOY.md note.**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; `saveWorkflowSession`force-DRAFT reopen needs a Robert ruling; `trigger/voice` still forwards to anon-existent leadG `campaigns/trigger` (contract question recorded in Tick M).### Tick O - integration-route honesty audit (2026-12-28)
+
+**Scope.** Systematic audit of ALL `src/app/api/integrations/*` routes for the Tick M/N
+defect class: dead forward path, wrong auth scheme, wrong payload shape, lying Activity.
+Census: 6 route files - `content`, `foreclosure`, `leads`, `media`, `trigger/content`,
+`trigger/voice`.
+
+**Inbound routes CLEAN (verified).** The 4 inbound intake siblings (`leads`, `media`,
+`content`, `foreclosure`) are all honest: Bearer `INTEGRATION_TOKEN` auth, no outbound
+fetches, Activity logs describe real events. The "content" inbound receiver is a DIFFERENT
+route from the "trigger/content" outbound sender - do not conflate them.
+
+**Outbound sweep (verified).** All `fetch(` calls in `src/app/api/**` and `src/lib/**`
+censused. Subapp-targeted fetches are only `trigger/voice` (leadG) and `trigger/content`
+(ContentPlanner, fixed Tick N) plus the contentplanner proxy. External-API fetches
+(HubSpot, Salesforce, Twilio, OpenAI, HeyGen, D-ID, WhitePages, Pinecone, etc.) are
+third-party endpoints with documented contracts - out of scope. No other dead subapp
+paths found.
+
+**Fixes applied (this tick).**
+1. **Port-default bug (verified + fixed).** `trigger/voice` defaulted `VOICE_SERVICE_URL`
+   to `http://localhost:3000` - that is the main CRM / coreconsole, not leadG. leadG is
+   `:3001` locally (docs/SUBMODULES.md) and `:3211` on Hetzner (DEPLOY.md topology).
+   Fixed to `:3001`. The other `localhost:3000` hits in `src/` (`auth.ts` NEXTAUTH_URL,
+   `integrations.ts` appUrl, webhooks dashboard URL) are the main app's own port and are
+   correct.
+2. **Dead-path contract documented (per Tick N policy).** leadG has NO `/api/campaigns/trigger`
+   - only `campaigns/ab-test`. Real entry points are `api/workflows/trigger` and
+   `api/vapi/call`, both session-auth, neither accepts Bearer `INTEGRATION_TOKEN`. Per the
+   Tick N policy (receiver ABSENT -> TODO the contract, do NOT invent it) the leadG route
+   is NOT built here (submodule, separate lane). A contract-gap comment now sits above the
+   fetch and TODO.md carries the precise shape needed. The Activity fork (Tick M) already
+   reports the 404 honestly.
+3. **DEPLOY.md cross-service env pairing note.** Three couplings documented:
+   `CONTENTPLANNER_SERVICE_SECRET` = `AUTH_JWT_SECRET`/`NEXTAUTH_SECRET`; `CONTENT_SERVICE_URL`
+   two-caller fallback disagreement; `VOICE_SERVICE_URL`/`NEXT_PUBLIC_LEADG_URL` must point
+   at leadG (`:3001`/`:3211`), not `:3000`. Closes the Tick N TODO for the DEPLOY.md note.
+
+**Verified.** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 328/326/0/2
+(baseline unchanged - no new test files this tick; the port fix is comment-and-literal only).
+Read-back: `trigger/voice` re-read after write (`:3001` present, `:3000` gone, contract-gap
+comment present); TODO.md and DEPLOY.md re-read after write.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; `saveWorkflowSession` force-DRAFT
+reopen needs a Robert ruling; the leadG `/api/campaigns/trigger` contract gap is a submodule
+change (TODO.md tracks it); `recordingUrl` leadG->CRM payload gap (Tick M TODO) unchanged.
+
+## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
    `held-*.patch` backups - 9 aborts, escalated (see the cycle entry above and

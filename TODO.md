@@ -101,7 +101,18 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       campaigns automatically, and no UI calls the endpoint (API-only, Bearer
       `INTEGRATION_TOKEN`). Copy now says "preview the voice ... (pass the Voice ID to
       outbound campaigns)". Optional wire: auto-resolve `voiceId` from the lead phone area
-      code inside `trigger/voice` when the caller omits it.- [ ] **P2 - ContentPlanner env coupling (found Tick N, 2026-12-28).** Two silent      coupling requirements for the CRM -> ContentPlanner service JWT: (1) the CRM      signs with `CONTENTPLANNER_SERVICE_SECRET` while the API verifies with      `AUTH_JWT_SECRET` (or `NEXTAUTH_SECRET`) - these MUST hold the same value or      every service call 401s; (2) `CONTENT_SERVICE_URL` defaults disagree between      the two CRM callers (`/api/contentplanner/[...path]` falls back to `:3216`, the      Hetzner port; `integrations/trigger/content` falls back to `:3031`, the local      dev port). Neither default is wrong per environment, but the mismatch is a      silent prod/local footgun. Set both explicitly in each env and document the      pairing in DEPLOY.md.
+      code inside `trigger/voice` when the caller omits it.- [ ] **P2 - ContentPlanner env coupling (found Tick N, 2026-12-28).** Two silent      coupling requirements for the CRM -> ContentPlanner service JWT: (1) the CRM      signs with `CONTENTPLANNER_SERVICE_SECRET` while the API verifies with      `AUTH_JWT_SECRET` (or `NEXTAUTH_SECRET`) - these MUST hold the same value or      every service call 401s; (2) `CONTENT_SERVICE_URL` defaults disagree between      the two CRM callers (`/api/contentplanner/[...path]` falls back to `:3216`, the      Hetzner port; `integrations/trigger/content` falls back to `:3031`, the local      dev port). Neither default is wrong per environment, but the mismatch is a      silent prod/local footgun. Set both explicitly in each env and document the      pairing in DEPLOY.md. **DEPLOY.md pairing note landed (Tick O, 2026-12-28).**
+- [ ] **P2 - `trigger/voice` forwards to a nonexistent leadG route (Tick O, 2026-12-28).**
+      `POST /api/integrations/trigger/voice` POSTs `${voiceServiceUrl}/api/campaigns/trigger`.
+      leadG has NO such route - only `campaigns/ab-test`. Real leadG outbound entry points
+      are `api/workflows/trigger` and `api/vapi/call`, both session-auth (`getServerSession`)
+      and neither accepts Bearer `INTEGRATION_TOKEN`. The port default was also wrong (fixed
+      Tick O: `:3000` = main app/coreconsole -> `:3001` = leadG per docs/SUBMODULES.md).
+      Contract gap: leadG needs a Bearer-auth route accepting the voicePayload shape
+      `{leadId, contactName, phone, email, campaignType, script, voiceId, workspaceId}`.
+      Per the Tick N policy (receiver ABSENT -> TODO the contract, do NOT invent it) this is
+      a leadG submodule change, separate lane. The Activity fork already reports the 404
+      honestly (Tick M). Do NOT auto-feed accent-morphing voiceId until this is settled.
 
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:

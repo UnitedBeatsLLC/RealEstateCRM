@@ -50,8 +50,16 @@ export async function POST(request: NextRequest) {
       workspaceId: lead.workspaceId,
     };
 
-    const voiceServiceUrl = process.env.VOICE_SERVICE_URL || process.env.NEXT_PUBLIC_LEADG_URL || 'http://localhost:3000';
+    // leadG is :3001 locally (docs/SUBMODULES.md) and :3211 on Hetzner (DEPLOY.md).
+    // The old fallback was :3000 — the main CRM / coreconsole, not the voice service.
+    const voiceServiceUrl = process.env.VOICE_SERVICE_URL || process.env.NEXT_PUBLIC_LEADG_URL || 'http://localhost:3001';
     try {
+      // CONTRACT GAP (Tick O, 2026-12-28): leadG has no /api/campaigns/trigger.
+      // Real leadG outbound entry points are api/workflows/trigger and api/vapi/call,
+      // both session-auth (getServerSession) and neither accepts Bearer INTEGRATION_TOKEN.
+      // The receiver is ABSENT so we do not invent it (Tick N policy) - the fetch below
+      // will 404 and the Activity fork reports the failure honestly. TODO.md tracks the
+      // exact contract needed (Bearer-auth route on leadG accepting the voicePayload shape).
       const resp = await fetch(`${voiceServiceUrl}/api/campaigns/trigger`, {
         method: 'POST',
         headers: {

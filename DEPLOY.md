@@ -142,6 +142,25 @@ convention.)
 - App secrets live in each deployment's `.env` on the server (DeepSeek/VAPI/Twilio/etc. preserved across deploys by `deploy-*.sh` — deliberately, so keys survive).
 - Provider keys are owner-gated (`docs/OWNER_DECISIONS.md`); billing ships disarmed.
 
+### Cross-service env pairing (Tick O, 2026-12-28)
+
+Three silent couplings between the main CRM and its sub-apps. Get these wrong and the
+integration routes fail at runtime with no build-time warning.
+
+1. **ContentPlanner service JWT (two names, one value).** The CRM signs with
+   `CONTENTPLANNER_SERVICE_SECRET` (see `src/lib/contentplanner-jwt.ts`); the
+   ContentPlanner API verifies with `AUTH_JWT_SECRET` (or `NEXTAUTH_SECRET` - see
+   `apps/contentplanner/packages/api/src/middleware/auth.ts`). These MUST hold the
+   same value in each environment or every service call 401s.
+2. **`CONTENT_SERVICE_URL` (two callers, one env var).** The dashboard proxy
+   (`/api/contentplanner/[...path]`) falls back to `:3216` (Hetzner contentplanner-api);
+   `integrations/trigger/content` falls back to `:3031` (local dev). Set both explicitly
+   per env - do not rely on the fallbacks agreeing.
+3. **`VOICE_SERVICE_URL` / `NEXT_PUBLIC_LEADG_URL` (voice trigger -> leadG).** Must point
+   at leadG: `:3001` locally (docs/SUBMODULES.md), `:3211` on Hetzner (topology above).
+   The old fallback `:3000` is the main CRM / coreconsole, not the voice service (fixed
+   Tick O). Note: leadG has no `/api/campaigns/trigger` - see TODO.md for the contract gap.
+
 ## Backups & disk
 
 - Deploy backups: `~/realestatecrm-deploy-YYYYMMDDTHHMMSS` (newest per app kept; `deploy/prune-deploy-backups.sh`).
