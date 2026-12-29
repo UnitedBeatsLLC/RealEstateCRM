@@ -230,8 +230,9 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
 - [x] **Agent automation engine fully wired** (2026-12-28) — every `prisma.lead.create` / `prisma.contact.create`
       site emits via the non-blocking `emitWorkflowEvent` helper. All 6 `TriggerEvent` values live:
       `lead_created` (16 sites — product-facing + bulk/import/cron/sync/integration/handshake),
-      `contact_created` (14 sites, including inside conditional `if (!contact)` branches),
-      `lead_updated` (updateLeadStatusAction), `task_completed` (toggleTaskStatus DONE),
+      `contact_created` (16 sites, including conditional `else` create branches and the MCP
+      `create_contact` tool path), `lead_updated` (updateLeadStatusAction + MCP `update_lead_status`),
+      `task_completed` (toggleTaskStatus DONE),
       `deal_stage_changed` (updateDealStageAction), `communication_received` (voice webhook).
       Engine actions are internal-only (task/activity/notify/status) — per-row firing during bulk import
       is safe by design; no outbound sends to suppress. If batch-suppression is ever wanted, that is a

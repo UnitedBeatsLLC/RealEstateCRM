@@ -369,6 +369,14 @@ export async function quickAddLeadAction(formData: FormData) {
         },
       });
       contactId = contact.id;
+      // Non-blocking automation hook (AgentCore). Inside the branch: this is
+      // the only path where a contact is actually created (event fidelity).
+      await emitWorkflowEvent({
+        event: 'contact_created',
+        workspaceId: access.workspaceId,
+        userId: access.userId,
+        contactId: contact.id,
+      });
     }
 
     // Check if lead already exists for this contact

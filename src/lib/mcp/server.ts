@@ -8,6 +8,7 @@
  */
 
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { rankTools, matchSiblings } from './tool-catalog';
 
 export const MCP_PROTOCOL_VERSION = '2024-11-05';
@@ -67,12 +68,45 @@ const executors: Record<string, ToolExecutor> = {
     return contact;
   },
   async create_contact(session, args) {
-    return prisma.contact.create({ data: { workspaceId: session.workspaceId, firstName: args['firstName'] as string, lastName: args['lastName'] as string, email: (args['email'] as string) || null, phone: (args['phone'] as string) || null } });
+    const contact = await prisma.contact.create({ data: { workspaceId: session.workspaceId, firstName: args['firstName'] as string, lastName: args['lastName'] as string, email: (args['email'] as string) || null, phone: (args['phone'] as string) || null } });
+    // Non-blocking automation hook (AgentCore). Contact-only create fires
+    // contact_created alone - no lead exists here (event-fidelity rule).
+    await emitWorkflowEvent({
+      event: 'contact_created',
+      workspaceId: session.workspaceId,
+      userId: session.userId,
+      contactId: contact.id,
+    });
+    return contact;
   },
   async update_lead_status(session, args) {
     const lead = await prisma.lead.findFirst({ where: { id: args['leadId'] as string, workspaceId: session.workspaceId } });
     if (!lead) throw new Error('Lead not found');
-    return prisma.lead.update({ where: { id: lead.id }, data: { status: args['status'] as string } });
+    const status = args['status'] as string;
+    const oldStatus = lead.status;
+    const updated = await prisma.lead.update({ where: { id: lead.id }, data: { status } });
+    if (oldStatus !== status) {
+      // Parity with the UI status-change path (actions/lead.ts): the timeline
+      // records the change no matter which surface made it.
+      await prisma.activity.create({
+        data: {
+          type: 'SYSTEM',
+          content: `Status changed from ${oldStatus} to ${status}.`,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+          leadId: lead.id,
+        },
+      });
+      await emitWorkflowEvent({
+        event: 'lead_updated',
+        workspaceId: session.workspaceId,
+        userId: session.userId,
+        leadId: lead.id,
+        contactId: lead.contactId ?? undefined,
+        data: { oldStatus, newStatus: status },
+      });
+    }
+    return updated;
   },
   async create_task(session, args) {
     return prisma.task.create({ data: { workspaceId: session.workspaceId, assignedToId: session.userId, title: args['title'] as string, description: (args['description'] as string) || null, dueDate: args['dueDate'] ? new Date(args['dueDate'] as string) : null } });

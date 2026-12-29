@@ -1430,6 +1430,34 @@ intentional explanatory comment in `accessibility.tsx` remains.
 **Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Next loop picks up an honesty/parity sweep
 or another gap-extraction pass rather than manufacturing work.
 
+### Cycle 2026-12-28 (tick: MCP + conditional-branch emit holes closed)
+
+**Verified deltas (this tick):**
+
+1. **`src/lib/mcp/server.ts` tool-path writes now drive workflows.** `create_contact`
+   (the one `prisma.contact.create` in `src/` with no emit) fires `contact_created` via
+   the non-blocking `emitWorkflowEvent` wrapper. `update_lead_status` now matches the UI
+   status-change path (`actions/lead.ts`): a SYSTEM timeline activity ("Status changed from
+   X to Y.") plus a `lead_updated` emit with `{oldStatus, newStatus}`. Same mutation, same
+   audit trail, same automation trigger regardless of entry point. Event fidelity kept:
+   the contact-only create fires `contact_created` alone.
+2. **Conditional-branch emit gap in `src/lib/actions/imports.ts` closed.** The
+   single-record import (`else` branch of the existing-contact check at :361) created
+   contacts without firing `contact_created`. Per the conditional-emit rule the emit now
+   lives INSIDE the branch, so it fires only when a contact is actually created.
+
+**Coverage claim now measured true (was one site short):** `prisma.lead.create` 16 sites
+= 16 `lead_created` emits; `prisma.contact.create` 16 sites = 16 `contact_created` emits
+(imports.ts carries 2 of each). Every lead/contact create in `src/` drives workflows - the
+`bcf848e4` claim is now literal, not approximate.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 323 tests /
+321 pass / 0 fail / 2 skipped. Read-back: rg per-file emit counts 1:1 with create sites.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; `saveWorkflowSession` force-DRAFT
+reopen needs a Robert ruling. `CommandCenter.tsx` / `SettingsTabs.tsx` outbound-calling TTS
+copy refers to leadG's separate pipeline - open honesty question, not resolved by the chat wire.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
