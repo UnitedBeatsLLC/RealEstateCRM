@@ -113,6 +113,15 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       Per the Tick N policy (receiver ABSENT -> TODO the contract, do NOT invent it) this is
       a leadG submodule change, separate lane. The Activity fork already reports the 404
       honestly (Tick M). Do NOT auto-feed accent-morphing voiceId until this is settled.
+- [ ] **P2 - autoPauseOn STAGE_CHANGE not enforced (Tick P, 2026-12-28).** The CampaignEditor
+      offers REPLY | STAGE_CHANGE | NONE. REPLY is now enforced in `campaign-processor.ts`
+      (inbound Message after enrollment cancels remaining drip). STAGE_CHANGE is not wired -
+      detecting a stage change requires a lead-status history the schema does not carry.
+      Wire when a status-history or Activity-based proxy is added.
+- [ ] **P2 - Fair Housing screening is in Media Workflow, not the main app (Tick P, 2026-12-28).
+      `apps/media-workflow` `AIBrandReviewService.checkFairHousing` is the only backing. The
+      main-app `SocialAgentTab` has spellcheck only. CommandCenter copy now scope-names the
+      backing service. Optional wire: call media-workflow from the social-agent publish path.
 
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:

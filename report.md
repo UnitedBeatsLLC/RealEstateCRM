@@ -1545,6 +1545,40 @@ comment present); TODO.md and DEPLOY.md re-read after write.
 reopen needs a Robert ruling; the leadG `/api/campaigns/trigger` contract gap is a submodule
 change (TODO.md tracks it); `recordingUrl` leadG->CRM payload gap (Tick M TODO) unchanged.
 
+### Tick P - CommandCenter honesty gaps closed (2026-12-28)
+
+**Gap (verified).** CommandCenter capability-claim copy audit found four defects in the
+same class as Ticks M/N (copy claims features the backing does not provide):
+
+1. **Wrong grade scale.** "AI qualification grades intent (A-F)" - the real scale is
+   HOT/WARM/COLD (`src/lib/ai/qualify.ts`). Copy-only fix.
+2. **autoPauseOn saved but never enforced.** The CampaignEditor UI has always offered
+   REPLY | STAGE_CHANGE | NONE and `campaign.ts` saved it to `SmartPlan.steps`, but
+   `campaign-processor.ts` never read the setting. Leads replied and the drip kept
+   sending. Now enforced: an inbound `Message` after enrollment cancels remaining
+   drip tasks and skips the send.
+3. **TCPA quiet-hours + opt-out had zero enforcement.** The copy claimed "built-in TCPA
+   quiet-hours and opt-out enforcement" but no quiet-hours or opt-out code existed in
+   `src/`. New shared helper `src/lib/tcpa.ts` (`isQuietHours` 8am-9pm America/Detroit,
+   `isOptedOut` scans inbound Messages for STOP/UNSUBSCRIBE). Wired into BOTH the
+   campaign processor (reschedules on quiet hours, cancels on opt-out) and the manual
+   `sendSmsAction` (refuses with a clear error). The copy's "built-in" was removed -
+   the claim now matches the real, gated behavior.
+4. **Fair Housing screening unbacked in the main app.** `SocialAgentTab` has spellcheck
+   only; the only Fair Housing backing is `apps/media-workflow` `AIBrandReviewService`.
+   Copy now scope-names Media Workflow instead of claiming automatic screening.
+
+**Pinned:** new `tests/tcpa-enforcement-contract.test.mts` (8 tests) holds the quiet-hours
+window, opt-out scan, autoPauseOn REPLY enforcement, dual-path TCPA gates, and all three
+copy-accuracy assertions (HOT/WARM/COLD, Media Workflow scope, no "built-in").
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 336 tests /
+334 pass / 0 fail / 2 skipped (up from 328/326/0/2). Read-back: campaign-processor, sms.ts,
+CommandCenter, and tcpa.ts all re-read after write; enforcement and copy fixes present.
+
+**Open residue (TODO):** autoPauseOn STAGE_CHANGE needs a lead-status history (schema gap);
+Fair Housing cross-app call is optional. STOP-1 / STOP-3 Robert-gated as always.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

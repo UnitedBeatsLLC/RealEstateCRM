@@ -1,6 +1,7 @@
 import prisma from './prisma';
 import { sendMail } from './email-config';
 import { addCampaignDelay as addDelay } from './campaign-schedule';
+import { isQuietHours, isOptedOut } from './tcpa';
 
 export type DelayUnit = 'SECOND' | 'MINUTE' | 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 
@@ -161,6 +162,52 @@ export async function processDueCampaignTasks() {
       data: { status: 'IN_PROGRESS' },
     });
     if (!claimed.count) continue;
+    // --- autoPauseOn enforcement (Tick P, 2026-12-28) ---
+    // The CampaignEditor UI has always offered REPLY | STAGE_CHANGE | NONE and saved
+    // the value, but the processor never read it. Wire REPLY: if the lead sent an
+    // inbound Message after enrollment, cancel the remaining drip and skip the send.
+    let campaignSettings: { autoPauseOn?: string } = {};
+    try {
+      const parsedSteps = JSON.parse(campaign.steps || '{}');
+      if (parsedSteps.settings) campaignSettings = parsedSteps.settings;
+    } catch { /* malformed steps JSON — fall through with no auto-pause */ }
+    if (campaignSettings.autoPauseOn === 'REPLY') {
+      const enrollmentTime = new Date(task.createdAt);
+      const replied = await prisma.message.findFirst({
+        where: {
+          leadId: lead.id,
+          workspaceId: task.workspaceId,
+          direction: 'inbound',
+          createdAt: { gt: enrollmentTime },
+        },
+        select: { id: true },
+      });
+      if (replied) {
+        await prisma.task.updateMany({
+          where: { leadId: lead.id, workspaceId: task.workspaceId, status: 'TODO', title: { startsWith: '[Drip:' } },
+          data: { status: 'DONE' },
+        });
+        continue;
+      }
+    }
+    // --- TCPA quiet-hours + opt-out (Tick P, 2026-12-28) ---
+    if (task.triggerSMS || task.triggerCall) {
+      if (isQuietHours()) {
+        // Reschedule to the next allowed window instead of silently dropping.
+        await prisma.task.update({
+          where: { id: task.id },
+          data: { status: 'TODO', dueDate: new Date(Date.now() + 60 * 60 * 1000) },
+        });
+        continue;
+      }
+      if (await isOptedOut(lead.id, task.workspaceId)) {
+        await prisma.task.updateMany({
+          where: { leadId: lead.id, workspaceId: task.workspaceId, status: 'TODO', title: { startsWith: '[Drip:' } },
+          data: { status: 'DONE' },
+        });
+        continue;
+      }
+    }
     const campaignNameMatch = task.title.match(/\[Drip:\s*([^\]]+)\]/);
     const campaignName = campaignNameMatch ? campaignNameMatch[1] : 'Smart Plan';
 

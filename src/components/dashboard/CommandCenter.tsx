@@ -113,7 +113,7 @@ const SECTIONS: Section[] = [
         href: '/dashboard/leads',
         icon: '⚡',
         tooltip:
-          'New leads land here first. AI qualification grades intent (A-F); routing rules assign owners automatically. Start every morning here.',
+          'New leads land here first. AI qualification grades intent (HOT/WARM/COLD); routing rules assign owners automatically. Start every morning here.',
         priority: 0,
         statKey: 'leads',
       },
@@ -237,7 +237,7 @@ const SECTIONS: Section[] = [
         href: '/dashboard/leads?broadcast=1',
         icon: '📣',
         tooltip:
-          'Select filtered leads and send personalized broadcasts with built-in TCPA quiet-hours and opt-out enforcement.',
+          'Select filtered leads and send personalized broadcasts with TCPA quiet-hours and opt-out enforcement.',
         priority: 3,
       },
       {
@@ -349,11 +349,11 @@ const SECTIONS: Section[] = [
       {
         label: 'Social Studio & Fair-Housing Check',
         description:
-          'Platform-tailored social posts screened automatically for Fair Housing compliance.',
+          'Platform-tailored social posts. Fair Housing / MLS compliance screening lives in the Media Workflow app.',
         href: '/dashboard/agent-websites?tab=social-agent',
         icon: '📱',
         tooltip:
-          'Generates platform-native copy and flags Fair Housing / MLS compliance issues prior to publishing.',
+          'Generates platform-native copy. Fair Housing / MLS issue flagging is provided by the Media Workflow app.',
         priority: 6,
       },
       {

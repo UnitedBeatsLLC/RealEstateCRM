@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
+import { isQuietHours, isOptedOut } from '@/lib/tcpa';
 
 export async function sendSmsAction(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -16,6 +17,14 @@ export async function sendSmsAction(formData: FormData) {
 
   if (!phone || !message) {
     return { error: 'Phone number and message are required.' };
+  }
+
+  // TCPA quiet-hours + opt-out gate (Tick P, 2026-12-28).
+  if (isQuietHours()) {
+    return { error: 'TCPA quiet hours: SMS may not be sent before 8:00 AM or after 9:00 PM (brokerage local time).' };
+  }
+  if (leadId && (await isOptedOut(leadId, access.workspaceId))) {
+    return { error: 'Lead has opted out (STOP / unsubscribe). SMS not sent.' };
   }
 
   // --- TWILIO API INTEGRATION ---
