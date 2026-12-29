@@ -175,6 +175,18 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       spec surface, (2) a MARKET_SNAPSHOT/VALUATION_REPORT scheduler that reads the
       activity rows and delivers on the requested cadence. Multi-tick feature.
 
+- [ ] **P2 - Documents-tab cloud integrations have zero backing (Tick W, 2026-12-29).**
+      `LeadDetailLayoutClient.tsx` Documents tab shipped a "+ Add Folder" button and a
+      5-tile grid (Scan Docs / Dropbox / Google Drive / DocuSign / Onedrive) whose
+      `onClick` only fired `toast.success(...)` claiming the action ran. No folder model,
+      no cloud OAuth, no DocuSign/Drive/Dropbox client exists in `src/`. The real
+      `/api/uploads` document-upload button in the same tab was left alone. All six
+      stubs now say "not connected yet". Feature build needs per-vendor OAuth + a
+      folder/document-tree model. Multi-tick; low urgency (catalog tiles, not a
+      claimed live pipeline). Also covers the SegmentsClient Mass SMS composer, which
+      toasted "simulation triggered" while dispatching nothing (now honest; the real
+      SMS engine is the P1 TextCodes build above).
+
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:
       (1) `testConnection` no longer rolls `Math.random() > 0.3` — it HEAD-fetches

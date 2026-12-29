@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Pin, PinOff, Trash2, MessageSquare, Sparkles, ArrowLeft, Search, UserPlus, UserMinus, X, Bookmark, ChevronRight } from 'lucide-react';
 import MassOutreachModal from './MassOutreachModal';
 import { toggleSegmentPinAction, deleteSegmentAction, addLeadToSegmentAction, removeLeadFromSegmentAction } from '@/lib/actions/segment';
+import { enrollLeadInSmartPlanAction } from '@/lib/actions/lead';
 import CreateSegmentModal from './CreateSegmentModal';
 
 interface Contact {
@@ -165,7 +166,9 @@ export default function SegmentsClient({
     e.preventDefault();
     if (!smsText.trim()) return;
     const targetCount = selectedLeadIds.length > 0 ? selectedLeadIds.length : (activeSegment?.leads.length || 0);
-    toast.success(`Mass SMS simulation triggered for ${targetCount} leads!`);
+    // No SMS send path exists in this app (TextCodes engine is a P1 build). Close the
+    // composer without claiming a simulation ran - nothing is dispatched.
+    toast(`Mass SMS is not connected yet. Message not sent to ${targetCount} lead${targetCount === 1 ? '' : 's'}.`, { icon: '\u26a0\ufe0f', duration: 5000 });
     setIsSmsOpen(false);
     setSmsText('');
   };
@@ -173,8 +176,24 @@ export default function SegmentsClient({
   const handleApplySmartPlan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlanId) return;
-    const targetCount = selectedLeadIds.length > 0 ? selectedLeadIds.length : (activeSegment?.leads.length || 0);
-    toast.success(`Smart Plan applied to ${targetCount} leads successfully!`);
+    const targetIds = selectedLeadIds.length > 0
+      ? selectedLeadIds
+      : (activeSegment?.leads.map((l) => l.id) || []);
+    if (targetIds.length === 0) {
+      toast.error('No leads to enroll.');
+      return;
+    }
+    // Wire the real enroll action per lead (same contract as LeadTableClient bulk
+    // enroll). Report honest N/M outcomes; a per-lead failure never aborts the rest.
+    let ok = 0;
+    const failures: string[] = [];
+    for (const id of targetIds) {
+      const res = await enrollLeadInSmartPlanAction(id, selectedPlanId);
+      if (res?.error) failures.push(res.error);
+      else ok++;
+    }
+    if (failures.length) toast.error(`Enrolled ${ok}/${targetIds.length} - ${failures[0]}`);
+    else toast.success(`Enrolled ${ok} lead${ok === 1 ? '' : 's'} in the plan.`);
     setIsSmartPlanOpen(false);
     setSelectedPlanId('');
   };

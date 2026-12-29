@@ -2667,7 +2667,7 @@ export default function LeadDetailLayoutClient({
                   </div>
                   <button
                     type="button"
-                    onClick={() => toast.success('Select a cloud provider to authorize.')}
+                    onClick={() => toast.error('Add Folder is not connected yet. Use Upload a Document to add files to this lead.')}
                     className="px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold rounded-lg transition-colors cursor-pointer"
                   >
                     + Add Folder
@@ -2729,7 +2729,7 @@ export default function LeadDetailLayoutClient({
                     <button
                       type="button"
                       key={prov.name}
-                      onClick={() => toast.success(`Simulating integration with ${prov.name}`)}
+                      onClick={() => toast.error(`${prov.name} integration is not connected yet.`)}
                       className="p-3 bg-muted/30 border border-border/60 hover:bg-muted/50 rounded-xl text-center space-y-1 transition-colors cursor-pointer"
                     >
                       <div className="text-xl">{prov.icon}</div>

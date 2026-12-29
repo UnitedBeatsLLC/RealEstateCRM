@@ -1864,6 +1864,57 @@ publish stack (P1); TextCodes build (P1); objection KB seeding (P2); autoPauseOn
 STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT reopen still
 needs a Robert ruling (the "pause and resume" draft claim itself is true).
 
+### Tick W - SegmentsClient Smart Plan wire + Documents-tab stub honesty (2026-12-29)
+
+**Gap (verified).** One Tick R wire (helper existed) plus two Tick V-class stub clusters.
+
+**1 - SegmentsClient `handleApplySmartPlan` was a lying stub (now WIRED).** The Bulk
+Smart Plan Campaign Enrollment modal toasted "Smart Plan applied to N leads successfully!"
+while doing zero work - no fetch, no server action, just `toast.success` + close.
+`enrollLeadInSmartPlanAction` (`src/lib/actions/lead.ts:381`) already existed and was
+used by `LeadTableClient` for single and bulk enroll. Tick R rule: wire the real backing
+when a helper already exists. Now loops `enrollLeadInSmartPlanAction(id, selectedPlanId)`
+per target lead (checked subset or full segment) and reports honest N/M outcomes with
+the first error on partial failure - same contract as `LeadTableClient.runBulkSmartPlan`.
+This CLOSES the SegmentsClient half of the Smart Plan bulk-enroll gap.
+
+**2 - SegmentsClient `handleMassSms` claimed a simulation ran (now honest).** It toasted
+"Mass SMS simulation triggered for N leads!" while dispatching nothing - the word
+"simulation" disclosed it was not real, but "triggered" implied a simulation engine
+ran. No SMS send path exists (the TextCodes engine is the standing P1). Toast now says
+"Mass SMS is not connected yet. Message not sent to N leads."
+
+**3 - LeadDetail Documents-tab stubs (6 buttons).** "+ Add Folder" toasted "Select a
+cloud provider to authorize." (success toast, no picker). The 5-tile cloud grid (Scan
+Docs / Dropbox / Google Drive / DocuSign / Onedrive) toasted "Simulating integration
+with X" - "Simulating" disclosed it, but `toast.success` + integration tiles overclaimed,
+and no folder model or cloud OAuth exists anywhere in `src/`. Real `/api/uploads`
+document-upload button in the same tab left alone. All six now `toast.error(... is not
+connected yet)`. P2 TODO.
+
+**Checked and left alone (backed):** `SearchAlertsWidget` (real `createSearchAlertAction`
+/ `deleteSearchAlertAction`), `LeadTableClient` CSV export (real Blob download), the
+Call/SMS/Email quick actions (they really set `noteType` and open the overview
+composer), "Talk to Assistant" (really switches to the communications tab), and
+IntegrationCenter `toggleConnection` (already honest since Tick O: "planned integration
+  vendor API setup is not yet available in-app").
+
+**Pinned:** new `tests/segments-smartplan-enroll.test.mts` (6 tests) holds the wire-
+present, honest-N/M, mass-SMS-honesty, documents-stub-honesty, enroll-action-backing,
+and upload-path-untouched assertions.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 383 tests /
+381 pass / 0 fail / 2 skipped (up from 377/375/0/2). Read-back: both component files
+re-grepped after write - zero "simulation triggered" / "Smart Plan applied to" /
+"Select a cloud provider" / "Simulating integration" remain; `enrollLeadInSmartPlanAction`
+import + call-site confirmed at `SegmentsClient.tsx:9,191`.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; SEO blog publish stack
+(P1); Lead Nurturing action stack (P1); TextCodes SMS engine (P1, also covers Mass SMS);
+Documents cloud integrations (P2, this tick); SocialAgent publish stack (P1); objection
+KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status history;
+`saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
