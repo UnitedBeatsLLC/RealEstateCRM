@@ -1399,6 +1399,37 @@ Live smoke: `POST /api/chat/voice/speak` unauthenticated → 401 (route register
 (`LiveRegion`/`AccessibleButton`/`AccessibleTable`, `WorkflowScreen`, `triggerAgentRun`) each still need
 their own gap-question resolution — wire or delete, never bulk.
 
+
+---
+
+### Cycle 2026-12-28 (tick: unused-export candidate pass closed)
+
+**Verified deltas (this tick):**
+
+1. **`LiveRegion` / `AccessibleButton` / `AccessibleTable` removed** from `src/components/accessibility.tsx`.
+   rg-verified dead across `src/`, `apps/`, `tests/` — zero callers. The codebase performs a11y labeling
+   inline (26 icon-only buttons labeled in the JSX accessible-name scan) rather than through wrapper
+   components; these were unused abstractions. `SkipToContent` is live (`ClientInit.tsx`) and kept.
+2. **`workflow-screen.tsx` (237 lines) archived** to `archive/workflow-screen.tsx` — zero importers,
+   superseded by `workflow-studio.tsx` (789 lines). Archived, not deleted, per the nondestructive-hygiene
+   rule. `topActions`/`leftSummaryTitle` concepts have no live consumer; `workflow-studio` covers the
+   surface with `actions`/`summaryItems`.
+3. **`triggerAgentRun` removed** from `src/lib/actions/agent.ts`. It was a server action that wrote
+   `agentLog` + a lead timeline Activity. The live `logAgentAction` helper (`agentcore/engine.ts:179`)
+   now writes `agentLog` at both `executeCommand` success returns — the action's primary purpose is served.
+   No UI claimed agent actions appear on lead timelines (rg: "AI AGENT ACTION" zero UI hits), so there was
+   no lying surface to fix and no wire target. Stale comment updated to name `executeCommand` as the logger.
+
+**This closes the v3 unused-export triage:** 19 "really dead" candidates → 8 parked `_archive/*`,
+11 real candidates — all resolved across ticks A–this one (delete / merge / wire / archive).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` → 323 tests / 321 pass / 0 fail / 2 skipped.
+Read-back: `rg LiveRegion|AccessibleButton|AccessibleTable|WorkflowScreen|triggerAgentRun src/` → only the
+intentional explanatory comment in `accessibility.tsx` remains.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Next loop picks up an honesty/parity sweep
+or another gap-extraction pass rather than manufacturing work.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

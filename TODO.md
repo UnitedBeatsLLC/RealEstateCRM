@@ -245,6 +245,17 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       — that path is separate and unchanged.
 - [x] **`getRecordDisplayLabel` removed from `src/lib/crm-records.ts`** (2026-12-28, rg-verified dead: only
       the definition existed; sibling `getWorkflowHref` is live). Part of the unused-export candidate pass.
+- [x] **Unused-export candidate pass COMPLETE** (2026-12-28) — the v3 census's 11 real candidates are all
+      resolved (wire or remove, never bulk):
+      - `LiveRegion` / `AccessibleButton` / `AccessibleTable` REMOVED from `accessibility.tsx` (rg-verified
+        dead; the codebase labels controls inline). `SkipToContent` is live and kept.
+      - `WorkflowScreen` (whole `workflow-screen.tsx`, 237 lines) ARCHIVED to `archive/workflow-screen.tsx` —
+        zero importers; `workflow-studio.tsx` is the live successor.
+      - `triggerAgentRun` REMOVED from `actions/agent.ts` — superseded by `logAgentAction` (engine.ts:179)
+        which wires real executor logging at `executeCommand`. No UI claimed lead-timeline agent actions.
+      Earlier in the pass: `crm-view-model.ts` deleted (`571bb801`), `myplusleads-sync.ts` merged+deleted
+      (`aa7e1adb`), `WebhooksForm` wired (`93930af7`), `submitWorkflowSession` wired (`3c89098e`),
+      `synthesizeSpeech` wired (`25d1ae76`), `getRecordDisplayLabel` removed (`25d1ae76`).
 - [ ] **P1 — product decision pending**: `src/app/api/idx/search/route.ts:20` — MLS-wide vs per-agent
       search feed is undecided. Needs an owner call before the enforcing behavior is finalized.
 
