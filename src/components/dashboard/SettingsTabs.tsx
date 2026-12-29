@@ -42,9 +42,9 @@ const TABS: SettingsTab[] = [
     id: 'integrations',
     label: 'Lead & MLS Integrations',
     description:
-      'MyPlusLeads hourly sync, RESO MLS credentials, partner connectors, and relist alerts.',
+      'MyPlusLeads 15-minute sync, RESO MLS credentials, partner connectors, and relist alerts.',
     tooltip:
-      'Wire external lead and MLS feeds into the CRM. MyPlusLeads runs an hourly cron with a high-frequency morning window; RESO MLS powers property search and comps.',
+      'Wire external lead and MLS feeds into the CRM. MyPlusLeads runs a 15-minute cron; RESO MLS powers property search and comps.',
     href: '/dashboard/settings/integrations',
     standalone: true,
     icon: '🔌',

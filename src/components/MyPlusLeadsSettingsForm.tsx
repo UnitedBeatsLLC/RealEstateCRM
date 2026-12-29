@@ -77,16 +77,16 @@ export function MyPlusLeadsSettingsForm({ initialData, workspaceId }: Props) {
 
       <p className="text-xs text-muted-foreground leading-relaxed">
         Enter your MyPlusLeads login credentials. Your account territories and zip codes will be
-        automatically respected. New Expired, Canceled, and FSBO leads will be imported every
-        morning and auto-tagged.
+        automatically respected. New Expired, Canceled, and FSBO leads will be imported
+        continuously (checked every 15 minutes) and auto-tagged.
       </p>
 
       {/* Active Toggle */}
       <label className="flex items-center justify-between cursor-pointer select-none">
         <div>
-          <p className="text-sm font-semibold text-foreground">Enable Daily Auto-Sync</p>
+          <p className="text-sm font-semibold text-foreground">Enable Auto-Sync</p>
           <p className="text-xs text-muted-foreground">
-            Pull new listings automatically between 4–7 AM.
+            Pull new listings automatically every 15 minutes.
           </p>
         </div>
         <button

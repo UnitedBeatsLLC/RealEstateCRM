@@ -32,7 +32,7 @@ const INITIAL_PARTNERS: PartnerProduct[] = [
     name: 'MyPlusLeads',
     category: 'Lead Providers',
     logo: '🎯',
-    description: 'Sync expired, FSBO, FRBO, and pre-foreclosure listings directly into your round-robin lead queues every morning automatically.',
+    description: 'Sync expired, FSBO, FRBO, and pre-foreclosure listings directly into your round-robin lead queues automatically, checked every 15 minutes.',
     connected: false
   },
   {
@@ -124,7 +124,7 @@ export default function IntegrationCenterClient({
 
   const toggleConnection = (id: string, name: string) => {
     if (id === 'myplus') {
-      // MyPlusLeads has a real, working integration (credentials + hourly sync).
+      // MyPlusLeads has a real, working integration (credentials + 15-minute sync).
       setActivePartnerConfig('myplus');
       return;
     }

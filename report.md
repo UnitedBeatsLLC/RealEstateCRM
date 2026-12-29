@@ -1659,6 +1659,53 @@ labels/copy confirmed absent via rg (only the real `aiText` path keeps `source: 
 TODO - the AI/template path is honest without it); TextCodes feature build (P1,
 multi-tick); autoPauseOn STAGE_CHANGE needs lead-status history.
 
+### Tick S - MyPlusLeads sync-cadence honesty (2026-12-29)
+
+**Gap (verified).** Six surfaces described the MyPlusLeads import cadence three
+different ways - none of them correct. Source of truth is `src/lib/sync-scheduler.ts`:
+`CHECK_INTERVAL_MS = 15 * 60 * 1000`, a 15-minute interval with no time-of-day filter,
+calling `/api/cron/myplusleads` over loopback. The surfaces claimed:
+
+1. `MyPlusLeadsSettingsForm.tsx`: "Enable Daily Auto-Sync" + "Pull new listings
+   automatically between 4-7 AM." + "imported every morning and auto-tagged."
+2. `IntegrationCenterClient.tsx:35`: "...lead queues every morning automatically."
+3. `IntegrationCenterClient.tsx:127` code comment: "credentials + hourly sync".
+4. `SettingsTabs.tsx:45`: "MyPlusLeads hourly sync".
+5. `SettingsTabs.tsx:47`: "runs an hourly cron with a high-frequency morning window".
+
+**What IS real (verified, left claimed).** The `isActive` toggle is honored -
+`/api/cron/myplusleads` filters `where: { isActive: true }`, not decorative.
+Auto-tagging is real - the import writes `#<status>` tags (`#Expired`, `#FSBO`) and
+`source: 'MyPlusLeads'`. The "territories and zip codes are respected" claim was left
+alone: `fetchListings(token, lastID)` takes no territory params, so that is vendor-side
+account config - not a local overclaim.
+
+**Also checked and NOT gaps (this cycle).** Back-on-market "Drip campaigns will always
+be paused automatically" IS backed - `src/app/api/cron/mls-scrub/route.ts` auto-suppresses
+and records "Drips paused." Amazon SES IS backed - `src/lib/email-config.ts` imports
+`@aws-sdk/client-ses` and the mass-outreach toast reports SES sends. CommandCenter's
+"Start every morning here" is a workflow suggestion, not a cadence claim.
+
+**Fix (copy matches backing, this tick).** All six claims now say "every 15 minutes" /
+"15-minute sync" / "15-minute cron" / "checked every 15 minutes". Toggle label is
+"Enable Auto-Sync". Deliberately NOT implementing a 4-7 AM window: that would RESTRICT
+the current 24/7 behavior (the standing rule is never narrow a feature to make a
+surface pass). The real cadence is strictly fresher than what was claimed.
+
+**Pinned:** new `tests/myplusleads-cadence-honesty.test.mts` (5 tests) pins the
+scheduler constant, all three no-old-claim assertions, and the two real-fact
+claims that must survive the copy fix.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 357 tests /
+355 pass / 0 fail / 2 skipped (up from 352/350/0/2). Read-back: all three edited
+components re-grepped after write; zero `Daily Auto-Sync` / `every morning` / `hourly
+sync` / `morning window` remain on a sync surface.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; objection KB seeding (P2);
+TextCodes feature build (P1, multi-tick); autoPauseOn STAGE_CHANGE needs lead-status
+history. A 4-7 AM MyPlusLeads import window is a product decision if Robert wants to
+bound API load - not implemented here.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
