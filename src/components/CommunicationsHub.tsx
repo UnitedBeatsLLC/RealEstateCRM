@@ -146,17 +146,17 @@ export default function CommunicationsHub({
               <span className="text-3xl mb-2 block">🎥</span>
               <h3 className="font-bold text-xs mb-1 text-secondary">Initiate Live Video Call</h3>
               <p className="text-[11px] text-muted-foreground max-w-sm mx-auto mb-4">
-                Launch a secure WebRTC meeting to walk through listing folders or documents.
+                Open Google Meet to walk through listing folders or documents.
               </p>
               <button
                 type="button"
                 onClick={() => {
-                  // console.log("[Video API] Launching simulated WebRTC session...");
+                  // Handoff to Google Meet (not an in-app WebRTC session).
                   window.open("https://meet.google.com", "_blank");
                 }}
                 className="px-4 py-2 bg-secondary text-secondary-foreground text-xs font-bold rounded-lg hover:bg-secondary/90 transition-all shadow-md cursor-pointer"
               >
-                 Generate Meeting Link
+                 Open Google Meet
               </button>
             </div>
           )}

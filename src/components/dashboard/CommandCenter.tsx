@@ -242,7 +242,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Voice Calling & Accent Morphing',
-        description: 'WebRTC calling, OpenAI/ElevenLabs TTS/STT, and regional accent matching.',
+        description: 'OpenAI/ElevenLabs TTS/STT, regional accent matching, and leadG outbound calling.',
         href: '/dashboard/settings?tab=voice',
         icon: '📞',
         tooltip:
@@ -724,7 +724,7 @@ const SECTIONS: Section[] = [
       {
         label: 'LeadG — Voice & Lead Engine',
         description:
-          'VoiceForge AI outbound calling campaigns, accent morphing, and lead qualification.',
+          'VoiceForge AI outbound calling campaigns and lead qualification.',
         href: '/leadg/',
         localPort: 3001,
         external: true,

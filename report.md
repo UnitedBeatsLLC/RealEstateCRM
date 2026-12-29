@@ -1458,6 +1458,46 @@ or another gap-extraction pass rather than manufacturing work.
 reopen needs a Robert ruling. `CommandCenter.tsx` / `SettingsTabs.tsx` outbound-calling TTS
 copy refers to leadG's separate pipeline - open honesty question, not resolved by the chat wire.
 
+### Tick M - outbound-calling voice copy honesty (2026-12-28)
+
+**Claim census (verified against source this tick).** Four copy claims on the voice
+surfaces (`SettingsTabs.tsx:66-68`, `CommandCenter.tsx:245`) were backed or not as follows:
+
+1. **Speech providers + accent morphing - BACKED, kept.** `/api/voice/accent-morphing`
+   maps area code -> region -> ElevenLabs voice ID (8 voices, gender preference);
+   `VoiceSettingsClient` previews it live. Provider picker writes via `/api/voice-settings`.
+2. **"call recording" - NOT surfaced in the CRM, copy removed.** leadG
+   `twilio-service.ts` writes `recordingUrl` into leadG call logs, but `crm-voice.ts`
+   `VoiceCallEvent` has no `recordingUrl` field, so the Voice->CRM webhook never sends it;
+   `webhooks/voice/route.ts` metadata stores none; no main-app UI shows a recording.
+   Scope-accurate fix: drop the claim from the CRM settings description (the settings tab
+   does not manage recording). Open TODO to wire the payload gap (leadG submodule lane).
+3. **"transcripts back to the lead timeline" - BACKED, kept.** `webhooks/voice/route.ts:74`
+   writes a transcript excerpt into a CALL Activity; leadG `crm-voice.ts` +
+   `crm-connector.ts:429` send them.
+4. **"WebRTC calling" - NOT in the main app, copy corrected.** The only main-app "WebRTC"
+   string was `CommunicationsHub` video mode: copy said "Launch a secure WebRTC meeting"
+   while the button just `window.open("https://meet.google.com")` (self-comment:
+   "simulated WebRTC session"). Real WebRTC is leadG-only (`telephony/websocket-server.ts`,
+   `NativeDialer.tsx`). CommandCenter card now says "leadG outbound calling";
+   CommunicationsHub now says "Open Google Meet" and the button reads "Open Google Meet".
+   LeadG subproject card no longer claims "accent morphing" (that feature lives in the
+   main app, not in leadG).
+
+**Extra honesty fix found in the same census.** `src/app/api/integrations/trigger/voice/route.ts`
+wrote a CALL Activity "Voice campaign triggered (...)" even when leadG returned non-OK
+(the endpoint forwards to leadG `/api/campaigns/trigger`, which does not exist as a route -
+only `/api/campaigns/ab-test` does - so a live call would 404 and still log success). The
+Activity is now type/content-forked on `resp.ok`: CALL + "triggered" on success, NOTE +
+"trigger failed (status N)" otherwise. `Activity.type` is a free string, so the fork is safe.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 323 tests /
+321 pass / 0 fail / 2 skipped (same baseline as Tick L). Read-back: all 7 copy sites + the
+Activity fork re-grepped after write.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; `saveWorkflowSession`
+force-DRAFT reopen needs a Robert ruling; `recordingUrl` payload wiring and `voiceId`
+auto-coupling are cross-subapp (leadG submodule) and recorded as TODO, not built here.
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

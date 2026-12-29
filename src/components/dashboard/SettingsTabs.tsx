@@ -63,9 +63,9 @@ const TABS: SettingsTab[] = [
     id: 'voice',
     label: 'Voice & Speech',
     description:
-      'Speech provider (OpenAI / ElevenLabs), regional accent morphing, and call recording.',
+      'Speech provider (OpenAI / ElevenLabs) and regional accent morphing.',
     tooltip:
-      'Pick TTS/STT providers and test area-code accent morphing for outbound calls. Voice sessions log transcripts back to the lead timeline.',
+      'Pick TTS/STT providers and preview the voice assigned to a phone number area code (pass the Voice ID to outbound campaigns). Voice sessions log transcripts back to the lead timeline.',
     href: '/dashboard/settings/voice',
     standalone: true,
     icon: '🎙️',

@@ -66,8 +66,10 @@ export async function POST(request: NextRequest) {
 
       await prisma.activity.create({
         data: {
-          type: 'CALL',
-          content: `Voice campaign triggered (${campaignType || 'OUTBOUND_FOLLOWUP'}) for ${contactName}`,
+          type: resp.ok ? 'CALL' : 'NOTE',
+          content: resp.ok
+            ? `Voice campaign triggered (${campaignType || 'OUTBOUND_FOLLOWUP'}) for ${contactName}`
+            : `Voice campaign trigger failed (status ${resp.status}) for ${contactName}`,
           workspaceId: lead.workspaceId,
           leadId: lead.id,
           contactId: lead.contactId,

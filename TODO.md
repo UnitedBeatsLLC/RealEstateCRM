@@ -86,6 +86,23 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
 > (browser view, not console); dashboard first-yes behind login still untested
 > (no working login on file).
 
+- [ ] **P2 - voice settings copy honesty (Tick M, 2026-12-28).** SettingsTabs voice tab no
+      longer claims "call recording" (unbacked in the CRM: leadG `twilio-service.ts` writes
+      `recordingUrl` into leadG call logs only; `crm-voice.ts` `VoiceCallEvent` has no
+      `recordingUrl` field, so the Voice->CRM webhook never sends it and
+      `webhooks/voice/route.ts` metadata stores none). CommandCenter voice card no longer
+      claims "WebRTC calling" (real WebRTC is leadG `telephony/websocket-server.ts`;
+      CommunicationsHub video mode is a Google Meet handoff and now says so). Open gap:
+      wire `recordingUrl` across the leadG->CRM payload boundary (leadG `crm-voice.ts` +
+      CRM webhook metadata + timeline UI) - leadG is a submodule, separate lane.
+- [ ] **P2 - `trigger/voice` voiceId is caller-supplied, not auto-coupled to accent morphing.**
+      `POST /api/integrations/trigger/voice` takes `voiceId` as an optional body param and
+      forwards it to leadG; nothing feeds `/api/voice/accent-morphing` output into outbound
+      campaigns automatically, and no UI calls the endpoint (API-only, Bearer
+      `INTEGRATION_TOKEN`). Copy now says "preview the voice ... (pass the Voice ID to
+      outbound campaigns)". Optional wire: auto-resolve `voiceId` from the lead phone area
+      code inside `trigger/voice` when the caller omits it.
+
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:
       (1) `testConnection` no longer rolls `Math.random() > 0.3` — it HEAD-fetches
