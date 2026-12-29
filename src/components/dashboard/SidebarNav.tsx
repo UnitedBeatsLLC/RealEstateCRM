@@ -126,7 +126,7 @@ const GROUPS: NavGroup[] = [
       {
         label: 'SMS Text Codes',
         href: '/dashboard/marketing?tab=text-codes',
-        tooltip: 'Keyword auto-responses that capture leads from inbound texts.',
+        tooltip: 'Draft keyword text codes locally. SMS auto-responder is not connected yet.',
       },
       {
         label: 'Canva Designs',
@@ -137,7 +137,7 @@ const GROUPS: NavGroup[] = [
       {
         label: 'Objection Handling',
         href: '/dashboard/objections',
-        tooltip: 'AI-powered responses to common buyer/seller objections with pre-built scripts.',
+        tooltip: 'AI-powered rebuttals for buyer/seller objections, with playbook templates as fallback.',
       },
     ],
   },

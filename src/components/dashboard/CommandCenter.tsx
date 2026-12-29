@@ -252,7 +252,7 @@ const SECTIONS: Section[] = [
       {
         label: 'Objection Handling Playbooks',
         description:
-          'Battle-tested scripts and AI rebuttals for price, rate, timing, and commission objections.',
+          'Playbook templates and AI rebuttals for price, rate, timing, and commission objections.',
         href: '/dashboard/objections',
         icon: '🛡️',
         tooltip:

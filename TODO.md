@@ -130,6 +130,12 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       `apps/media-workflow` `AIBrandReviewService.checkFairHousing` is the only backing. The
       main-app `SocialAgentTab` has spellcheck only. CommandCenter copy now scope-names the
       backing service. Optional wire: call media-workflow from the social-agent publish path.
+- [ ] **P2 - Objection knowledge base is empty (Tick R, 2026-12-28).** Nothing in the
+      fleet creates `OBJECTION_RESPONSE` / `CLOSING_SCRIPT` Activity rows, so the
+      keyword-match path of `/api/objections` never fires - every ask goes to the AI
+      provider (or the deterministic template when no provider is configured). Seed a
+      starter playbook set, or accept AI/template as the only sources. Not a lying
+      surface: the UI labels each response provenance.
 
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:

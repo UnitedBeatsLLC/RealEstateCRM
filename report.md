@@ -1616,6 +1616,49 @@ marketing/page.tsx, help-center/page.tsx all re-read after write.
 lead-status history; trigger/voice leadG contract gap (submodule); TextCodes feature build
 (P1 TODO, multi-tick).
 
+### Tick R - Objection Handling honesty + AI backing (2026-12-28)
+
+**Gap (verified).** The Objection Handling surface claimed "AI-powered responses" with
+"pre-built scripts" and "AI rebuttals", but `src/app/api/objections/route.ts` had zero
+LLM calls - only keyword-overlap ranking over an always-empty Activity knowledge base
+(nothing in the fleet creates `OBJECTION_RESPONSE` / `CLOSING_SCRIPT` rows) plus a
+hardcoded 5-branch `generateFallbackResponse`. The fallback was labeled `type:
+'AI_GENERATED', source: 'ai'` in the JSON payload. "RAG ... Embeds successful closings"
+was in the route doc comment with no embeddings. CommandCenter claimed "Battle-tested
+scripts ... for price, rate, timing, and commission" but the template covered neither
+rate nor commission. The dashboard page GET parse used `d.objections` while the API
+returns `{ entries, total }` - the list rendered empty forever. The POST endpoint was
+unreachable from the UI (no input), so "Keep open during live calls to get instant
+scripts" was false.
+
+**Fix (wire the backing + honesty, this tick).**
+1. LLM wiring: `completeWithActiveProvider` (the shared active-provider entry point) is
+   now called on no-match. LLM text is labeled `AI_RESPONSE` / `source: 'ai'`; the
+   deterministic fallback is labeled `TEMPLATE` / `source: 'template'`. The lying
+   `AI_GENERATED` label is gone.
+2. Template path now covers rate/interest/mortgage and commission/fee/charge.
+3. Page: GET parse fixed to `d.entries`; ask box added so POST is reachable during live
+   calls; each answer shows its provenance (AI response / Playbook template / knowledge
+   base).
+4. Copy: SidebarNav objection tooltip, CommandCenter card ("Battle-tested" -> "Playbook
+   templates"), route doc comment (RAG/embedding/voice-call claims dropped).
+5. Tick Q residue: `SidebarNav.tsx` TextCodes tooltip still said "Keyword auto-responses
+   that capture leads from inbound texts" - Tick Q's "neutral" judgment was wrong. Now
+   honest.
+
+**Pinned:** new `tests/objections-honesty.test.mts` (11 tests) holds the LLM-wiring,
+label-provenance, template-category, GET-shape, POST-reachable, and four copy-accuracy
+assertions.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 352 tests /
+350 pass / 0 fail / 2 skipped (up from 341/339/0/2). Read-back: route POST handler +
+template branches + page + SidebarNav + CommandCenter re-read after write. Old lying
+labels/copy confirmed absent via rg (only the real `aiText` path keeps `source: 'ai'`).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; objection KB seeding (P2
+TODO - the AI/template path is honest without it); TextCodes feature build (P1,
+multi-tick); autoPauseOn STAGE_CHANGE needs lead-status history.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

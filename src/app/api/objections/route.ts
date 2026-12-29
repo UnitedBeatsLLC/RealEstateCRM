@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
+import { completeWithActiveProvider } from '@/lib/ai/active-provider';
 
 // Knowledge-base reads/writes are workspace data: authenticated
 // session required. This answered anonymously.
@@ -18,10 +19,11 @@ function accessError(e: unknown) {
 }
 
 /**
- * RAG Objection Handling
- * Uses successful closing scripts and objection responses to provide
- * real-time coaching during voice calls and chat conversations.
- * Embeds successful closings, retrieves top 3 objection responses.
+ * Objection Handling
+ * Ranks stored playbook responses (Activity type OBJECTION_RESPONSE /
+ * CLOSING_SCRIPT) by keyword overlap, and falls back to an LLM
+ * completion via the active AI provider. When no provider is
+ * configured, a deterministic template is returned and labeled as such.
  */
 export async function POST(request: NextRequest) {
   let access;
@@ -66,21 +68,31 @@ export async function POST(request: NextRequest) {
     .sort((a, b) => b.matchScore - a.matchScore)
     .slice(0, 3);
 
-  // Generate AI-powered response if no matches
-  let aiResponse = null;
-  if (scored.length === 0) {
-    aiResponse = generateFallbackResponse(objection, channel);
-  }
-
-  return NextResponse.json({
-    objection,
-    responses: scored.map(r => ({
+  // No knowledge-base match: ask the active AI provider, else a
+  // deterministic template. The label tells the caller which one it got.
+  let responses: Array<{ response: string; type: string; relevance: number; source: string }>;
+  if (scored.length > 0) {
+    responses = scored.map(r => ({
       response: r.response || r.content || '',
       type: r.type,
       relevance: r.matchScore,
       source: 'knowledge_base',
-    })),
-    ...(aiResponse && { responses: [{ response: aiResponse, type: 'AI_GENERATED', relevance: 0, source: 'ai' }] }),
+    }));
+  } else {
+    const system =
+      'You are an experienced real estate coach helping an agent respond to a buyer or seller objection during a live call. Give one concise, natural, ready-to-say response of 2-4 sentences, then one short follow-up question. Plain text only.';
+    const aiText = await completeWithActiveProvider({
+      prompt: channel ? `Objection (${channel}): ${objection}` : `Objection: ${objection}`,
+      system,
+    });
+    responses = aiText
+      ? [{ response: aiText, type: 'AI_RESPONSE', relevance: 0, source: 'ai' }]
+      : [{ response: generateFallbackResponse(objection, channel), type: 'TEMPLATE', relevance: 0, source: 'template' }];
+  }
+
+  return NextResponse.json({
+    objection,
+    responses,
     suggestedTone: getSuggestedTone(objection),
   });
 }
@@ -131,6 +143,12 @@ function generateFallbackResponse(objection: string, _channel?: string): string 
   }
   if (lower.includes('just looking') || lower.includes('browsing') || lower.includes('no')) {
     return "No pressure at all! Most of my best clients started as browsers. I just want to be a resource when you're ready. Can I send you our monthly market update for this area?";
+  }
+  if (lower.includes('rate') || lower.includes('interest') || lower.includes('mortgage')) {
+    return "Interest rates are a real concern, and they move. What matters more than the headline rate is the monthly payment you are comfortable with, and we can compare lenders to find the best fit. Want me to connect you with a couple of local lenders so you can see real numbers?";
+  }
+  if (lower.includes('commission') || lower.includes('fee') || lower.includes('charge')) {
+    return "That is a fair question, and I am glad you asked it up front. My commission is always disclosed in writing before you commit to anything, and I will walk you through exactly what it covers. Can I show you what is included so you can judge the value for yourself?";
   }
   return "That's a great point. Let me find the right information to address your concern. Based on recent market data, I think we can find a solution that works for you. Can we schedule a quick 10-minute chat this week?";
 }

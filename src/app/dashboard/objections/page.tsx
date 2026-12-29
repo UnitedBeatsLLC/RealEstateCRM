@@ -1,21 +1,55 @@
-﻿'use client';
-// Objection handling — AI-powered responses to common buyer/seller objections.
-// API: /api/objections (GET/POST objection scenarios and responses).
+'use client';
+// Objection handling: browse stored playbooks, and ask for a rebuttal
+// (knowledge-base match -> active AI provider -> deterministic template).
+// API: /api/objections (GET list, POST ask).
 
-import { useState, useEffect } from 'react';
-import { ShieldQuestion, Loader2, Info, MessageSquare } from 'lucide-react';
+import { useState, useEffect, FormEvent } from 'react';
+import { ShieldQuestion, Loader2, Info, MessageSquare, Sparkles } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
+type AskResponse = { response: string; type: string; relevance: number; source: string };
 
 export default function ObjectionsPage() {
   const [objections, setObjections] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [question, setQuestion] = useState('');
+  const [asking, setAsking] = useState(false);
+  const [answers, setAnswers] = useState<AskResponse[]>([]);
+  const [askError, setAskError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/objections').then(r => r.json()).then(d => {
-      setObjections(Array.isArray(d) ? d : d.objections || []);
+      // GET returns { entries, total } — not { objections }.
+      setObjections(Array.isArray(d) ? d : d.entries || []);
       setLoading(false);
     }).catch(() => setLoading(false));
   }, []);
+
+  async function ask(e: FormEvent) {
+    e.preventDefault();
+    const text = question.trim();
+    if (!text || asking) return;
+    setAsking(true);
+    setAskError(null);
+    setAnswers([]);
+    try {
+      const res = await fetch('/api/objections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ objection: text }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAskError(data?.error || 'Could not generate a response.');
+      } else {
+        setAnswers(Array.isArray(data.responses) ? data.responses : []);
+      }
+    } catch {
+      setAskError('Could not reach the objections API.');
+    } finally {
+      setAsking(false);
+    }
+  }
 
   return (
     <TooltipProvider>
@@ -23,14 +57,49 @@ export default function ObjectionsPage() {
         <h1 className="text-2xl font-bold mb-2 flex items-center gap-2">
           <ShieldQuestion className="w-6 h-6 text-primary" /> Objection Handling
           <Tooltip><TooltipTrigger><Info className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-            <TooltipContent><p className="max-w-xs">AI-powered responses to common buyer/seller objections. Pre-built scripts for price, timing, and condition concerns.</p></TooltipContent></Tooltip>
+            <TooltipContent><p className="max-w-xs">AI-powered rebuttals for buyer/seller objections, with deterministic playbook templates when no AI provider is configured.</p></TooltipContent></Tooltip>
         </h1>
-        <p className="text-muted-foreground mb-6 text-sm">AI-powered responses to common buyer/seller objections.</p>
+        <p className="text-muted-foreground mb-6 text-sm">Ask for a rebuttal, or browse stored playbooks below.</p>
+
+        <form onSubmit={ask} className="mb-6 flex gap-2">
+          <input
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="e.g. It is too expensive / I want to think about it / what do you charge?"
+            className="flex-1 rounded-md border px-3 py-2 text-sm bg-background"
+            aria-label="Objection to answer"
+          />
+          <button
+            type="submit"
+            disabled={asking || !question.trim()}
+            className="rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm disabled:opacity-50"
+          >
+            {asking ? <Loader2 className="w-4 h-4 animate-spin inline" /> : <Sparkles className="w-4 h-4 inline" />} Get rebuttal
+          </button>
+        </form>
+
+        {askError && <p className="text-sm text-destructive mb-4">{askError}</p>}
+        {answers.length > 0 && (
+          <div className="mb-6 rounded-lg border p-4 space-y-3">
+            {answers.map((a, i) => (
+              <div key={i}>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                    {a.source === 'ai' ? 'AI response' : a.source === 'template' ? 'Playbook template' : 'From knowledge base'}
+                  </span>
+                </div>
+                <p className="text-sm">{a.response}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
         {loading && <div className="flex items-center gap-2 text-muted-foreground text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading...</div>}
         {!loading && objections.length === 0 && (
           <div className="text-center py-12 border rounded-lg">
             <ShieldQuestion className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground">No objection scripts yet. Add common scenarios to get started.</p>
+            <p className="text-muted-foreground">No stored playbooks yet. Use the box above for an AI or template rebuttal, or add common scenarios to the knowledge base.</p>
           </div>
         )}
         <div className="divide-y rounded-lg border">
