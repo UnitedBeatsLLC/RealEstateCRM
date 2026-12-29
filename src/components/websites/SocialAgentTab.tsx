@@ -4,9 +4,6 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import {
   Plus,
-  Eye,
-  MessageSquare,
-  UserCheck,
   Trash2,
   Megaphone,
   Calendar,
@@ -28,8 +25,9 @@ type SocialPost = {
   leads: number;
 };
 
-// No seeded posts — posts load from the connected social accounts. The list
-// starts empty so no demo posts appear as if they were actually published.
+// No seeded posts. Posts are LOCAL DRAFTS in React state - there is no
+// connected-account publish, no SocialPost model, and no publish API. The list
+// starts empty so nothing appears as if it were actually published.
 const INITIAL_POSTS: SocialPost[] = [];
 
 const ENGAGEMENTS: { name: string; action: string; time: string; avatar: string }[] = [];
@@ -67,7 +65,7 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
         uploadedImageUrl ||
         'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=350&q=80',
       text: postText,
-      status: 'Published',
+      status: 'Draft',
       time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       views: 0,
       comments: 0,
@@ -78,13 +76,13 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
     setShowComposer(false);
     setPostText('');
     setUploadedImageUrl('');
-    toast.success('Social post published successfully to all connected channels!');
+    toast.success('Post drafted locally. Social-network publishing is not connected yet.');
   };
 
   const handleDeletePost = (id: string) => {
     if (!confirm('Are you sure you want to delete this social post?')) return;
     setPosts(posts.filter((p) => p.id !== id));
-    toast.success('Post removed from social scheduler.');
+    toast.success('Draft removed.');
   };
 
   return (
@@ -99,8 +97,10 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
             </span>
           </h2>
           <p className="text-xs text-muted-foreground font-semibold mt-1">
-            Publish property updates, smart code riders, and lead valuation pages to all networks
-            with real-time analytics.
+            Draft property updates, smart code riders, and lead valuation posts locally.
+            <span className="block mt-1 text-[11px] font-black uppercase tracking-wide text-amber-600">
+              Social publishing and analytics are not connected yet.
+            </span>
           </p>
         </div>
 
@@ -176,8 +176,8 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
                   Step 1: Check the Planner
                 </span>
                 <p>
-                  Click the <strong>Planner</strong> tab to review AI-generated posts suggested for
-                  your properties. Approve them to schedule, or edit captions and images directly.
+                  Open the composer to draft a post for your properties. Captions and images
+                  are entered by hand - AI-generated planner content is not connected yet.
                 </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
@@ -185,8 +185,8 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
                   Step 2: Auto-Post Listings
                 </span>
                 <p>
-                  Navigate to <strong>Listing Feed</strong>. Enable Auto-Posting to automatically
-                  publish new MLS listing notifications to GMB, Facebook, Instagram, and LinkedIn.
+                  Auto-Posting to GMB, Facebook, Instagram, and LinkedIn is not connected yet.
+                  When it ships, an Auto-Posting toggle will appear on <strong>Listing Feed</strong>.
                 </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
@@ -194,8 +194,8 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
                   Step 3: Track Engagements
                 </span>
                 <p>
-                  Open the <strong>Posts</strong> tab. The center panel details who is clicking
-                  links or registering on your website direct from social postings.
+                  Engagement analytics (clicks, registrations) are not connected yet.
+                  Drafted posts stay listed on the <strong>Posts</strong> tab until you delete them.
                 </p>
               </div>
             </div>
@@ -315,19 +315,8 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
                           {post.text}
                         </p>
 
-                        <div className="flex gap-4.5 pt-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-wider">
-                          <div className="flex items-center gap-1.5" title="Views">
-                            <Eye className="w-4 h-4 text-muted-foreground/60" />
-                            <span>{post.views} Views</span>
-                          </div>
-                          <div className="flex items-center gap-1.5" title="Comments">
-                            <MessageSquare className="w-4 h-4 text-muted-foreground/60" />
-                            <span>{post.comments} Comments</span>
-                          </div>
-                          <div className="flex items-center gap-1.5" title="Leads captured">
-                            <UserCheck className="w-4 h-4 text-indigo-500" />
-                            <span className="text-indigo-500">{post.leads} Leads</span>
-                          </div>
+                        <div className="flex gap-4.5 pt-1.5 text-[10px] font-black text-muted-foreground/70 uppercase tracking-wider">
+                          <span title="Post analytics are not connected yet">Analytics not connected</span>
                         </div>
                       </div>
                     </div>
@@ -336,7 +325,9 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
                     <div className="px-5 py-3 border-t border-border/40 bg-muted/10 flex justify-between items-center">
                       <button
                         type="button"
-                        className="bg-indigo-600/10 text-indigo-500 hover:bg-indigo-600/20 font-black text-[9px] uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                        disabled
+                        title="Ad boost is not connected yet. Requires a linked Meta/Google ads account."
+                        className="bg-muted/40 text-muted-foreground font-black text-[9px] uppercase tracking-widest px-3 py-1.5 rounded-lg cursor-not-allowed flex items-center gap-1"
                       >
                         <Megaphone className="w-3 h-3" /> Boost Post
                       </button>
@@ -359,15 +350,15 @@ export default function SocialAgentTab({ workspaceId: _workspaceId }: { workspac
 
       {subTab === 'planner' && (
         <div className="bg-card border border-border/60 rounded-2xl p-8 text-center text-muted-foreground italic font-semibold text-xs shadow-sm">
-          📅 Post Planner Calendar view maps scheduling pipelines. Select date block to compose
-          automated queue posts.
+          📅 Post Planner Calendar is not connected yet. Draft posts from the Posts tab;
+          scheduling queues ship with the publish integration.
         </div>
       )}
 
       {subTab === 'listing-feed' && (
         <div className="bg-card border border-border/60 rounded-2xl p-8 text-center text-muted-foreground italic font-semibold text-xs shadow-sm">
-          🏠 Listing feed maps MLS Realcomp sync streams. Select hot properties to generate sign
-          riders or automated posts instantly.
+          🏠 Listing Feed is not connected yet. MLS Realcomp sync, sign-rider generation, and
+          auto-posting ship with the publish integration.
         </div>
       )}
 

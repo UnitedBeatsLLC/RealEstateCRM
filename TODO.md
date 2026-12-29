@@ -136,6 +136,15 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       provider (or the deterministic template when no provider is configured). Seed a
       starter playbook set, or accept AI/template as the only sources. Not a lying
       surface: the UI labels each response provenance.
+- [ ] **P1 - SocialAgent publish stack has zero backing (Tick U, 2026-12-29).**
+      `SocialAgentTab.tsx` composer writes local React state only - zero `fetch`, zero
+      API calls, no `SocialPost` Prisma model, no publish API (`/api/posts` is GET-only),
+      no GMB/Facebook/Instagram/LinkedIn OAuth or publish path anywhere in the fleet.
+      The listing-feed and planner subtabs are static placeholder boxes. Boost Post is a
+      silent no-op button (now honestly disabled). All surfaces now honest (banner +
+      truthful toasts + honest walkthrough). Feature build needs: (1) `SocialPost` model,
+      (2) POST /api/posts, (3) per-network OAuth + publish adapters, (4) analytics
+      ingest for views/comments/leads, (5) ad-boost account link. Multi-tick feature.
 
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:

@@ -1750,6 +1750,53 @@ looked orphaned until the workspace-wide grep found `leads/page.tsx:113`).
 TextCodes feature build (P1); autoPauseOn STAGE_CHANGE needs lead-status history;
 persisted-score-on-landing-capture is a product decision (LLM cost per public submit).
 
+### Tick U - SocialAgentTab publish-stack honesty (2026-12-29)
+
+**Gap (verified).** `SocialAgentTab.tsx` is the TextCodes-class lying button, larger.
+The composer `handleCreatePost` builds a local object with `status: 'Published'`, pushes
+it to React state, and toasts "Social post published successfully to all connected
+channels!" - zero `fetch`, zero `useEffect`, zero API call. `handleDeletePost` toasted
+"Post removed from social scheduler" (no scheduler exists). Full unbacked-claim census:
+
+1. Create toast claimed live publish to "all connected channels".
+2. New posts were labeled `Published`.
+3. Header claimed "Publish ... to all networks with real-time analytics".
+4. Walkthrough Step 1 claimed "AI-generated posts" in the Planner (planner is a static
+   placeholder box).
+5. Walkthrough Step 2 told users to "Enable Auto-Posting" on Listing Feed to publish to
+   GMB/Facebook/Instagram/LinkedIn - no such toggle exists, Listing Feed is a static box.
+6. Walkthrough Step 3 claimed a center panel shows "who is clicking links or registering"
+   - `ENGAGEMENTS` is an empty array, and the post cards show hardcoded 0 counters.
+7. Boost Post was a silent no-op button (no `onClick`).
+8. Listing-feed and planner placeholders claimed selectable properties / date blocks.
+9. The file comment claimed "posts load from the connected social accounts".
+
+**Backing check (verified).** No `SocialPost` model in the schema. `/api/posts` is
+GET-only, with its own comment noting a model "can be added when contentplanner DB sync
+is wired". No GMB / Facebook / Instagram / LinkedIn publish adapter exists anywhere in
+the fleet. No cheap wire exists - this is a multi-tick build, same class as TextCodes.
+
+**Fix (honesty pass, this tick - Tick Q pattern).** All nine claims now say what is
+true: local drafts only, publishing and analytics not connected. Visible amber banner.
+Create toast says "Post drafted locally"; delete toast says "Draft removed". New posts
+carry `status: 'Draft'`. Boost Post stays visible (parity-first) but is `disabled` with
+a why/how tooltip ("Ad boost is not connected yet. Requires a linked Meta/Google ads
+account.") instead of a silent no-op. The always-0 Views/Comments/Leads counters are
+replaced with "Analytics not connected". Unused icon imports removed.
+
+**Pinned:** new `tests/socialagent-honesty.test.mts` (7 tests) holds the no-live-publish,
+no-connected-account-load, draft-not-published, banner, boost-disabled-with-reason,
+walkthrough-honesty, and placeholder-honesty assertions.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 369 tests /
+367 pass / 0 fail / 2 skipped (up from 362/360/0/2). Read-back: SocialAgentTab re-grepped
+after write - zero "published successfully" / "social scheduler" / "all networks" remain.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; SocialAgent publish build
+(P1 TODO, multi-tick); objection KB seeding (P2); TextCodes build (P1); autoPauseOn
+STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT reopen still
+needs a Robert ruling (the "pause and resume" draft claim itself is true).
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
