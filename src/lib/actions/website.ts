@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import prisma from '@/lib/prisma';
 import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
+import { checkAndAutoEnrollLead } from '@/lib/campaign-processor';
 import { revalidatePath } from 'next/cache';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
 
@@ -149,6 +150,12 @@ export async function submitLandingPageLeadAction(
       leadId: lead.id,
       contactId: contact.id,
       data: { source: lead.source, status: lead.status, type: lead.type },
+    });
+
+    // Same Smart Plan auto-enroll the dashboard leads page runs (LEAD_CREATED).
+    // Wrapped so an enrollment failure cannot fail the public form submission.
+    await checkAndAutoEnrollLead(lead.id, 'LEAD_CREATED').catch((e) => {
+      console.error('Smart Plan auto-enroll failed for landing-page lead:', e);
     });
 
     return { success: true };

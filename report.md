@@ -1706,6 +1706,50 @@ TextCodes feature build (P1, multi-tick); autoPauseOn STAGE_CHANGE needs lead-st
 history. A 4-7 AM MyPlusLeads import window is a product decision if Robert wants to
 bound API load - not implemented here.
 
+### Tick T - Landing-page Smart Plan auto-enroll gap (2026-12-29)
+
+**Gap (verified).** The marketing Public Lead Funnels tooltip claimed public landing
+page submissions are "wired straight into Lead Intake & Smart Plans" and "automatically
+create scored CRM leads with source tags". Half of that was true, half was not:
+
+- Source tags ARE real - `submitLandingPageLeadAction` (`src/lib/actions/website.ts`)
+  writes `source: "Landing Page: <title>"` and `tags: "landingpage, inbound"`.
+- Smart Plan auto-enroll was NOT wired on the public path. `checkAndAutoEnrollLead`
+  (`campaign-processor.ts:315`) matches `prisma.smartPlan` and sets `lead.smartPlanId`
+  - it IS called by the dashboard leads page (`src/app/dashboard/leads/page.tsx:113`)
+  but the public landing-page capture never called it. Public leads were invisible to
+  Smart Plans despite the claim.
+- "scored" overclaimed. `Lead.score` defaults to 0 and is only written by the manual
+  LLM `qualifyLead` path. The deterministic scorer (`/api/scoring`) computes display
+  scores on read and does not persist. A fresh landing lead has score 0.
+
+**Fix (wire the backing + honesty, this tick).**
+1. `submitLandingPageLeadAction` now calls `checkAndAutoEnrollLead(lead.id,
+   'LEAD_CREATED')` - the exact same hook the dashboard path runs - so the
+   "wired straight into Smart Plans" claim is now true. Wrapped in `.catch` so a
+   campaign-enrollment failure cannot fail a visitor form submission (the lead is
+   already persisted by then).
+2. Copy: "create scored CRM leads" -> "create CRM leads with source tags and Smart
+   Plan auto-enrollment". Persists-score-on-capture is a product decision (LLM cost
+   per public submit) - NOT auto-wired without a ruling.
+
+**Pinned:** new `tests/landing-smartplan-enroll.test.mts` (5 tests) holds the hook-wired,
+non-blocking, shared-LEAD_CREATED-trigger, no-false-score-claim, and enroller-reachable
+assertions.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 362 tests /
+360 pass / 0 fail / 2 skipped (up from 357/355/0/2). Read-back: `website.ts` capture
+function re-read after write; `checkAndAutoEnrollLead` call sites now exactly two
+(dashboard leads page + landing capture action).
+
+**Also checked and NOT gaps (this cycle).** `checkAndAutoEnrollLead` is NOT a dead
+export - it has a real dashboard caller (the near-miss of this audit: the function
+looked orphaned until the workspace-wide grep found `leads/page.tsx:113`).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; objection KB seeding (P2);
+TextCodes feature build (P1); autoPauseOn STAGE_CHANGE needs lead-status history;
+persisted-score-on-landing-capture is a product decision (LLM cost per public submit).
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

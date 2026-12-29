@@ -92,7 +92,7 @@ function FunnelsPanel() {
           <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
             Trust Services & Public Lead Funnels
             <span
-              title="Public conversion pages hosted directly by the CRM. Submissions automatically create scored CRM leads with source tags."
+              title="Public conversion pages hosted directly by the CRM. Submissions automatically create CRM leads with source tags and Smart Plan auto-enrollment."
               aria-label="About Public Lead Funnels"
               className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-border text-[9px] font-bold text-muted-foreground cursor-help"
             >
