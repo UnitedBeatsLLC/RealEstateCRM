@@ -227,16 +227,15 @@ partners/page.tsx` — the permission toggles persist real `PartnerPermission` r
       contacts also gain `additionalPhones` when the source has phones we lack? (Currently never
       touches existing contacts — user edits win.)
 
-- [ ] **P2 — Agent automation: bulk/import lead-create paths do not emit** (found 2026-12-28; core wiring done same day):
-      All 6 `TriggerEvent` values now fire at product-facing sites via the non-blocking `emitWorkflowEvent`
-      helper: `lead_created` + `contact_created` (api/leads POST, api/leads/external, api/leads/webhooks/[provider],
-      api/chat createLead, dashboard/leads addLead, website.ts saveInboundLead), `lead_updated` (updateLeadStatusAction),
-      `task_completed` (toggleTaskStatus DONE), `deal_stage_changed` (updateDealStageAction),
-      `communication_received` (api/webhooks/voice inbound call log). **Still silent:** bulk/automated create
-      paths — `lib/actions/lead.ts` importLeadsBulkAction, `lib/actions/imports.ts` (3 sites),
-      `api/cron/myplusleads`, `api/sync-queue`, `api/lead-gen/social`, `api/integrations/{leads,foreclosure}`,
-      `api/agents/handshake`. Decide whether per-row automation during bulk import is desired (engine actions
-      are internal — task/activity/notify — so per-row firing is safe) or should batch-suppress.
+- [x] **Agent automation engine fully wired** (2026-12-28) — every `prisma.lead.create` / `prisma.contact.create`
+      site emits via the non-blocking `emitWorkflowEvent` helper. All 6 `TriggerEvent` values live:
+      `lead_created` (16 sites — product-facing + bulk/import/cron/sync/integration/handshake),
+      `contact_created` (14 sites, including inside conditional `if (!contact)` branches),
+      `lead_updated` (updateLeadStatusAction), `task_completed` (toggleTaskStatus DONE),
+      `deal_stage_changed` (updateDealStageAction), `communication_received` (voice webhook).
+      Engine actions are internal-only (task/activity/notify/status) — per-row firing during bulk import
+      is safe by design; no outbound sends to suppress. If batch-suppression is ever wanted, that is a
+      future engine flag, not a missing wire.
 - [ ] **P2 — `synthesizeSpeech` (TTS) has zero callers** (`src/lib/voice.ts`): `transcribeSpeech` is wired
       (`/api/chat/voice`), but the TTS direction is not. Decide whether voice reply playback is in scope;
       if not, keep the export and mark it reserved, or remove it (rg-verified dead).

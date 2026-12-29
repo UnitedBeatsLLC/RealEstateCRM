@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { syncLeadToVectorStore } from '@/lib/rag';
 
 /**
@@ -64,6 +65,12 @@ export async function POST(request: NextRequest) {
           workspaceId: workspace.id,
         },
       });
+      // Non-blocking automation hook (AgentCore).
+      await emitWorkflowEvent({
+        event: 'contact_created',
+        workspaceId: workspace.id,
+        contactId: contact.id,
+      });
     }
 
     const lead = await prisma.lead.create({
@@ -85,6 +92,15 @@ export async function POST(request: NextRequest) {
           address: fullAddress,
         }),
       },
+    });
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: workspace.id,
+      leadId: lead.id,
+      contactId: contact.id,
+      data: { source: lead.source, status: lead.status, type: lead.type },
     });
 
     const detailParts = [

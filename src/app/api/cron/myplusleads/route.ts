@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { authenticate, fetchListings } from '@/lib/myplusleads';
 import { routeLeadAction } from '@/lib/routing';
 
@@ -163,6 +164,12 @@ export async function GET(request: Request) {
               },
             });
             contactId = newContact.id;
+            // Non-blocking automation hook (AgentCore).
+            await emitWorkflowEvent({
+              event: 'contact_created',
+              workspaceId: integration.workspaceId,
+              contactId: newContact.id,
+            });
           }
 
           // Now create the lead
@@ -179,6 +186,15 @@ export async function GET(request: Request) {
                 ? JSON.stringify(listing.propertyDetails)
                 : null,
             },
+          });
+
+          // Non-blocking automation hook (AgentCore).
+          await emitWorkflowEvent({
+            event: 'lead_created',
+            workspaceId: integration.workspaceId,
+            leadId: lead.id,
+            contactId: contactId,
+            data: { source: lead.source, status: lead.status, type: lead.type },
           });
 
           // Timeline note: the lead card alone hides the listing detail agents need.

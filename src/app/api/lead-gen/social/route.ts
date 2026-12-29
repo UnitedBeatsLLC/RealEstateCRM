@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess, workspaceErrorResponse } from '@/lib/workspace-access';
 
@@ -125,6 +126,12 @@ export async function POST(request: NextRequest) {
           workspaceId
         }
       });
+      // Non-blocking automation hook (AgentCore).
+      await emitWorkflowEvent({
+        event: 'contact_created',
+        workspaceId: workspaceId,
+        contactId: contact.id,
+      });
     } else {
       contact = await prisma.contact.update({
         where: { id: contact.id },
@@ -142,6 +149,15 @@ export async function POST(request: NextRequest) {
         status: 'NEW',
         tags: 'social,' + source.platform + ',' + source.engagementType
       }
+    });
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: workspaceId,
+      leadId: lead.id,
+      contactId: contact.id,
+      data: { source: lead.source, status: lead.status, type: lead.type },
     });
 
     await prisma.activity.create({

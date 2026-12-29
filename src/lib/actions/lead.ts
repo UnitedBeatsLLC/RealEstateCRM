@@ -274,6 +274,13 @@ export async function importLeadsBulkAction(
           },
         });
 
+        // Non-blocking automation hook (AgentCore).
+        await emitWorkflowEvent({
+          event: 'contact_created',
+          workspaceId: access.workspaceId,
+          userId: access.userId,
+          contactId: contact.id,
+        });
         const lead = await prisma.lead.create({
           data: {
             status: data.status || 'NEW',
@@ -289,6 +296,16 @@ export async function importLeadsBulkAction(
               },
             }),
           },
+        });
+
+        // Non-blocking automation hook (AgentCore).
+        await emitWorkflowEvent({
+          event: 'lead_created',
+          workspaceId: access.workspaceId,
+          userId: access.userId,
+          leadId: lead.id,
+          contactId: contact.id,
+          data: { source: lead.source, status: lead.status, type: lead.type },
         });
 
         if (data.notes) {

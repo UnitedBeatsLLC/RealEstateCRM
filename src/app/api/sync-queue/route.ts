@@ -17,6 +17,7 @@ import { buildSyncPlan } from '@/lib/integrations/myplus';
 import { searchLoftyContactStrict, verifyLeadInLofty } from '@/lib/integrations/lofty';
 import { buildIntegrationReadiness } from '@/lib/integrations/sync-workflow';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 
 function normalizePhoneList(value: unknown): string[] {
   const out: string[] = [];
@@ -328,7 +329,7 @@ export async function POST(req: NextRequest) {
             }
           });
 
-          await prisma.lead.create({
+          const lead = await prisma.lead.create({
             data: {
               id: item.leadId.startsWith('ld_') ? item.leadId : undefined,
               status: 'NEW',
@@ -336,6 +337,23 @@ export async function POST(req: NextRequest) {
               workspaceId: access.workspaceId,
               contactId: contact.id,
             }
+          });
+
+          // Non-blocking automation hook (AgentCore).
+          await emitWorkflowEvent({
+            event: 'contact_created',
+            workspaceId: access.workspaceId,
+            userId: access.userId,
+            contactId: contact.id,
+          });
+          // Non-blocking automation hook (AgentCore).
+          await emitWorkflowEvent({
+            event: 'lead_created',
+            workspaceId: access.workspaceId,
+            userId: access.userId,
+            leadId: lead.id,
+            contactId: contact.id,
+            data: { source: lead.source, status: lead.status, type: lead.type },
           });
 
           await updateSyncItem(item.id, { status: 'SYNCED', syncedAt: new Date().toISOString() });

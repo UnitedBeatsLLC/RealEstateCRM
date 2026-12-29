@@ -1348,6 +1348,32 @@ rg read-back: `emitWorkflowEvent` imported at 10 files, called at 17 sites cover
 **Not actionable this tick:** STOP-1 (leadg secrets) and STOP-3 (.gitmodules) remain Robert-gated.
 P2 `synthesizeSpeech` TTS still open.
 
+
+---
+
+### Cycle 2026-12-28 (tick: wire bulk/import lead-create emit paths)
+
+**Verified deltas (this tick):**
+
+1. **`lead_created` extended from 6 to 16 sites — every `prisma.lead.create` in `src/` now emits.**
+   Newly wired: `lib/actions/lead.ts` importLeadsBulkAction, `lib/actions/imports.ts` (3 sites — two of
+   which did not even capture the created lead; now `const lead =`), `api/cron/myplusleads`,
+   `api/sync-queue` (also captured the lead var), `api/lead-gen/social`, `api/integrations/leads`,
+   `api/integrations/foreclosure`, `api/agents/handshake` (uses `newLead` var).
+2. **`contact_created` extended from 6 to 14 sites**, including inside conditional `if (!contact)`
+   branches (social, integrations x2, cron/myplusleads) so existing-contact paths skip it correctly.
+   `imports.ts:222` (existing-contact, lead-only) correctly emits `lead_created` only.
+3. **P2 "bulk paths do not emit" RESOLVED.** Engine actions are internal-only (update_lead_status,
+   create_task, add_activity, notify) — no outbound sends — so per-row automation during bulk import
+   is safe and is the correct semantics (imported leads deserve follow-up tasks too).
+4. **Tooling lesson applied:** the bulk splices write to disk after EACH successful edit (unlike the
+   earlier per-file write-at-end that lost the deal-actions import when a later edit failed).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` → 323 tests / 321 pass / 0 fail / 2 skipped.
+rg read-back: `lead_created` x16, `contact_created` x14 across 14 files.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. `synthesizeSpeech` TTS decision still open.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

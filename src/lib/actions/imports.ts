@@ -3,6 +3,7 @@
 import { getServerSession } from 'next-auth/next';
 import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 import { authOptions } from '@/lib/auth';
 import { requireWorkspaceAccess } from '@/lib/workspace-access';
 import { AppRole, isAtLeastRole } from '@/lib/permissions';
@@ -219,7 +220,7 @@ export async function importCsvAction(formData: FormData) {
           continue;
         }
         // Contact exists but no lead — create lead for existing contact
-        await prisma.lead.create({
+        const lead = await prisma.lead.create({
           data: {
             type: row.source?.toLowerCase().includes('seller') ? 'SELLER' : 'BUYER',
             source: row.source || `MyPlus ${listType}`,
@@ -230,6 +231,15 @@ export async function importCsvAction(formData: FormData) {
             contactId: existingContact.id,
           },
         });
+        // Non-blocking automation hook (AgentCore).
+        await emitWorkflowEvent({
+          event: 'lead_created',
+          workspaceId: workspaceId,
+          leadId: lead.id,
+          contactId: existingContact.id,
+          data: { source: lead.source, status: lead.status, type: lead.type },
+        });
+
         result.imported++;
         continue;
       }
@@ -247,7 +257,7 @@ export async function importCsvAction(formData: FormData) {
       });
 
       // Create lead
-      await prisma.lead.create({
+      const lead = await prisma.lead.create({
         data: {
           type: row.source?.toLowerCase().includes('seller') ? 'SELLER' : 'BUYER',
           source: row.source || `MyPlus ${listType}`,
@@ -257,6 +267,21 @@ export async function importCsvAction(formData: FormData) {
           workspaceId,
           contactId: contact.id,
         },
+      });
+
+      // Non-blocking automation hook (AgentCore).
+      await emitWorkflowEvent({
+        event: 'contact_created',
+        workspaceId,
+        contactId: contact.id,
+      });
+      // Non-blocking automation hook (AgentCore).
+      await emitWorkflowEvent({
+        event: 'lead_created',
+        workspaceId: workspaceId,
+        leadId: lead.id,
+        contactId: contact.id,
+        data: { source: lead.source, status: lead.status, type: lead.type },
       });
 
       result.imported++;
@@ -372,6 +397,16 @@ export async function quickAddLeadAction(formData: FormData) {
         workspaceId: access.workspaceId,
         contactId,
       },
+    });
+
+    // Non-blocking automation hook (AgentCore).
+    await emitWorkflowEvent({
+      event: 'lead_created',
+      workspaceId: access.workspaceId,
+      userId: access.userId,
+      leadId: lead.id,
+      contactId: contactId,
+      data: { source: lead.source, status: lead.status, type: lead.type },
     });
 
     // Add note if provided

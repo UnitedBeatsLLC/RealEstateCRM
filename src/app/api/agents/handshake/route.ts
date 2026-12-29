@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { emitWorkflowEvent } from '@/lib/agentcore/workflows';
 
 export async function POST(request: Request) {
   try {
@@ -64,6 +65,20 @@ export async function POST(request: Request) {
             workspaceId,
             contactId: contact.id
           }
+        });
+
+        // Non-blocking automation hook (AgentCore).
+        await emitWorkflowEvent({
+          event: 'contact_created',
+          workspaceId,
+          contactId: contact.id,
+        });
+        await emitWorkflowEvent({
+          event: 'lead_created',
+          workspaceId,
+          leadId: newLead.id,
+          contactId: contact.id,
+          data: { source: newLead.source, status: newLead.status, type: newLead.type },
         });
 
         return NextResponse.json({ success: true, leadId: newLead.id, contactId: contact.id });
