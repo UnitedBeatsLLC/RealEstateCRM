@@ -182,9 +182,16 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       (`src/lib/property-data.ts`, extracted from the property-data route) and emailed to
       the lead when an address is on file (real mode recorded: AWS_SES/RESEND/SIMULATION);
       market snapshots are skipped with the honest reason (no market data source exists).
-      **Remaining:** (1) per-action real handlers for the 11 dropdown stubs or removal to
-      a spec surface, (2) recurring delivery on cadence (needs a subscription model with
-      nextRunAt - the worker is one-shot per request row by design).
+      **Remaining:** (1) per-action real handlers for the 5 still-stubbed entries (Send
+      Mailers, Send to Microsoft Teams, Activate Sales Agent, Send Closely Link, Create
+      Listing Presentation - each needs its external integration or a spec surface), (2)
+      recurring delivery on cadence (needs a subscription model with nextRunAt - the
+      worker is one-shot per request row by design). **Tick AE (2026-12-30) wired 6 of the
+      11 dropdown entries to real backing:** Send Welcome Email + Send Consent Request run
+      through the real `sendEmailAction` (honest mode disclosure - SIMULATION says so);
+      Mailing Label copies real contact name+address to the clipboard; Create CMA opens
+      the real Valuation request modal; Add Market Snapshots + Add Market Reports open the
+      real Market Snapshot request modal.
 
 - [ ] **P2 - Documents-tab cloud integrations have zero backing (Tick W, 2026-12-29).**
       `LeadDetailLayoutClient.tsx` Documents tab shipped a "+ Add Folder" button and a

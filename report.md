@@ -2312,6 +2312,46 @@ SEO blog residue (GMB, form embed); Documents cloud integrations (P2); objection
 (P2); autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession`
 force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AE - Lead Detail More-dropdown: 6 of 11 stubs wired to real backing (2026-12-30)
+
+**Gap (verified).** The More-dropdown still carried 11 "not connected yet" stubs from the
+Tick V honesty pass - honest copy, but zero backing. Six of them now have real backing
+available in the fleet.
+
+**Wired (6):**
+1. **Send Welcome Email** + 2. **Send Consent Request** - real `sendEmailAction` (the
+   existing SES/Resend action with its honest SIMULATION disclosure). Missing contact
+   email -> truthful error; SIMULATION mode toast says "Email simulated (not delivered)".
+3. **Mailing Label** - composes the real contact name + address and copies it to the
+   clipboard (no address -> truthful error).
+4. **Create CMA** - opens the real Valuation report request modal (the CMA flow routes
+   into the Tick AD one-shot report worker).
+5. **Add Market Snapshots** + 6. **Add Market Reports** - open the real Market Snapshot
+   request modal (replacing the "use the other button" error toast).
+
+**Still honestly stubbed (5):** Send Mailers (postal/print service), Send to Microsoft
+Teams, Activate Sales Agent, Send Closely Link, Create Listing Presentation - each needs
+its external integration (third-party class -> Robert-gated where credentials/OAuth
+involved) or a spec surface. Left as "not connected yet" with no success-shaped toasts.
+
+**Pinned:** new `tests/leaddetail-stub-wiring.test.mts` (5 tests) - the email-action
+import + honest mode/missing-data disclosure, clipboard label with real contact data,
+modal routing regex pins (CMA -> `setShowValuationModal(true)`, market entries ->
+`setShowMarketSnapshotModal(true)`), the 5 remaining stub strings, and no leftover
+success toasts. `tests/seoblog-leaddetail-honesty.test.mts` Consent Request pin moved
+with the truth (now asserts `handleConsentRequest` instead of the stub string).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 431 tests /
+429 pass / 0 fail / 2 skipped (up from 426/424/0/2). Read-back: the six handler call
+sites re-grepped after write (1179/1189/1209/1281/1291/1309). Client-side handlers +
+server action; no new API surface to live-probe without a session.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Lead Nurturing residue (5
+external stubs, recurring delivery) in TODO; SocialAgent OAuth (Robert-gated); SEO blog
+residue (GMB, form embed); Documents cloud integrations (P2); objection KB seeding (P2);
+autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT
+reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

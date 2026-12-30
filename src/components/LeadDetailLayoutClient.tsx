@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 // mismatches on every lead detail page (caught by the instance registry, v0.67.73).
 import { fmtDate, fmtDateTime, fmtNum, fmtMoney } from '@/lib/format-display';
 import { buildReportRequestMeta } from '@/lib/report-requests';
+import { sendEmailAction } from '@/lib/actions/email';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -502,6 +503,75 @@ export default function LeadDetailLayoutClient({
     } finally {
       setIsSubmittingValuation(false);
     }
+  };
+
+  // --- Tick AE: More-dropdown entries wired to real backing ---
+  const sendLeadEmail = async (subject: string, message: string) => {
+    const email = lead.contact.email;
+    if (!email) {
+      toast.error('No email address on file for this lead.');
+      return;
+    }
+    const formData = new FormData();
+    formData.append('email', email);
+    formData.append('subject', subject);
+    formData.append('message', message);
+    formData.append('leadId', lead.id);
+    try {
+      const res = await sendEmailAction(formData);
+      if (res && res.error) {
+        toast.error(res.error);
+      } else if (res && res.mode === 'SIMULATION') {
+        toast('Email simulated (not delivered) - configure SES/Resend for real delivery.');
+      } else {
+        toast.success(`Email sent to ${email}.`);
+      }
+    } catch {
+      toast.error('Failed to send email.');
+    }
+  };
+
+  const handleWelcomeEmail = () => {
+    const name = lead.contact.firstName || 'there';
+    sendLeadEmail(
+      'Welcome - we are glad to work with you',
+      `Hi ${name},\n\nWelcome aboard! We are excited to help with your real estate goals. ` +
+        `Reply to this email any time with questions - we are here to help.\n\nBest regards,\nYour real estate team`,
+    );
+  };
+
+  const handleConsentRequest = () => {
+    const name = lead.contact.firstName || 'there';
+    sendLeadEmail(
+      'Your consent is requested',
+      `Hi ${name},\n\nSo we can keep you updated by text and email, please reply YES to confirm ` +
+        `you consent to receive messages from us. You can reply STOP at any time to opt out.\n\nThank you!`,
+    );
+  };
+
+  const handleMailingLabel = async () => {
+    const c = lead.contact;
+    const label = [`${c.firstName || ''} ${c.lastName || ''}`.trim(), c.address || ''].filter(Boolean).join('\n');
+    if (!c.address) {
+      toast.error('No mailing address on file for this lead.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(label);
+      toast.success('Mailing label copied to clipboard.');
+    } catch {
+      toast.error('Could not copy the label to the clipboard.');
+    }
+  };
+
+  const handleCreateCma = () => {
+    setShowMoreDropdown(false);
+    setShowValuationModal(true);
+  };
+
+  const handleOpenMarketSnapshotModal = () => {
+    setShowMoreDropdown(false);
+    setShowMarketSnapshotModal(true);
   };
 
   const handlePostNote = async (e: React.FormEvent) => {
@@ -1106,7 +1176,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.error('Add Market Snapshots is not connected yet. Use + Create New Market Snapshot to log a request.');
+                                handleOpenMarketSnapshotModal();
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1116,7 +1186,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.error('Add Market Reports is not connected yet.');
+                                handleOpenMarketSnapshotModal();
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1136,7 +1206,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.error('Send Welcome Email is not connected yet.');
+                                handleWelcomeEmail();
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1208,7 +1278,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.error('Mailing Label is not connected yet.');
+                                handleMailingLabel();
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1218,7 +1288,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.error('Send Consent Request is not connected yet.');
+                                handleConsentRequest();
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >
@@ -1236,7 +1306,7 @@ export default function LeadDetailLayoutClient({
                               type="button"
                               onClick={() => {
                                 setShowMoreDropdown(false);
-                                toast.error('Create CMA is not connected yet.');
+                                handleCreateCma();
                               }}
                               className="text-left py-1 px-1.5 hover:bg-muted rounded text-[11px] font-bold"
                             >

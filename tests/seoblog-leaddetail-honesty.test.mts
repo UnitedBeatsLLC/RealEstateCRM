@@ -81,7 +81,8 @@ test('LeadDetail More-dropdown stubs no longer fire success toasts for missing t
     assert.ok(!lead.includes(lie), `stub lie still present: ${lie}`);
   }
   assert.ok(lead.includes('Send Mailers is not connected yet'));
-  assert.ok(lead.includes('Send Consent Request is not connected yet'));
+  assert.ok(!lead.includes('Send Consent Request is not connected yet'));
+  assert.ok(lead.includes('handleConsentRequest'));
 });
 
 test('AgentCore MCP tool count matches MCP_TOOLS length', () => {
