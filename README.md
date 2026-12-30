@@ -104,7 +104,7 @@ publishing calendar.
 
 ```bash
 # 1. Clone with submodules
-git clone --recurse-submodules https://github.com/RealEstateCRMLLC/RealEstateCRM.git
+git clone --recurse-submodules https://github.com/UnitedBeatsLLC/RealEstateCRM.git
 cd RealEstateCRM
 
 # 2. Install dependencies
@@ -135,5 +135,5 @@ AgentWorkflows, 2 LeadRoutingRules.
 
 ## Links
 
-- Org: https://github.com/RealEstateCRMLLC
+- Org: https://github.com/UnitedBeatsLLC
 - Docs: `VISION.md`, `ROADMAP.md`, `DEPLOY.md`, `HANDOFF.md`, `VERSION.md`

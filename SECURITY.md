@@ -2,7 +2,7 @@
 
 ## Reporting
 
-Report vulnerabilities privately to the repository owner (RealEstateCRMLLC).
+Report vulnerabilities privately to the repository owner (UnitedBeatsLLC).
 Do not open public issues for exploitable findings.
 
 ## Fixed vulnerabilities (2026-12-02 security audit)
