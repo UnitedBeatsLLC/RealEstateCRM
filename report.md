@@ -2062,6 +2062,61 @@ SMS, voice-command SEND_SMS, and real lead-communication); SocialAgent publish s
 STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT reopen
 still needs a Robert ruling.
 
+### Tick Z - TextCodes SMS engine slice 1: persistent templates (2026-12-29)
+
+**Gap (verified).** The keystone P1 (referenced by five honest-copy sites as "the real
+SMS engine"): `TextCodes.tsx` managed keyword/response templates in React state only -
+no DB model, no API route. Slice 1 of the TODO plan (model + CRUD + UI persistence).
+
+**1 - `TextCode` Prisma model + targeted DDL (DEPLOY.md drift-safe path).** New model:
+workspace-scoped, unique `(workspaceId, keyword)`, `leadsCaptured Int @default(0)`
+(honest counter - increments only when the webhook slice lands), `Workspace.textCodes`
+back-relation. `prisma migrate dev --create-only` refused on the known migration-history
+drift (DEPLOY.md "Migrations vs the live DB") and was NOT forced - no reset ran, no
+migration dir was generated. Sanctioned path instead: timestamped backup
+`prisma/dev.db.bak-20261229-225500`, then the CREATE TABLE + 2 indexes applied via
+`prisma db execute`. DDL recorded at `prisma/migrations/20261230_add_textcode/migration.sql`
+with an explicit "targeted DDL only - never run via migrate deploy" header.
+`prisma generate` refreshed the client (TextCode types landed; the engine-DLL rename
+EPERM'd against the live 3106 dev server but the DLL is version-identical - no restart
+needed).
+
+**2 - Workspace-scoped CRUD at `/api/textcodes`.** GET (list), POST (create, keyword
+normalized uppercase/no-spaces, P2002 -> 409), PATCH (status ACTIVE|PAUSED + editable
+fields), DELETE (`?id=`). Same auth shape as `search-alerts`: `getServerSession` +
+`requireWorkspaceAccess`, every query filtered by `access.workspaceId`.
+
+**3 - `TextCodes.tsx` wired to the API.** Load-on-mount fetch, create/toggle/delete go
+through the routes with optimistic UI + rollback on failure, load-failure banner.
+Copy updated to the new truth: templates persist ("saved to the CRM"), banner keeps the
+pinned "SMS auto-responder is not yet connected" + now distinguishes persistence (real)
+from receive/auto-reply/lead-capture (still unbuilt). The Info Card's "the CRM
+immediately replies... registers their mobile number as a hot inbound lead" overclaim
+scoped to "Once the SMS auto-responder is connected...". Display fallback 'General Lead
+Pool' preserved for blank addresses.
+
+**Pinned:** new `tests/textcodes-persistence.test.mts` (5 tests) holds the model shape +
+workspace scoping, the targeted-DDL-only guard (migration must NOT re-create
+User/Workspace/Lead - the drift-trap class), the CRUD route contract, the API-persistence
+wire (and that `drafted locally`/`String(Date.now())` are gone), and the
+auto-responder-still-honest assertions. `tests/textcodes-honesty.test.mts` first test
+updated: the `draft-only` pin was replaced by the `/api/textcodes` persistence pin
+(keeping `no "created successfully"`), since draft-only copy would now be a lie.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 401 tests /
+399 pass / 0 fail / 2 skipped (up from 396/394/0/2). Read-back: DDL write proven at
+runtime via `prisma.textCode.count()` -> 0 (model + table aligned); component re-grepped
+after write - `'/api/textcodes'` in 4 call sites, banner phrase intact, zero
+`draft-only`/`drafted locally`/`created successfully`/`immediately replies` remain.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Remaining TextCodes slices
+(3-5: Twilio webhook, auto-reply send, lead capture) are the next TextCodes ticks; the
+banner comes down when they land. Prod needs the same targeted DDL + `prisma generate`
+in the deploy worktree (DEPLOY.md). SEO blog publish stack (P1); Lead Nurturing action
+stack (P1); SocialAgent publish stack (P1); Documents cloud integrations (P2); objection
+KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession`
+force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

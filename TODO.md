@@ -118,14 +118,16 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       (inbound Message after enrollment cancels remaining drip). STAGE_CHANGE is not wired -
       detecting a stage change requires a lead-status history the schema does not carry.
       Wire when a status-history or Activity-based proxy is added.
-- [ ] **P1 - TextCodes SMS auto-responder has zero backing (Tick Q, 2026-12-28).** The
-      `TextCodes.tsx` component manages keyword/response templates in React state only -
-      no DB model, no API route, no Twilio incoming-SMS webhook, no auto-reply engine, no
-      lead capture. Four surfaces claimed working auto-responders (CommandCenter card,
-      marketing tab tooltip, help-center card, create toast). All four now honest (copy
-      fix + visible banner). Feature build needs: (1) `TextCode` Prisma model, (2) CRUD
-      API routes, (3) Twilio incoming-SMS webhook with keyword matching, (4) auto-reply
-      send via Twilio, (5) lead capture into Contact+Lead. Multi-tick feature.
+- [ ] **P1 - TextCodes SMS auto-responder (Tick Q, 2026-12-28; slice 1 DONE Tick Z, 2026-12-29).**
+      Templates were React state only. **Slice 1 shipped:** `TextCode` Prisma model
+      (workspace-scoped, unique rider keyword), targeted DDL applied to dev.db per the
+      DEPLOY.md drift-safe path (backup `prisma/dev.db.bak-20261229-225500`), workspace-scoped
+      CRUD at `/api/textcodes` (GET/POST/PATCH/DELETE), and `TextCodes.tsx` now loads/saves
+      through it (persistence real). **Remaining:** (3) Twilio incoming-SMS webhook with
+      keyword matching, (4) auto-reply send via Twilio, (5) lead capture into Contact+Lead
+      (then drop the "not yet connected" banner and start incrementing `leadsCaptured`).
+      Prod note: apply the same targeted DDL on the server + re-run `prisma generate` in the
+      deploy worktree (DEPLOY.md "Migrations vs the live DB").
 - [ ] **P2 - Fair Housing screening is in Media Workflow, not the main app (Tick P, 2026-12-28).
       `apps/media-workflow` `AIBrandReviewService.checkFairHousing` is the only backing. The
       main-app `SocialAgentTab` has spellcheck only. CommandCenter copy now scope-names the

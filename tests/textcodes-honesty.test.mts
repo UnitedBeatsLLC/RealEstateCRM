@@ -11,10 +11,12 @@ const commandCenter = read('src/components/dashboard/CommandCenter.tsx');
 const marketing = read('src/app/dashboard/marketing/page.tsx');
 const helpCenter = read('src/app/dashboard/help-center/page.tsx');
 
-test('TextCodes does not claim persistence or lead capture', () => {
+test('TextCodes persists templates via /api/textcodes without overclaiming the auto-responder', () => {
   assert.ok(!textCodes.includes('created successfully'));
   assert.ok(!textCodes.includes('codes are loaded from the API'));
-  assert.ok(textCodes.includes('draft-only') || textCodes.includes('drafted locally'));
+  // Persistence is real (Tick Z slice 1) - the copy must not call it draft-only.
+  assert.ok(textCodes.includes("'/api/textcodes'"));
+  assert.ok(!textCodes.includes('draft-only'));
 });
 
 test('TextCodes carries an honest SMS-not-connected banner', () => {

@@ -4,7 +4,7 @@
 // single-page consolidation. Parent /dashboard/marketing renders this
 // directly; the /dashboard/marketing/text-codes route redirects here.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Search, Trash2, Copy, Check, Info, ToggleLeft, ToggleRight } from 'lucide-react';
 
@@ -19,8 +19,9 @@ type TextCode = {
   createdAt: string;
 };
 
-// Text codes live in component state only. There is no DB model, no API route,
-// and no Twilio webhook - the SMS auto-responder has not been built yet (TODO.md).
+// Templates persist through /api/textcodes (Prisma TextCode model, Tick Z slice 1).
+// The incoming-SMS webhook, auto-reply send, and lead capture are still unbuilt
+// (TODO.md P1) - leadsCaptured stays 0 until that slice lands.
 const INITIAL_CODES: TextCode[] = [];
 
 export default function TextCodes() {
@@ -28,12 +29,26 @@ export default function TextCodes() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   // New Code Form State
   const [keyword, setKeyword] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [listingAddress, setListingAddress] = useState('');
   const [responseMessage, setResponseMessage] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/textcodes')
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { textCodes: TextCode[] }) => {
+        if (!cancelled) setCodes(data.textCodes ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const handleCopyLink = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -42,41 +57,74 @@ export default function TextCodes() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleCreateCode = (e: React.FormEvent) => {
+  const handleCreateCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!keyword.trim() || !responseMessage.trim()) {
       toast.error('Keyword and Response Message are required.');
       return;
     }
 
-    const newCode: TextCode = {
-      id: String(Date.now()),
-      keyword: keyword.toUpperCase().replace(/\s+/g, ''),
-      phoneNumber,
-      listingAddress: listingAddress || 'General Lead Pool',
-      responseMessage,
-      status: 'ACTIVE',
-      leadsCaptured: 0,
-      createdAt: new Date().toISOString().split('T')[0],
-    };
-
-    setCodes([newCode, ...codes]);
-    setShowCreateModal(false);
-    setKeyword('');
-    setListingAddress('');
-    setResponseMessage('');
-    toast.success('Text code drafted locally. SMS auto-responder is not yet connected.');
+    try {
+      const res = await fetch('/api/textcodes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keyword, phoneNumber, listingAddress, responseMessage }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        toast.error(body.error || 'Could not save the text code.');
+        return;
+      }
+      setCodes(prev => [body, ...prev]);
+      setShowCreateModal(false);
+      setKeyword('');
+      setListingAddress('');
+      setResponseMessage('');
+      toast.success('Text code saved to the CRM.');
+    } catch {
+      toast.error('Could not save the text code.');
+    }
   };
 
-  const toggleStatus = (id: string) => {
-    setCodes(codes.map(c => c.id === id ? { ...c, status: c.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE' } : c));
-    toast.success('Status toggled locally.');
+  const toggleStatus = async (id: string) => {
+    const current = codes.find(c => c.id === id);
+    if (!current) return;
+    const nextStatus = current.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    setCodes(prev => prev.map(c => (c.id === id ? { ...c, status: nextStatus } : c)));
+    try {
+      const res = await fetch('/api/textcodes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: nextStatus }),
+      });
+      if (!res.ok) {
+        setCodes(prev => prev.map(c => (c.id === id ? { ...c, status: current.status } : c)));
+        toast.error('Could not update the status.');
+        return;
+      }
+      toast.success('Status updated.');
+    } catch {
+      setCodes(prev => prev.map(c => (c.id === id ? { ...c, status: current.status } : c)));
+      toast.error('Could not update the status.');
+    }
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this SMS text code?')) return;
-    setCodes(codes.filter(c => c.id !== id));
-    toast.success('Text code removed locally.');
+    const previous = codes;
+    setCodes(prev => prev.filter(c => c.id !== id));
+    try {
+      const res = await fetch(`/api/textcodes?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setCodes(previous);
+        toast.error('Could not delete the text code.');
+        return;
+      }
+      toast.success('Text code deleted.');
+    } catch {
+      setCodes(previous);
+      toast.error('Could not delete the text code.');
+    }
   };
 
   const filteredCodes = codes.filter(c =>
@@ -93,7 +141,7 @@ export default function TextCodes() {
             💬 SMS Text Codes
           </h1>
           <p className="text-sm text-muted-foreground font-semibold mt-1">
-            Draft sign rider keyword codes and response templates for physical listing signs.
+            Create sign rider keyword codes and response templates for physical listing signs.
           </p>
         </div>
         <button type="button"
@@ -106,9 +154,15 @@ export default function TextCodes() {
 
       {/* Honest-state banner: the SMS engine is not connected (Tick Q, 2026-12-28). */}
       <div className="bg-amber-500/[0.08] border border-amber-500/25 rounded-xl px-4 py-3 text-xs text-amber-700 dark:text-amber-400 font-semibold">
-        SMS auto-responder is not yet connected. Keywords and response copy created here are draft-only -
-        they do not receive incoming texts, send auto-replies, or capture leads into the CRM.
+        SMS auto-responder is not yet connected. Keywords and response templates you create here
+        persist in the CRM, but codes do not receive incoming texts, send auto-replies, or capture
+        leads into the CRM.
       </div>
+      {loadError && (
+        <div className="bg-rose-500/[0.08] border border-rose-500/25 rounded-xl px-4 py-3 text-xs text-rose-700 dark:text-rose-400 font-semibold">
+          Could not load your text codes from the CRM. Refresh to retry.
+        </div>
+      )}
 
       {/* Info Card */}
       <div className="bg-indigo-500/[0.03] border border-indigo-500/10 rounded-2xl p-5 flex gap-4 items-start">
@@ -118,7 +172,7 @@ export default function TextCodes() {
         <div className="space-y-1.5">
           <h3 className="font-extrabold text-sm text-foreground">How Sign Rider SMS Codes Work:</h3>
           <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-            Place instructions on your yard signs (e.g. <strong className="text-foreground">Text &quot;8485SHERMAN&quot; to (586) 555-0190</strong>). When a prospect texts your number, the CRM immediately replies with your custom listing link and registers their mobile number as a hot inbound lead under your round-robin team assignment.
+            Place instructions on your yard signs (e.g. <strong className="text-foreground">Text &quot;8485SHERMAN&quot; to (586) 555-0190</strong>). Once the SMS auto-responder is connected, a prospect&apos;s text triggers your custom listing-link reply and registers their mobile number as a hot inbound lead under your round-robin team assignment.
           </p>
         </div>
       </div>
@@ -161,7 +215,7 @@ export default function TextCodes() {
                     {code.phoneNumber}
                   </td>
                   <td className="px-5 py-4.5 text-muted-foreground font-semibold">
-                    {code.listingAddress}
+                    {code.listingAddress || 'General Lead Pool'}
                   </td>
                   <td className="px-5 py-4.5 text-muted-foreground max-w-xs truncate font-medium" title={code.responseMessage}>
                     {code.responseMessage}

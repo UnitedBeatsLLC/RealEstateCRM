@@ -67,6 +67,7 @@ model Workspace {
   messages       Message[]
   landingPages   LandingPage[]
   blogPosts      BlogPost[]
+  textCodes      TextCode[]
   propertyListings       PropertyListing[]
   myPlusLeadsIntegrations MyPlusLeadsIntegration[]
   partners       Partner[]
@@ -361,6 +362,24 @@ model SearchAlert {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model TextCode {
+  id              String   @id @default(cuid())
+  keyword         String   // sign-rider keyword, stored uppercase without spaces
+  phoneNumber     String   // rider number prospects text
+  listingAddress  String   @default("")
+  responseMessage String
+  status          String   @default("ACTIVE") // ACTIVE | PAUSED
+  // Incremented by the incoming-SMS webhook slice; stays 0 until lead capture lands.
+  leadsCaptured   Int      @default(0)
+  workspaceId     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([workspaceId, keyword])
+  @@index([workspaceId])
 }
 
 model Segment {
