@@ -102,7 +102,10 @@ export async function submitLandingPageLeadAction(
     email: string;
     phone: string;
     type: 'BUYER' | 'SELLER';
-  }
+  },
+  // Display kind for lead attribution ("Landing Page", "Blog Post", ...). The
+  // default keeps the original source/activity strings byte-identical.
+  originPrefix = 'Landing Page',
 ) {
   try {
     // Create new Contact
@@ -123,7 +126,7 @@ export async function submitLandingPageLeadAction(
         status: 'NEW',
         workspaceId,
         contactId: contact.id,
-        source: `Landing Page: ${landingPageTitle}`,
+        source: `${originPrefix}: ${landingPageTitle}`,
         tags: 'landingpage, inbound',
       },
     });
@@ -132,7 +135,7 @@ export async function submitLandingPageLeadAction(
     await prisma.activity.create({
       data: {
         type: 'SYSTEM',
-        content: `Lead captured inbound from published landing page "${landingPageTitle}"`,
+        content: `Lead captured inbound from published ${originPrefix.toLowerCase()} "${landingPageTitle}"`,
         workspaceId,
         leadId: lead.id,
       },

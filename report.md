@@ -2352,6 +2352,47 @@ residue (GMB, form embed); Documents cloud integrations (P2); objection KB seedi
 autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT
 reopen still needs a Robert ruling.
 
+### Tick AF - Blog lead-capture form embed (2026-12-30)
+
+**Gap (verified).** The SEO planner's CTA checkbox appended only a text line - the
+"live lead-capture embeds are not connected yet" residue from the Tick V honesty pass.
+
+**1 - Real form embed on published posts.** `BlogPost.hasCta` column (targeted DDL
+`20261230_add_blogpost_hascta`, drift-safe path, backup `prisma/dev.db.bak-20261230-090000`)
+drives a lead-capture form rendered on `/[domain]/blog/[slug]` under the article. The
+form (`BlogLeadCaptureForm.tsx`) submits through the **same public capture action as the
+landing pages** (`submitLandingPageLeadAction`, Tick T): Contact + Lead with source
+attribution, AgentCore events, and Smart Plan auto-enrollment (the `.catch` guard from
+Tick T still protects the visitor submission). Origin attribution: `submitLandingPageLeadAction`
+gained an optional `originPrefix` (default `'Landing Page'` keeps the original source +
+Activity strings byte-identical; blog captures read `Blog Post: <title>`).
+
+**2 - Planner wiring.** `includeCTA` now sends `hasCta: includeCTA` to `POST /api/posts`;
+the CTA text line in the assembled body stays (visible CTA + the form). Copy updated
+across the tab (banner, header, walkthrough, toggle helper): "renders the lead-capture
+form on the published post" replaces "embed not connected". The remaining not-connected
+list is now exactly GMB push + keyword-density analysis.
+
+**Pinned:** new `tests/blog-cta-embed.test.mts` (6 tests) - form submits through the real
+action with `Blog Post` origin + honest failure copy, page renders only on `post.hasCta`,
+action keeps the `Landing Page` default + the auto-enroll hook, posts route persists
+`hasCta`, the DDL is ALTER-only (no drift-trap CREATE), and the planner passes the flag
+through. `tests/seoblog-leaddetail-honesty.test.mts` CTA pin moved with the truth (the
+"embed not connected" pin became the "renders the form" pin).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 437 tests /
+435 pass / 0 fail / 2 skipped (up from 431/429/0/2). **DB read-back (verified):**
+`blogPost.findFirst({select: {hasCta, keywords}})` succeeds through the generated client
+(model + table aligned). Server action + server-rendered public page - no new API surface
+to anonymous-probe; the capture path's runtime behavior is the already-verified Tick T
+chain. Read-back: all six copy sites re-grepped; zero "embed not connected" residue.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. SEO blog residue (GMB push,
+sitemap requeue trigger, keyword-density/Schema.org) in TODO; Lead Nurturing residue (5
+external stubs, recurring delivery); SocialAgent OAuth (Robert-gated); Documents cloud
+integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status
+history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

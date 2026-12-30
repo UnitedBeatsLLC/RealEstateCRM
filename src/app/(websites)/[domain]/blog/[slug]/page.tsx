@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import BlogLeadCaptureForm from '@/components/websites/BlogLeadCaptureForm';
 
 // v0.67.108: per-post metadata + self-canonical (live-measured gap — the blog
 // surfaces shipped the root layout's generic tags and zero canonical/og:url).
@@ -133,6 +134,11 @@ export default async function TenantBlogPostPage({
           <p key={i}>{paragraph}</p>
         ))}
       </div>
+
+      {/* Lead-capture CTA (Tick AF): rendered only when the author enabled it. */}
+      {post.hasCta && (
+        <BlogLeadCaptureForm workspaceId={tenantSite.workspaceId} postTitle={post.title} />
+      )}
     </article>
   );
 }

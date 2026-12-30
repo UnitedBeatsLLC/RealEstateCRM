@@ -163,11 +163,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       column via targeted DDL `20261230_add_blogpost_keywords`), and publish is REAL:
       `isPublished: true` renders on the tenant website blog (`/[domain]/blog/[slug]`) and
       enters the sitemap. Article assembly lives in `assembleArticleMarkdown`
-      (`src/lib/seo-outline.ts`). **Remaining:** GMB publish integration, a live lead-capture
-      form embed (the CTA checkbox appends a contact line only), an explicit
-      sitemap-requeue trigger (posts already flow in at sitemap regeneration),
-      keyword-density analysis + Schema.org generation (checklist honestly says NOT
-      GENERATED), and the `gmbVerification` field is still unconsumed.
+      (`src/lib/seo-outline.ts`). **Tick AF (2026-12-30): live lead-capture form embed
+      DONE** - `BlogPost.hasCta` (targeted DDL `20261230_add_blogpost_hascta`), rendered
+      on `/[domain]/blog/[slug]` when set, submitting through the real public capture
+      action (`submitLandingPageLeadAction` with a `Blog Post` origin attribution - the
+      same Contact+Lead + Smart Plan auto-enroll hook as the landing pages). **Remaining:**
+      GMB publish integration, an explicit sitemap-requeue trigger (posts already flow in
+      at sitemap regeneration), keyword-density analysis + Schema.org generation (checklist
+      honestly says NOT GENERATED), and the `gmbVerification` field is still unconsumed.
 
 - [ ] **P1 - Lead Nurturing / Closing dropdown stubs + Market Snapshot schedulers (Tick V,
       2026-12-29; scheduler DONE Tick AD, 2026-12-30).** `LeadDetailLayoutClient.tsx`

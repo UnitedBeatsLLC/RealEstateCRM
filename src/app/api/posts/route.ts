@@ -131,6 +131,7 @@ export async function POST(request: NextRequest) {
         content,
         excerpt: body.excerpt ? String(body.excerpt).slice(0, 300) : null,
         keywords: body.keywords ? String(body.keywords) : null,
+        hasCta: body.hasCta === true,
         isPublished: body.isPublished === true,
         workspaceId: access.workspaceId,
         authorId: access.userId,

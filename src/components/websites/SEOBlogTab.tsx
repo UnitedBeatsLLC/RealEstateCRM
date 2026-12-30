@@ -141,7 +141,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
   const handlePublish = async (status: 'DRAFT' | 'PUBLISHED') => {
     // Assemble the real article body via the shared seam: generated prose when
     // present, the outline skeleton otherwise. The CTA checkbox appends a CTA
-    // line (a live lead-capture form embed is still a future integration).
+    // line; the hasCta flag renders the lead-capture form on the published post.
     const content = assembleArticleMarkdown({
       title: seoTitle || title,
       headings,
@@ -161,6 +161,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
           content,
           excerpt: metaDesc,
           keywords,
+          hasCta: includeCTA,
           isPublished: status === 'PUBLISHED',
         }),
       });
@@ -195,8 +196,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
           </h2>
           <p className="text-xs text-muted-foreground font-semibold mt-1">
             Plan SEO articles, generate AI outlines, and publish to your website blog.
-            Google My Business push, keyword-density analysis, and live lead-capture
-            embeds are not connected yet.
+            Google My Business push and keyword-density analysis are not connected yet.
           </p>
         </div>
 
@@ -204,7 +204,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
         <div className="w-full rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3 py-2 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
           AI outline generation, article draft generation, and blog persistence are connected.
           Publishing puts posts live on your website blog (/blog) and into the site sitemap.
-          Google My Business push, keyword-density analysis, and live lead-capture embeds are
+          Google My Business push and keyword-density analysis are
           not connected yet.
         </div>
 
@@ -266,8 +266,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 </span>
                 <p>
                   Edit the section headings and set your lead capture Call-To-Action (CTA)
-                  preference. The CTA adds a contact line to the article body; a live
-                  lead-capture form embed is not connected yet.
+                  preference. The CTA adds a contact line to the article body and renders
+                  the lead-capture form on the published post.
                 </p>
               </div>
               <div className="space-y-1.5 p-3.5 bg-background/50 border border-border/40 rounded-xl">
@@ -434,8 +434,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                       Insert Lead Capture Form block
                     </span>
                     <p className="text-[10px] text-muted-foreground font-medium">
-                      Adds a contact Call-To-Action line to the article body. A live lead-capture
-                      form embed is not connected yet.
+                      Adds a contact Call-To-Action line to the article body and renders the
+                      lead-capture form on the published post.
                     </p>
                   </div>
                   <input

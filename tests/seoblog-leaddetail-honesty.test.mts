@@ -32,12 +32,13 @@ test('SEOBlogTab persistence is real and GMB push is not claimed', () => {
   assert.ok(seo.includes('Draft saved to the CRM.'));
 });
 
-test('SEOBlogTab lead-capture CTA toggle no longer claims automatic embed', () => {
+test('SEOBlogTab lead-capture CTA toggle is wired to the real form embed', () => {
   assert.ok(!seo.includes('Embed a styled contact form automatically'));
   assert.ok(!seo.includes('Preference for the future publish step'));
-  // JSX source wraps long copy across lines - match on whitespace-normalized text.
+  assert.ok(!seo.includes('A live lead-capture form embed is not connected yet'));
   const flat = seo.replace(/\s+/g, ' ');
-  assert.ok(flat.includes('A live lead-capture form embed is not connected yet'));
+  assert.ok(flat.includes('renders the lead-capture form on the published post'));
+  assert.ok(seo.includes('hasCta: includeCTA'));
 });
 
 test('SEOBlogTab indexing checklist stops showing fake green checks', () => {
