@@ -19,9 +19,10 @@ type TextCode = {
   createdAt: string;
 };
 
-// Templates persist through /api/textcodes (Prisma TextCode model, Tick Z slice 1).
-// The incoming-SMS webhook, auto-reply send, and lead capture are still unbuilt
-// (TODO.md P1) - leadsCaptured stays 0 until that slice lands.
+// Templates persist through /api/textcodes (Prisma TextCode model, Tick Z slice 1);
+// the inbound webhook, auto-reply, and lead capture run through
+// /api/webhooks/twilio/sms (Tick AA slice 2). Live traffic needs TWILIO_* env
+// credentials and the Twilio number's incoming-message webhook pointed at that route.
 const INITIAL_CODES: TextCode[] = [];
 
 export default function TextCodes() {
@@ -152,11 +153,12 @@ export default function TextCodes() {
         </button>
       </div>
 
-      {/* Honest-state banner: the SMS engine is not connected (Tick Q, 2026-12-28). */}
-      <div className="bg-amber-500/[0.08] border border-amber-500/25 rounded-xl px-4 py-3 text-xs text-amber-700 dark:text-amber-400 font-semibold">
-        SMS auto-responder is not yet connected. Keywords and response templates you create here
-        persist in the CRM, but codes do not receive incoming texts, send auto-replies, or capture
-        leads into the CRM.
+      {/* Config banner: the engine is wired; live traffic needs Twilio ops config. */}
+      <div className="bg-indigo-500/[0.08] border border-indigo-500/25 rounded-xl px-4 py-3 text-xs text-indigo-700 dark:text-indigo-400 font-semibold">
+        SMS auto-responder engine is wired: keyword texts that reach
+        {' '}/api/webhooks/twilio/sms trigger your auto-reply and capture the sender as a lead.
+        Live traffic needs the TWILIO_* environment credentials and this Twilio number&apos;s
+        &quot;A message comes in&quot; webhook pointed at that URL.
       </div>
       {loadError && (
         <div className="bg-rose-500/[0.08] border border-rose-500/25 rounded-xl px-4 py-3 text-xs text-rose-700 dark:text-rose-400 font-semibold">
@@ -172,7 +174,7 @@ export default function TextCodes() {
         <div className="space-y-1.5">
           <h3 className="font-extrabold text-sm text-foreground">How Sign Rider SMS Codes Work:</h3>
           <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-            Place instructions on your yard signs (e.g. <strong className="text-foreground">Text &quot;8485SHERMAN&quot; to (586) 555-0190</strong>). Once the SMS auto-responder is connected, a prospect&apos;s text triggers your custom listing-link reply and registers their mobile number as a hot inbound lead under your round-robin team assignment.
+            Place instructions on your yard signs (e.g. <strong className="text-foreground">Text &quot;8485SHERMAN&quot; to (586) 555-0190</strong>). When a prospect texts the keyword, the auto-responder replies with your custom listing link and registers their mobile number as an inbound lead in the CRM.
           </p>
         </div>
       </div>

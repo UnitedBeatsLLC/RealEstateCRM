@@ -2117,6 +2117,66 @@ stack (P1); SocialAgent publish stack (P1); Documents cloud integrations (P2); o
 KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession`
 force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AA - TextCodes SMS engine slice 2: Twilio webhook + auto-reply + lead capture (2026-12-29)
+
+**Gap (verified).** Slice 1 left templates persistent but dead-ended - no inbound path,
+no reply, no capture. TODO parts (3)-(5) of the keystone P1.
+
+**1 - Twilio incoming-SMS webhook `/api/webhooks/twilio/sms`.** Form-encoded Twilio POST
+(From/To/Body) with `X-Twilio-Signature` verification (`src/lib/twilio-signature.ts`,
+HMAC-SHA1 per Twilio spec, `timingSafeEqual`). **Fail-closed**: missing/invalid
+signature or missing `TWILIO_AUTH_TOKEN` -> 403, nothing processed - the endpoint cannot
+be spoofed into fake lead capture. The auto-reply is returned as TwiML
+(`<Response><Message>...`) so Twilio delivers it as the HTTP response body.
+
+**2 - Responder engine (`src/lib/textcode-responder.ts`).** Keyword match on normalized
+whole-body or first token (`src/lib/textcode-match.ts`, pure seam, phone-number candidate
+preference via tolerant digit matching). Matched texts: auto-reply + Contact+Lead capture
+(dedupe by phone), inbound+outbound `Message` rows (feeds the inbox and opt-out scans),
+SMS Activity on the timeline, `communication_received` + `contact_created`/`lead_created`
+AgentCore events, and the same `checkAndAutoEnrollLead(leadId,'LEAD_CREATED')` hook the
+landing-page capture uses (Tick T). `leadsCaptured` increments **only** on new leads -
+repeat texts do not inflate the counter. New leads are NOT auto-scored (score 0; scoring
+on automated capture is a product decision, same stance as Tick T).
+
+**3 - Opt-out/START is real backing, not copy.** The opt-out reply promises "Reply START
+to opt back in" - that promise needed the backing to exist. New `src/lib/opt-state.ts`
+(pure): `OPT_OUT_RE` + `OPT_IN_RE` (whole-message-only match - "start the paperwork" must
+NOT re-subscribe a lead; false-positive direction has to be opt-OUT) + `latestOptState`
+newest-first first-hit-wins scan. `tcpa.isOptedOut` now consults `latestOptState`, so
+STOP-then-START correctly re-enables outbound; the responder answers START/UNSTOP with a
+confirmation and records the rows.
+
+**4 - UI copy updated to the new truth.** Banner: "SMS auto-responder engine is wired...
+Live traffic needs the TWILIO_* environment credentials and this Twilio number's 'A
+message comes in' webhook pointed at that URL." Info Card's overclaim fixed
+("under your round-robin team assignment" - not implemented - dropped) and scoped to what
+runs. The old "not yet connected" pins in `tests/textcodes-honesty.test.mts` +
+`tests/textcodes-persistence.test.mts` moved with the copy (same class of update as the
+slice-1 draft-only pin).
+
+**Pinned:** new `tests/textcode-responder.test.mts` (10 tests) - behavioral tests of the
+REAL matcher (whole-body/first-token/phone-preference/no-match), the REAL signature
+module (round-trip, tamper reject, fail-closed on missing token/signature, param-order
+independence, body-change invalidation), the REAL `latestOptState`/`OPT_IN_RE` semantics
+(newest-first, sentence-fragment START rejected), plus route/orchestrator/UI contract
+pins (fail-closed 403, TwiML, increment-only-on-new-lead, `checkAndAutoEnrollLead` hook).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 411 tests /
+409 pass / 0 fail / 2 skipped (up from 401/399/0/2). **Live runtime check (verified):**
+unsigned POST to `http://localhost:3106/api/webhooks/twilio/sms` -> HTTP 403
+`{"error":"SMS webhook not configured"}` (dev env has no TWILIO_AUTH_TOKEN - the
+fail-closed path proven end-to-end at the route). Read-back: route/responder/UI re-read
+after write; one test expectation written oldest-first was caught by the suite and fixed
+to the documented newest-first contract before commit.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. **Ops (Robert/deploy):**
+`TWILIO_*` creds + Twilio console webhook URL + prod DDL/`prisma generate` (TODO item
+kept open for this). SEO blog publish stack (P1); Lead Nurturing action stack (P1);
+SocialAgent publish stack (P1); Documents cloud integrations (P2); objection KB seeding
+(P2); autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession`
+force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

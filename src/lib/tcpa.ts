@@ -11,6 +11,9 @@
  * inbound Message must not receive further campaign outreach.
  */
 import prisma from './prisma';
+import { OPT_IN_RE, OPT_OUT_RE, latestOptState } from './opt-state';
+
+export { OPT_IN_RE, OPT_OUT_RE, latestOptState } from './opt-state';
 
 const QUIET_START_HOUR = 8; // 8:00 AM local — first allowed send
 const QUIET_END_HOUR = 21; // 9:00 PM local — last allowed send
@@ -27,11 +30,9 @@ export function isQuietHours(now: Date = new Date()): boolean {
   return hour < QUIET_START_HOUR || hour >= QUIET_END_HOUR;
 }
 
-const OPT_OUT_RE = /\b(stop|unsubscribe|do not contact|remove me|take me off)\b/i;
-
 /**
- * True when the lead has an inbound Message containing an opt-out keyword.
- * Scans the lead's inbound messages newest-first; returns on the first hit.
+ * True when the lead has an inbound Message whose latest opt signal is opt-out.
+ * Scans the lead's inbound messages newest-first; first STOP/START hit decides.
  */
 export async function isOptedOut(leadId: string, workspaceId: string): Promise<boolean> {
   const inbound = await prisma.message.findMany({
@@ -40,5 +41,5 @@ export async function isOptedOut(leadId: string, workspaceId: string): Promise<b
     take: 50,
     select: { body: true },
   });
-  return inbound.some((m) => OPT_OUT_RE.test(m.body || ''));
+  return latestOptState(inbound.map((m) => m.body || '')) === 'out';
 }

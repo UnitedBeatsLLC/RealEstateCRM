@@ -118,16 +118,19 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       (inbound Message after enrollment cancels remaining drip). STAGE_CHANGE is not wired -
       detecting a stage change requires a lead-status history the schema does not carry.
       Wire when a status-history or Activity-based proxy is added.
-- [ ] **P1 - TextCodes SMS auto-responder (Tick Q, 2026-12-28; slice 1 DONE Tick Z, 2026-12-29).**
-      Templates were React state only. **Slice 1 shipped:** `TextCode` Prisma model
-      (workspace-scoped, unique rider keyword), targeted DDL applied to dev.db per the
-      DEPLOY.md drift-safe path (backup `prisma/dev.db.bak-20261229-225500`), workspace-scoped
-      CRUD at `/api/textcodes` (GET/POST/PATCH/DELETE), and `TextCodes.tsx` now loads/saves
-      through it (persistence real). **Remaining:** (3) Twilio incoming-SMS webhook with
-      keyword matching, (4) auto-reply send via Twilio, (5) lead capture into Contact+Lead
-      (then drop the "not yet connected" banner and start incrementing `leadsCaptured`).
-      Prod note: apply the same targeted DDL on the server + re-run `prisma generate` in the
-      deploy worktree (DEPLOY.md "Migrations vs the live DB").
+- [ ] **P1 - TextCodes SMS auto-responder (Tick Q, 2026-12-28; slices 1-2 DONE Tick Z + AA,
+      2026-12-29).** All five build parts shipped: (1) `TextCode` model (workspace-scoped,
+      unique rider keyword; targeted DDL per the DEPLOY.md drift-safe path, backup
+      `prisma/dev.db.bak-20261229-225500`), (2) `/api/textcodes` CRUD, (3) Twilio incoming-SMS
+      webhook `/api/webhooks/twilio/sms` with fail-closed `X-Twilio-Signature` verification
+      (spoof-proof), (4) auto-reply via TwiML `<Response><Message>`, (5) lead capture into
+      Contact+Lead (dedupe by phone, `leadsCaptured` increments only on new leads,
+      LEAD_CREATED -> `checkAndAutoEnrollLead` hook). Opt-out/START handling is real backing
+      (`tcpa.latestOptState` newest-intent scan; "Reply START to opt back in" is honored).
+      **Ops remaining before live traffic (keep this item open):** set `TWILIO_*` env creds,
+      point the Twilio number's "A message comes in" webhook at `/api/webhooks/twilio/sms`,
+      and on prod apply the same targeted DDL + re-run `prisma generate` in the deploy
+      worktree (DEPLOY.md "Migrations vs the live DB").
 - [ ] **P2 - Fair Housing screening is in Media Workflow, not the main app (Tick P, 2026-12-28).
       `apps/media-workflow` `AIBrandReviewService.checkFairHousing` is the only backing. The
       main-app `SocialAgentTab` has spellcheck only. CommandCenter copy now scope-names the

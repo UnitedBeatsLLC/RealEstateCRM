@@ -19,8 +19,10 @@ test('TextCodes persists templates via /api/textcodes without overclaiming the a
   assert.ok(!textCodes.includes('draft-only'));
 });
 
-test('TextCodes carries an honest SMS-not-connected banner', () => {
-  assert.ok(textCodes.includes('SMS auto-responder is not yet connected'));
+test('TextCodes banner states the wired engine and the ops config still needed', () => {
+  assert.ok(textCodes.includes('SMS auto-responder engine is wired'));
+  assert.ok(textCodes.includes('/api/webhooks/twilio/sms'));
+  assert.ok(textCodes.includes('TWILIO_*'));
 });
 
 test('CommandCenter text-codes card does not claim auto-responders', () => {

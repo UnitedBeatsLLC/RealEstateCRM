@@ -53,8 +53,9 @@ test('TextCodes.tsx persists through /api/textcodes instead of local state', () 
   assert.ok(!textCodes.includes('String(Date.now())'));
 });
 
-test('TextCodes.tsx still tells the truth about the unbuilt auto-responder', () => {
-  assert.ok(textCodes.includes('SMS auto-responder is not yet connected'));
+test('TextCodes.tsx copy matches the wired engine (no leftover not-connected or overclaim copy)', () => {
+  assert.ok(textCodes.includes('SMS auto-responder engine is wired'));
+  assert.ok(!textCodes.includes('not yet connected'));
   assert.ok(!textCodes.includes('created successfully'));
   assert.ok(!textCodes.includes('the CRM immediately replies'));
 });
