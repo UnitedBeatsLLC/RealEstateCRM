@@ -5,6 +5,56 @@
 
 ---
 
+## PROMPT ADOPTION v2 — Transition re-delivery (2026-12-29T22:38 ET)
+
+Owner directive (this conversation, byte-same text as the 2026-12-28 v2 adoption): *catch up, sync
+merge, then builder loop; prompt-cycle.txt is the canonical builder prompt; record this transition in
+report.md (caught up / merged / any conflicts).*
+
+### 1. Caught up — DONE (**verified**)
+
+Read this pass: `report.md` (full record incl. PROMPT ADOPTION v2+v3 transitions and cycle records
+through **Tick Y**), `PROJECT_MEMORY.md` / `MEMORY.md` (section survey), `TODO.md`, `prompt-cycle.txt`
+(v3 body, SHA-256 `33c2adec…`), git log/status/branches, session checkpoint (fresh session), cron
+list (empty).
+
+State at entry (2026-12-29 22:38 ET):
+- Branch `main` **diverged** from `origin/main`: ahead 1 (`e9430806` Tick Y OnboardingTour honesty,
+  committed 22:18 ET, checks green but **unpushed**), behind 1 (`2225b4f3` docs: README clone URL +
+  org line + SECURITY owner → UnitedBeatsLLC).
+- Last shipped cycle: Tick Y 2026-12-29 (report dates "2026-01-05" in Tick X/Y headers are a label
+  typo; the commits are Dec 29 2026 — noted, history not rewritten).
+- Held uncommitted, untouched: `.gitmodules` (STOP-3), `apps/leadg` submodule modified content
+  (STOP-1 `.env.production.local`), `next-env.d.ts` (generated), 100+ untracked `tmp-*` scratch.
+- Loop job **dead** (no jobs in scheduler — 39th loss of the chain, consistent with the
+  session-scoped scheduler note in the Loop section below).
+
+### 2. Sync merge — DONE, no conflicts (**verified**)
+
+- `git fetch origin` + `git merge origin/main` (`--no-edit`): merged `2225b4f3` (docs org rename,
+  README.md + SECURITY.md only) alongside `e9430806` (Tick Y, TODO/report/OnboardingTour/tests
+  only). Disjoint file sets — **clean 'ort' merge, zero conflicts appeared. Nothing stopped.**
+- **Pushed (verified):** `2225b4f3..c99abec6 main -> main` — Tick Y + the merge are on origin.
+  Push gate ran first: `npx tsc --noEmit` 0 errors; `node --test tests/*.test.mts` → 396 tests /
+  394 pass / 0 fail / 2 skipped (merge is markdown-only; suite unchanged from Tick Y).
+- Held dirt left untouched per the nondestructive rule + STOP-1/STOP-3. Nothing uncommitted was
+  overwritten, stashed, or discarded. `tmp-*` scratch left in place (not deliverable).
+- Remote non-main heads (`FOOM-AI-CRM`, `dev/aicrm-line`, `preserved/*`, `archive/*`, `backup/*`)
+  remain parked/preserved lines, newest Dec 18 — nothing completed to merge, **nothing stranded**.
+  Local `git stash` entries (old `WIP`/`index on main` snapshots) left as-is.
+
+### 3. Builder loop — re-armed; work resumes next tick
+
+- **Prompt succession (no rewrite performed):** this re-delivered directive again names the v2
+  artifact (13,170 bytes, `eadb1ac0…`). Per the succession **settled 2026-12-28** (see the v2
+  record below): v3 One-UI-by-Default (`33c2adec…`) is the Dec 18 FINAL ruling and supersedes v2;
+  `prompt-cycle.txt` remains the v3 bytes on disk (hash re-verified this pass).
+- Loop re-armed per the Loop section below (29m request → `*/30` cadence). Builder-loop ticks
+  resume on the **next** cycle under `prompt-cycle.txt` (v3), per the directive's "from the next
+  cycle" — this turn is the transition only.
+
+---
+
 ## PROMPT ADOPTION v2 — Transition (2026-12-28, ruling dated Dec 18, 2026)
 
 Owner directive (this conversation): *catch up, sync merge, then builder loop. The governing prompt is
@@ -192,7 +242,9 @@ hygiene), not committed (not deliverable).
 
 - Interval request: `29m` → **rounded to `30m`** (`*/30 * * * *`) so fires stay evenly spaced;
   `*/29` skews at the hour wrap.
-- Job id: `7f484d05` (re-armed 2026-12-28, 38th loss of the prior chain). Note: earlier jobs from
+- Job id: `623fada8` (re-armed 2026-12-29T22:40 ET after the v2 transition re-delivery, 39th loss of
+  the prior chain; prompt = pointer at `prompt-cycle.txt` as canonical carrier). Prior job ids:
+  `7f484d05` (2026-12-28, 38th loss). Note: earlier jobs from
   this session (`69db2e17`, `a64f4fba`, `2994f4b8`, `d13d6bc3`, …) did not persist across turns —
   the scheduler state appears session-scoped and was reset when the loop prompt was re-delivered.
   If ticks stop firing, re-issue the schedule against `prompt-cycle.txt` (canonical carrier).
