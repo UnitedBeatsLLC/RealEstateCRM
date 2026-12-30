@@ -135,17 +135,18 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       `apps/media-workflow` `AIBrandReviewService.checkFairHousing` is the only backing. The
       main-app `SocialAgentTab` has spellcheck only. CommandCenter copy now scope-names the
       backing service. Optional wire: call media-workflow from the social-agent publish path.
-- [ ] **P2 - Objection knowledge base is empty (Tick R, 2026-12-28).** Nothing in the
-      fleet creates `OBJECTION_RESPONSE` / `CLOSING_SCRIPT` Activity rows, so the
-      keyword-match path of `/api/objections` never fires - every ask goes to the AI
-      provider (or the deterministic template when no provider is configured). Seed a
-      starter playbook set, or accept AI/template as the only sources. Not a lying
-      surface: the UI labels each response provenance.
+- [x] **P2 - Objection knowledge base seeded (Tick R, 2026-12-28; DONE Tick AI, 2026-12-30).**
+      The keyword-match path of `/api/objections` had an always-empty Activity KB. **Shipped:**
+      a 10-entry starter playbook (8 objection responses + 2 closing scripts,
+      `src/lib/objection-playbook.ts`) installs per workspace as `OBJECTION_RESPONSE` /
+      `CLOSING_SCRIPT` rows via `installObjectionPlaybookAction` (workspace + role gated,
+      idempotent - re-running never duplicates), from a "Load starter playbook" button on
+      the Objections page. The ranker's JSON content shape (`{objection, response}`) is
+      pinned against the playbook. Agents edit/add rows through the activity flow after.
 - [ ] **P1 - SocialAgent publish stack has zero backing (Tick U, 2026-12-29).**
       `SocialAgentTab.tsx` composer writes local React state only - zero `fetch`, zero
-      API calls, no `SocialPost` Prisma model, no publish API (`/api/posts` is GET-only),
-      no GMB/Facebook/Instagram/LinkedIn OAuth or publish path anywhere in the fleet.
-      The listing-feed and planner subtabs are static placeholder boxes. Boost Post is a
+      API calls, no `SocialPost` Prisma model, no per-network OAuth or publish path
+      anywhere in the fleet. The listing-feed and planner subtabs are static placeholder boxes. Boost Post is a
       silent no-op button (now honestly disabled). All surfaces now honest (banner +
       truthful toasts + honest walkthrough). Feature build needs: (1) `SocialPost` model,
       (2) ~~POST /api/posts~~ (DONE Tick AB - blog-shaped BlogPost write; a dedicated

@@ -4,8 +4,10 @@
 // API: /api/objections (GET list, POST ask).
 
 import { useState, useEffect, FormEvent } from 'react';
-import { ShieldQuestion, Loader2, Info, MessageSquare, Sparkles } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { ShieldQuestion, Loader2, Info, MessageSquare, Sparkles, BookOpen } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { installObjectionPlaybookAction } from '@/lib/actions/objection-playbook';
 
 type AskResponse = { response: string; type: string; relevance: number; source: string };
 
@@ -16,13 +18,37 @@ export default function ObjectionsPage() {
   const [asking, setAsking] = useState(false);
   const [answers, setAnswers] = useState<AskResponse[]>([]);
   const [askError, setAskError] = useState<string | null>(null);
+  const [installing, setInstalling] = useState(false);
 
-  useEffect(() => {
+  function loadEntries() {
     fetch('/api/objections').then(r => r.json()).then(d => {
       // GET returns { entries, total } — not { objections }.
       setObjections(Array.isArray(d) ? d : d.entries || []);
       setLoading(false);
     }).catch(() => setLoading(false));
+  }
+
+  async function loadPlaybook() {
+    if (installing) return;
+    setInstalling(true);
+    try {
+      const res = await installObjectionPlaybookAction();
+      if (res && res.error) {
+        toast.error(res.error);
+      } else {
+        toast.success(`Starter playbook loaded: ${res?.installed ?? 0} added, ${res?.skipped ?? 0} already present.`);
+        loadEntries();
+      }
+    } catch {
+      toast.error('Could not load the starter playbook.');
+    } finally {
+      setInstalling(false);
+    }
+  }
+
+  useEffect(() => {
+    loadEntries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function ask(e: FormEvent) {
@@ -60,6 +86,16 @@ export default function ObjectionsPage() {
             <TooltipContent><p className="max-w-xs">AI-powered rebuttals for buyer/seller objections, with deterministic playbook templates when no AI provider is configured.</p></TooltipContent></Tooltip>
         </h1>
         <p className="text-muted-foreground mb-6 text-sm">Ask for a rebuttal, or browse stored playbooks below.</p>
+
+        <button
+          type="button"
+          onClick={loadPlaybook}
+          disabled={installing}
+          className="mb-6 rounded-md border px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-muted flex items-center gap-1.5 disabled:opacity-50"
+        >
+          {installing ? <Loader2 className="w-4 h-4 animate-spin" /> : <BookOpen className="w-4 h-4" />}
+          Load starter playbook
+        </button>
 
         <form onSubmit={ask} className="mb-6 flex gap-2">
           <input
@@ -99,7 +135,7 @@ export default function ObjectionsPage() {
         {!loading && objections.length === 0 && (
           <div className="text-center py-12 border rounded-lg">
             <ShieldQuestion className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground">No stored playbooks yet. Use the box above for an AI or template rebuttal, or add common scenarios to the knowledge base.</p>
+            <p className="text-muted-foreground">No stored playbooks yet. Load the starter playbook above, or use the box for an AI or template rebuttal.</p>
           </div>
         )}
         <div className="divide-y rounded-lg border">

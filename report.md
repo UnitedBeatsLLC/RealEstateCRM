@@ -2484,6 +2484,45 @@ external stubs - Robert-gated where integrations/credentials are involved); GMB 
 integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status
 history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AI - Objection playbook KB seeded (2026-12-30)
+
+**Gap (verified).** `/api/objections` ranks `OBJECTION_RESPONSE` / `CLOSING_SCRIPT`
+Activity rows by keyword overlap, but nothing ever created such rows - the knowledge-base
+path was permanently dark and every ask fell through to AI/template.
+
+**1 - Starter playbook content.** `src/lib/objection-playbook.ts` (pure, dependency-free):
+10 authored entries - 8 objection responses (price, think-about-it, commission, shopping
+around, rates, just-looking, selling costs, waiting for the market) + 2 closing scripts
+(assumptive, urgency) - stored in the ranker's JSON shape (`{objection, response}` via
+`playbookContent`).
+
+**2 - Per-workspace installer.** `installObjectionPlaybookAction` (workspace + role
+gated) creates the rows as Activities, **idempotent**: an entry whose objection text
+already exists in the workspace KB is skipped - re-running never duplicates. Returns
+`{installed, skipped}` for an honest outcome line.
+
+**3 - UI.** "Load starter playbook" button on the Objections page (the empty state now
+points at it) with the real outcome toast ("N added, M already present") and a refetch.
+The provenance labels on answers (AI / template / knowledge base) from Tick R are
+unchanged.
+
+**Pinned:** new `tests/objection-playbook.test.mts` (4 tests) - behavioral validation of
+the REAL content (unique objections, response substance, both kinds present, JSON
+round-trip through the ranker's `JSON.parse(a.content).response` path), plus contract
+pins (idempotent gating, UI wiring + honest toast, ranker/KB shape agreement).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 449 tests /
+447 pass / 0 fail / 2 skipped (up from 445/443/0/2). Server action is session-gated (no
+anonymous probe); the ranker's KB path is covered by the content-shape pin. Read-back:
+installer + page re-read after write. Also fixed a dangling sentence in the TODO
+SocialAgent item (its "GET-only" claim went stale at Tick AB).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Remaining P1s (5 dropdown
+external stubs, GMB push, SocialAgent OAuth) are third-party/credential class -
+Robert-gated. Documents cloud integrations (P2, vendor OAuth); autoPauseOn STAGE_CHANGE
+needs lead-status history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert
+ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two
