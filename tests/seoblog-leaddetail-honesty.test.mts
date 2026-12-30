@@ -41,13 +41,19 @@ test('SEOBlogTab lead-capture CTA toggle is wired to the real form embed', () =>
   assert.ok(seo.includes('hasCta: includeCTA'));
 });
 
-test('SEOBlogTab indexing checklist stops showing fake green checks', () => {
+test('SEOBlogTab indexing checklist shows real analysis, not fake green checks', () => {
   assert.ok(!seo.includes('Keywords included in primary title'));
   assert.ok(!seo.includes('Auto-queues target slug'));
   assert.ok(!seo.includes('AUTO READY'));
-  assert.ok(seo.includes('Not analyzed. Keyword density checks are not connected yet'));
-  assert.ok(seo.includes('Not queued. Sitemap rebuild from this form is not connected yet'));
-  assert.ok(seo.includes('NOT GENERATED'));
+  assert.ok(!seo.includes('Not analyzed. Keyword density checks are not connected yet'));
+  assert.ok(!seo.includes('Not queued. Sitemap rebuild from this form is not connected yet'));
+  assert.ok(!seo.includes('NOT GENERATED'));
+  // Live density analysis + honest sitemap/schema statements replace them.
+  assert.ok(seo.includes('analyzeKeyword'));
+  assert.ok(seo.includes('Density for'));
+  assert.ok(seo.includes('In title:'));
+  assert.ok(seo.includes('Published posts are included in the site sitemap automatically'));
+  assert.ok(seo.includes('EMITTED ON PUBLISHED POSTS'));
 });
 
 test('SEOBlogTab shows a visible status banner with the real state', () => {

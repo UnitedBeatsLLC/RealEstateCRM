@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { assembleArticleMarkdown } from '@/lib/seo-outline';
+import { analyzeKeyword } from '@/lib/seo-analysis';
 import {
   BookOpen,
   Sparkles,
@@ -63,6 +64,14 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
       });
     return () => { cancelled = true; };
   }, []);
+
+  // Live keyword analysis of what is actually in the composer (Tick AG).
+  const primaryKeyword = keywords.split(',')[0]?.trim() || '';
+  const analysis = analyzeKeyword({
+    title: seoTitle || title,
+    content: body || headings.join('\n'),
+    keyword: primaryKeyword,
+  });
 
   const handleGenerateOutline = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -562,8 +571,8 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                     </label>
                     <div className="bg-muted/40 p-2 border border-border/40 rounded-xl flex items-center justify-between text-foreground">
                       <span className="text-[10px] font-bold">LocalBusiness & Article Schema</span>
-                      <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded font-black text-[9px]">
-                        NOT GENERATED
+                      <span className="bg-primary/10 text-primary px-2 py-0.5 rounded font-black text-[9px]">
+                        EMITTED ON PUBLISHED POSTS
                       </span>
                     </div>
                   </div>
@@ -604,7 +613,11 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 <div className="space-y-0.5">
                   <span className="text-foreground">Title Keywords Density</span>
                   <p className="text-[10px] font-medium leading-relaxed">
-                    Not analyzed. Keyword density checks are not connected yet.
+                    {primaryKeyword
+                      ? analysis.totalWords > 0
+                        ? `Density for "${analysis.keyword}": ${analysis.densityPct}% (${analysis.occurrences} of ${analysis.totalWords} words). In title: ${analysis.inTitle ? 'yes' : 'no'}.`
+                        : `Add article content to measure density for "${analysis.keyword}".`
+                      : 'Add a target keyword to run the density analysis.'}
                   </p>
                 </div>
               </div>
@@ -613,7 +626,7 @@ export default function SEOBlogTab({ workspaceId: _workspaceId }: { workspaceId:
                 <div className="space-y-0.5">
                   <span className="text-foreground">Sitemap Queued</span>
                   <p className="text-[10px] font-medium leading-relaxed">
-                    Not queued. Sitemap rebuild from this form is not connected yet.
+                    Published posts are included in the site sitemap automatically when it regenerates.
                   </p>
                 </div>
               </div>

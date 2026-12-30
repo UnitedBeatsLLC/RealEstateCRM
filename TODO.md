@@ -167,10 +167,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       DONE** - `BlogPost.hasCta` (targeted DDL `20261230_add_blogpost_hascta`), rendered
       on `/[domain]/blog/[slug]` when set, submitting through the real public capture
       action (`submitLandingPageLeadAction` with a `Blog Post` origin attribution - the
-      same Contact+Lead + Smart Plan auto-enroll hook as the landing pages). **Remaining:**
-      GMB publish integration, an explicit sitemap-requeue trigger (posts already flow in
-      at sitemap regeneration), keyword-density analysis + Schema.org generation (checklist
-      honestly says NOT GENERATED), and the `gmbVerification` field is still unconsumed.
+      same Contact+Lead + Smart Plan auto-enroll hook as the landing pages). **Tick AG
+      (2026-12-30): keyword-density analysis + Schema.org JSON-LD DONE** - live density
+      math in the planner checklist (`src/lib/seo-analysis.ts` `analyzeKeyword`), and
+      `buildArticleJsonLd` (LocalBusiness + Article graph) is emitted as
+      `application/ld+json` on the published post page from real workspace/post fields;
+      the sitemap checklist states the true behavior (published posts flow in
+      automatically at regeneration). **Remaining:** GMB publish integration (third-party
+      class) and the `gmbVerification` field is still unconsumed.
 
 - [ ] **P1 - Lead Nurturing / Closing dropdown stubs + Market Snapshot schedulers (Tick V,
       2026-12-29; scheduler DONE Tick AD, 2026-12-30).** `LeadDetailLayoutClient.tsx`

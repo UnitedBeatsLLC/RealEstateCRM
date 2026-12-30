@@ -2393,6 +2393,48 @@ external stubs, recurring delivery); SocialAgent OAuth (Robert-gated); Documents
 integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status
 history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AG - SEO analysis: real keyword density + Schema.org JSON-LD (2026-12-30)
+
+**Gap (verified).** The SEO Indexing Checklist honestly said "Not analyzed", "Not
+queued", and the Schema.org badge said "NOT GENERATED" - the analysis and markup were
+computable all along (no third-party dependency).
+
+**1 - Live keyword-density analysis.** New pure seam `src/lib/seo-analysis.ts`
+`analyzeKeyword` (whole-word case-insensitive counting, density = occurrences x keyword
+words / total words, title-presence check). The planner checklist computes it live from
+the composer's actual title/content/primary-keyword state and shows the real numbers
+("Density for X: N.N% (A of B words). In title: yes/no") with honest empty states.
+
+**2 - Schema.org JSON-LD on published posts.** `buildArticleJsonLd` emits a
+`@graph` of RealEstateAgent + Article from real fields only (workspace name/brokerage
+phone/address, post title/description/dates/author/image) - no invented ratings, prices,
+or placeholder URLs. The blog post page renders it as `application/ld+json`; the planner
+badge reads "EMITTED ON PUBLISHED POSTS" (was "NOT GENERATED").
+
+**3 - Sitemap checklist now states the true behavior.** Verified `sitemap.ts` selects
+`blogPost.findMany({ where: { isPublished: true } })` - published posts enter the site
+sitemap automatically at regeneration. The checklist says exactly that (replacing "Not
+queued... not connected yet"); no fake green checks return (the AUTO READY / 'Auto-queues'
+/ 'Keywords included in primary title' bans are kept pinned).
+
+**Pinned:** new `tests/seo-analysis.test.mts` (3 tests) - behavioral tests of the REAL
+density math (whole-word matching: "home" in "homeowner" = 0 matches; empty inputs
+degrade to 0) and the REAL JSON-LD shape (graph order, no invented telephone/address,
+optional fields land when provided), plus the page emission contract. The seoblog
+checklist pin moved to the new truth (analysis strings + sitemap statement + badge).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 440 tests /
+438 pass / 0 fail / 2 skipped (up from 437/435/0/2). Read-back: checklist + badge re-read
+after write; one pre-run test count error (12 words, asserted 10) caught before the suite.
+Server-rendered page output is covered by the emission contract pin (no tenant/post rows
+in dev to anonymous-walk).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. SEO blog residue (GMB push +
+`gmbVerification` consumption - third-party class) in TODO; Lead Nurturing residue (5
+external stubs, recurring delivery); SocialAgent OAuth (Robert-gated); Documents cloud
+integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status
+history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

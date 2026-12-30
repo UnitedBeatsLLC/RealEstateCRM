@@ -5,6 +5,7 @@ import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site-url';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import BlogLeadCaptureForm from '@/components/websites/BlogLeadCaptureForm';
+import { buildArticleJsonLd } from '@/lib/seo-analysis';
 
 // v0.67.108: per-post metadata + self-canonical (live-measured gap — the blog
 // surfaces shipped the root layout's generic tags and zero canonical/og:url).
@@ -76,8 +77,30 @@ export default async function TenantBlogPostPage({
     notFound();
   }
 
+  // Schema.org JSON-LD (Tick AG): LocalBusiness + Article graph from real fields.
+  const workspace = await prisma.workspace.findUnique({
+    where: { id: tenantSite.workspaceId },
+    select: { name: true, brokeragePhone: true, brokerageAddress: true },
+  });
+  const jsonLd = buildArticleJsonLd({
+    headline: post.title,
+    description: post.content.replace(/\s+/g, ' ').trim().slice(0, 160),
+    datePublished: post.createdAt.toISOString(),
+    authorName: post.author?.name || undefined,
+    imageUrl: post.imageUrl || undefined,
+    siteTitle: tenantSite.title,
+    siteUrl: `${SITE_URL}/${domain}/blog/${post.slug}`,
+    organizationName: workspace?.name || undefined,
+    telephone: workspace?.brokeragePhone || undefined,
+    address: workspace?.brokerageAddress || undefined,
+  });
+
   return (
     <article className="max-w-4xl mx-auto py-16 px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mb-8">
         {/* Domain-scoped target: a bare /blog yanks the reader off their tenant
             site to the root (404 or another tenant's catch-all). This page runs
