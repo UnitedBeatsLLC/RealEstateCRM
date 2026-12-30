@@ -2177,6 +2177,56 @@ SocialAgent publish stack (P1); Documents cloud integrations (P2); objection KB 
 (P2); autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession`
 force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AB - SEO Blog publish stack slice 1: real AI outline + blog persistence (2026-12-30)
+
+**Gap (verified).** `SEOBlogTab.tsx` outline step was a 1.8s `setTimeout` and publish wrote
+local React state; `prisma.blogPost` had zero write sites and `/api/posts` was GET-only.
+
+**1 - Real AI outline generation.** New `POST /api/seo/outline` calls
+`completeWithActiveProvider` (the Tick R shared entry) with a JSON-shaped system prompt;
+the response is parsed by `src/lib/seo-outline.ts` `parseOutlineResponse` (bare JSON,
+fenced ```json, or JSON-in-prose). When no provider is configured or the response is
+unparseable, `buildOutlineTemplate` returns a deterministic outline and the response
+carries `generated: 'template'` vs `'ai'` - the UI toast names the real source, so an AI
+outline is never claimed for a template and vice versa. Pure seam is dependency-free and
+behaviorally tested.
+
+**2 - Blog persistence + real publish semantics.** `POST /api/posts` creates
+workspace-scoped `BlogPost` rows (slug-uniqued -> 409, `authorId` = caller, `keywords`
+column added via targeted DDL `20261230_add_blogpost_keywords` per the DEPLOY.md
+drift-safe path, backup `prisma/dev.db.bak-20261230-013000`). `GET /api/posts?format=blog`
+returns the planner list (the calendar's existing bare-array GET shape is untouched).
+**Publish is real:** `isPublished: true` renders on the tenant website blog
+(`/[domain]/blog/[slug]`, verified in the page's own query) and flows into `sitemap.ts` -
+the Tick V "publishing is not connected" copy was retired accordingly. Article body is
+assembled from the outline (`# title` / `## headings` / meta / optional CTA line).
+
+**3 - Honest residue kept.** GMB push, keyword-density analysis, Schema.org generation
+(NOT GENERATED badge kept), live lead-capture form embed (the CTA checkbox now appends a
+contact line to the body - real as content, honestly labeled), and `gmbVerification`
+(unconsumed, noted in TODO) all remain unclaimed.
+
+**Pinned:** new `tests/seoblog-backing.test.mts` (6 tests) - behavioral tests of the REAL
+template + parser, plus contract pins (route provider use + `generated` labeling, POST +
+`format=blog`, keywords column + targeted-DDL-only guard, UI fetch wiring with zero
+`setTimeout`/`String(Date.now())` residue). `tests/seoblog-leaddetail-honesty.test.mts`
+SEOBlog pins moved with the copy (the "not connected" pins for outline/publish/banner
+became "connected + honestly-scoped" pins; banned overclaim strings kept banned). One pin
+failed on a JSX line-wrap and was fixed to whitespace-normalized matching before commit.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 417 tests /
+415 pass / 0 fail / 2 skipped (up from 411/409/0/2). **Live runtime checks (verified):**
+unauthenticated `POST /api/seo/outline` and `POST /api/posts` -> HTTP 401
+"Authentication and workspace membership are required." (both write paths
+workspace-gated); `blogPost` read selecting `keywords` succeeds through the generated
+client (column + table aligned). Read-back: handlers/banners re-read after write.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. SEO blog residue (LLM body
+generation, GMB, form embed) listed in TODO; Lead Nurturing action stack (P1); SocialAgent
+publish stack (P1, OAuth steps are third-party/credential class -> Robert-gated); Documents
+cloud integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs
+lead-status history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

@@ -148,22 +148,24 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       The listing-feed and planner subtabs are static placeholder boxes. Boost Post is a
       silent no-op button (now honestly disabled). All surfaces now honest (banner +
       truthful toasts + honest walkthrough). Feature build needs: (1) `SocialPost` model,
-      (2) POST /api/posts, (3) per-network OAuth + publish adapters, (4) analytics
-      ingest for views/comments/leads, (5) ad-boost account link. Multi-tick feature.
+      (2) ~~POST /api/posts~~ (DONE Tick AB - blog-shaped BlogPost write; a dedicated
+      SocialPost model can replace it when contentplanner DB sync lands), (3) per-network
+      OAuth + publish adapters, (4) analytics ingest for views/comments/leads, (5) ad-boost
+      account link. Multi-tick feature.
 
-- [ ] **P1 - SEO Blog publish stack has zero backing (Tick V, 2026-12-29).**
-      `SEOBlogTab.tsx` is a local planner: `handleGenerateOutline` is a 1.8s `setTimeout`
-      that copies the topic into the title (zero `fetch`, zero LLM call), `handlePublish`
-      writes local React state and toasts "published successfully", and `includeCTA` /
-      `gmbVerification` are set but never consumed. `prisma.blogPost` exists but has zero
-      write sites (`blogPost.create/update/upsert` never called); `/api/posts` is
-      GET-only. The SEO Indexing Checklist showed green checks for keyword density and
-      sitemap queue with no analyzer or queue behind them, and the Schema.org badge said
-      AUTO READY. All surfaces now honest (banner + truthful toasts + honest checklist).
-      Feature build needs: (1) LLM outline + body generation, (2) `blogPost.create`
-      write path + POST /api/posts, (3) GMB publish integration, (4) lead-capture CTA
-      block injection into the published template, (5) sitemap requeue on publish.
-      Multi-tick feature.
+- [ ] **P1 - SEO Blog publish stack (Tick V, 2026-12-29; slices 1-2 DONE Tick AB, 2026-12-30).**
+      Was a local-only planner. **Shipped:** (1) real AI outline generation
+      (`/api/seo/outline` via `completeWithActiveProvider`, deterministic template fallback
+      honestly labeled `generated: 'ai'|'template'`), (2) `blogPost.create` write path
+      (`POST /api/posts`, workspace-scoped, slug-uniqued; `GET ?format=blog` for the planner
+      list; `keywords` column via targeted DDL `20261230_add_blogpost_keywords`), and
+      publish is REAL: `isPublished: true` renders on the tenant website blog
+      (`/[domain]/blog/[slug]`) and enters the sitemap. **Remaining:** LLM full-article body
+      generation (the body is assembled from the outline today), GMB publish integration,
+      a live lead-capture form embed (the CTA checkbox appends a contact line only), an
+      explicit sitemap-requeue trigger (posts already flow in at sitemap regeneration),
+      keyword-density analysis + Schema.org generation (checklist honestly says NOT
+      GENERATED), and the `gmbVerification` field is still unconsumed.
 
 - [ ] **P1 - Lead Nurturing / Closing dropdown stubs + Market Snapshot schedulers have
       zero backing (Tick V, 2026-12-29).** `LeadDetailLayoutClient.tsx` More-dropdown

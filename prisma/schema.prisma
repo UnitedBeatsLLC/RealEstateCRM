@@ -643,6 +643,7 @@ model BlogPost {
   title       String
   content     String   // Markdown or HTML content
   excerpt     String?
+  keywords    String?  // comma-separated SEO target keywords (Tick AB)
   imageUrl    String?
   isPublished Boolean  @default(false)
   authorId    String?
