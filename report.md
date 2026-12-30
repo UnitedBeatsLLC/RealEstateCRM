@@ -1964,6 +1964,52 @@ integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs
 lead-status history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert
 ruling.
 
+### Tick Y - OnboardingTour honesty (Help menu + Gemini communicate claims) (2026-01-05)
+
+**Gap (verified).** The toast.success census surfaced `OnboardingTour.tsx` - a
+first-time-user welcome card with two unbacked capability claims.
+
+**1 - "You can review these features anytime in the Help menu."** No Help menu exists
+anywhere in `src/` (zero HelpMenu/help-menu component hits). The real surface is
+Help Center at `/dashboard/help-center` (SidebarNav:311, CommandPalette:151,
+CommandCenter:706), and it does not cover the tour features (workspace dropdown,
+bulk actions, AI assistant - zero hits in the Help Center page). Now says "See the
+Help Center for manuals and training." - honest about what is there.
+
+**2 - "Gemini is integrated into the dashboard to execute these background workflows
+and communicate with your segmented leads."** Two overclaims. (a) Gemini is one of
+5 supported providers (OpenAI/Anthropic/Gemini/DeepSeek/Qwen in `llm-providers.ts`);
+the active provider is user-configured in Settings > AI Models. (b) "Communicate
+with your segmented leads" is false - AgentCore `RULE_EXECUTORS` has
+update_lead_stage / create_task / list_contacts / summarize_workspace / list_tasks /
+get_contact / negotiate / draft, and `draft` is draft-only. No send/communicate
+intent exists in `intents.ts`. Now names the real executors and the real provider
+config surface.
+
+**Checked and left alone (backed):** WorkspaceSwitcher (real, dashboard layout:173),
+LeadTableClient bulk checkboxes (real), CampaignsListClient folder-save (real
+localStorage, toast honestly says "to this browser"), LeadAlertListener mute/kill
+switch (real localStorage), MCPSettingsClient token gen/revoke (real
+`/api/mcp/token` POST/DELETE), LeadAutomationsWidget Smart Plan enroll (real
+`enrollLeadInCampaignAction`), LeadDetailLayoutClient valuation lookup (real
+`/api/property-data` fetch).
+
+**Pinned:** new `tests/onboarding-tour-honesty.test.mts` (6 tests) holds the
+Help-menu-claim-removed, Gemini-claim-removed, communicate-claim-removed,
+real-executors-named, no-send-intent, and provider-config-surface assertions.
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 396 tests /
+394 pass / 0 fail / 2 skipped (up from 390/388/0/2). Read-back: OnboardingTour
+re-grepped after write - zero "Help menu" / "Gemini is integrated" / "communicate
+with your segmented leads" remain.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated; SEO blog publish stack
+(P1); Lead Nurturing action stack (P1); TextCodes SMS engine (P1, also covers Mass
+SMS, voice-command SEND_SMS, and real lead-communication); SocialAgent publish stack
+(P1); Documents cloud integrations (P2); objection KB seeding (P2); autoPauseOn
+STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT reopen
+still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

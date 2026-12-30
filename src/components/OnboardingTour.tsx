@@ -20,7 +20,7 @@ export function OnboardingTour() {
   const handleClose = () => {
     localStorage.setItem('hasSeenOnboarding_v2', 'true');
     setShow(false);
-    toast.success('You can review these features anytime in the Help menu.');
+    toast.success('See the Help Center for manuals and training.');
   };
 
   if (!show) return null;
@@ -41,7 +41,7 @@ export function OnboardingTour() {
           <strong className="text-foreground">Bulk Actions:</strong> On the Leads page, use checkboxes to add multiple leads to an AI Drip Campaign or Workflow simultaneously.
         </p>
         <p>
-          <strong className="text-foreground">AI Assistant:</strong> Gemini is integrated into the dashboard to execute these background workflows and communicate with your segmented leads.
+          <strong className="text-foreground">AI Assistant:</strong> Ask the AI Assistant to list leads, create tasks, update lead stages, summarize your workspace, or draft a message - commands run through the AI provider configured in the AI Models settings.
         </p>
       </div>
       <div className="flex justify-end">

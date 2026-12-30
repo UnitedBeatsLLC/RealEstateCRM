@@ -198,6 +198,18 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       `MassOutreachModal.tsx` (SES sends are real; tracking is not configured). Feature
       build is the P1 TextCodes SMS engine plus an email-send + task-write action surface.
 
+- [ ] **P2 - OnboardingTour claims a Help menu and lead-communication it does not
+      have (Tick Y, 2026-01-05).** `src/components/OnboardingTour.tsx` told first-time
+      users "You can review these features anytime in the Help menu." (no Help menu
+      exists; the surface is Help Center and it does not cover the tour features) and
+      "Gemini is integrated into the dashboard to execute these background workflows
+      and communicate with your segmented leads." Gemini is one of 5 providers (the
+      active one is user-configured), and AgentCore has no send/communicate intent -
+      only `draft` (draft-only). Now names the real executors (list leads, create tasks,
+      update lead stages, summarize, draft) and points at the AI Models settings surface.
+      Feature build for real lead-communication is the P1 TextCodes SMS engine plus an
+      email-send action surface.
+
 - [x] **P0 — legacyleads MLS "Test" fakes Connected (submodule). DONE 2026-12-12**
       (`apps/legacyleads` commits `ebfa645` + `3233921`). Both halves fixed:
       (1) `testConnection` no longer rolls `Math.random() > 0.3` — it HEAD-fetches
