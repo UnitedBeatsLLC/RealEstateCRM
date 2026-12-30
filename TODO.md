@@ -153,17 +153,19 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       OAuth + publish adapters, (4) analytics ingest for views/comments/leads, (5) ad-boost
       account link. Multi-tick feature.
 
-- [ ] **P1 - SEO Blog publish stack (Tick V, 2026-12-29; slices 1-2 DONE Tick AB, 2026-12-30).**
+- [ ] **P1 - SEO Blog publish stack (Tick V, 2026-12-29; slices 1-3 DONE Tick AB + AC, 2026-12-30).**
       Was a local-only planner. **Shipped:** (1) real AI outline generation
       (`/api/seo/outline` via `completeWithActiveProvider`, deterministic template fallback
-      honestly labeled `generated: 'ai'|'template'`), (2) `blogPost.create` write path
-      (`POST /api/posts`, workspace-scoped, slug-uniqued; `GET ?format=blog` for the planner
-      list; `keywords` column via targeted DDL `20261230_add_blogpost_keywords`), and
-      publish is REAL: `isPublished: true` renders on the tenant website blog
-      (`/[domain]/blog/[slug]`) and enters the sitemap. **Remaining:** LLM full-article body
-      generation (the body is assembled from the outline today), GMB publish integration,
-      a live lead-capture form embed (the CTA checkbox appends a contact line only), an
-      explicit sitemap-requeue trigger (posts already flow in at sitemap regeneration),
+      honestly labeled `generated: 'ai'|'template'`), (1b) real AI article-body generation
+      (`/api/seo/article` - section prose from the outline, editable before publish,
+      labeled skeleton fallback), (2) `blogPost.create` write path (`POST /api/posts`,
+      workspace-scoped, slug-uniqued; `GET ?format=blog` for the planner list; `keywords`
+      column via targeted DDL `20261230_add_blogpost_keywords`), and publish is REAL:
+      `isPublished: true` renders on the tenant website blog (`/[domain]/blog/[slug]`) and
+      enters the sitemap. Article assembly lives in `assembleArticleMarkdown`
+      (`src/lib/seo-outline.ts`). **Remaining:** GMB publish integration, a live lead-capture
+      form embed (the CTA checkbox appends a contact line only), an explicit
+      sitemap-requeue trigger (posts already flow in at sitemap regeneration),
       keyword-density analysis + Schema.org generation (checklist honestly says NOT
       GENERATED), and the `gmbVerification` field is still unconsumed.
 

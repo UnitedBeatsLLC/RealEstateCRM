@@ -50,7 +50,8 @@ test('SEOBlogTab indexing checklist stops showing fake green checks', () => {
 });
 
 test('SEOBlogTab shows a visible status banner with the real state', () => {
-  assert.ok(seo.includes('AI outline generation and blog persistence are connected'));
+  const flat = seo.replace(/\s+/g, ' ');
+  assert.ok(flat.includes('AI outline generation, article draft generation, and blog persistence are connected'));
   assert.ok(!seo.includes('Planner only: outlines, drafts, and settings stay in this browser tab'));
 });
 

@@ -28,6 +28,33 @@ export function buildOutlineTemplate(topic: string, keywords: string, tone: stri
 }
 
 /**
+ * Assemble the article markdown that gets stored in BlogPost.content.
+ * With a generated body present it is the article text; without one the
+ * outline skeleton stands in (honest: the planner has no prose yet).
+ */
+export function assembleArticleMarkdown(input: {
+  title: string;
+  headings: string[];
+  metaDesc: string;
+  includeCTA: boolean;
+  body?: string;
+}): string {
+  const lines = [`# ${input.title}`];
+  const body = input.body?.trim();
+  if (body) {
+    lines.push(body);
+  } else {
+    for (const h of input.headings) lines.push(`## ${h}`);
+  }
+  if (input.metaDesc.trim()) lines.push(input.metaDesc.trim());
+  if (input.includeCTA) {
+    lines.push('---');
+    lines.push('Interested in this topic? Contact our team for a personal consultation.');
+  }
+  return lines.join('\n\n');
+}
+
+/**
  * Parse an LLM outline response. Accepts bare JSON, fenced ```json blocks, or
  * JSON embedded in prose. Returns null when nothing parseable is found - the
  * caller then falls back to buildOutlineTemplate.
