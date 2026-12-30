@@ -2523,6 +2523,39 @@ Robert-gated. Documents cloud integrations (P2, vendor OAuth); autoPauseOn STAGE
 needs lead-status history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert
 ruling.
 
+### Tick AJ - Tier 3 baseline: production build gate + doc-governance catch-up (2026-12-30)
+
+**Gap (verified).** The builder prompt's Tier 3 slice (never starve) plus two drifts:
+(1) the "clean, buildable working tree" was last proven by tsc + suite only - no
+production `next build` had run against the Ticks Z-AI code; (2) doc governance skipped
+VERSION.md / CHANGELOG.md for the whole ship series (last entry v0.67.167, 2026-12-10).
+
+**1 - Production build gate (verified).** `next build` at below-normal process priority
+(hygiene rule): **Compiled successfully in 111s**, static generation **145/145 pages**,
+full route manifest emitted, read-back `.next/BUILD_ID` present
+(`93WbGh-WMNJSBxh3IaFMR`). One stderr note - `DYNAMIC_SERVER_USAGE` for
+`/dashboard/sync-queue` ("couldn't be rendered statically because it used `headers`") -
+is Next's standard dynamic-route detection, not a defect (the build completed and the
+route is intentionally dynamic). The entire Ticks Z-AI surface (textcodes, webhooks,
+seo, cron/reports, blog CTA, playbook action) compiles clean in production mode.
+
+**2 - Doc governance.** `VERSION.md` -> **0.68.0** (the series adds 3 models + 5 API
+surfaces - minor bump, not a patch). `CHANGELOG.md` entry summarizing the shipped
+series (TextCodes engine, SEO blog stack, report scheduler + recurring, dropdown wiring,
+objection playbook) with the release gates and the prod ops notes (targeted DDLs to
+apply, `prisma generate` + dev-server restart rule, Twilio/SES config).
+
+**Verified:** build output read back ("Compiled successfully", 145/145, BUILD_ID);
+tsc + suite unchanged from Tick AI (449/447/0/2 - this tick touched docs + build only,
+no source changes). Untracked `tmp-build-out.txt` / `tmp-build-err.txt` left in place
+(scratch convention).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Remaining P1s + Documents
+cloud (P2) are third-party/credential class - Robert-gated. T3 worktree cleanup +
+competitor-set pin + stale-backup cleanup remain Robert-gated (Next actions 1/5/7).
+autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession` force-DRAFT
+reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

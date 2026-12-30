@@ -1,3 +1,42 @@
+## v0.68.0 (2026-12-30)
+
+Builder-loop ship series (Ticks Z-AI, 2026-12-29/30) - the TextCodes/SEO-Blog/Lead-Nurturing
+honesty clusters moved from "honest copy, no backing" to real backing. Gates at release:
+tsc 0 errors, suite 449 pass / 0 fail / 2 honest skips, production `next build` clean.
+
+### Shipped
+
+- **SMS Text Codes engine (Z+AA):** `TextCode` model + `/api/textcodes` CRUD (real template
+  persistence); Twilio incoming-SMS webhook `/api/webhooks/twilio/sms` with fail-closed
+  signature verification, TwiML auto-reply, Contact+Lead capture (phone dedupe, Smart Plan
+  auto-enroll), `leadsCaptured` counting only new leads, and real STOP/START opt-out
+  backing (`opt-state.ts` latest-intent scan).
+- **SEO Blog stack (AB+AC+AF+AG):** AI outline + article-body generation via the active
+  provider (labeled `ai`/`template` fallbacks), `POST /api/posts` with real site publish
+  (`isPublished` renders on `/[domain]/blog/[slug]` + sitemap), lead-capture form embed
+  (`hasCta`) submitting through the public capture action, live keyword-density analysis,
+  and Schema.org LocalBusiness+Article JSON-LD on published posts.
+- **Report scheduler (AD+AH):** one-shot `MARKET_SNAPSHOT`/`VALUATION_REPORT` fulfillment
+  (valuation reports from the real BS&A/Realcomp lookup, emailed with honest delivery-mode
+  recording; snapshots skipped with reason - no market data source), plus recurring
+  valuation delivery via `ReportSubscription` (monthly/bi-monthly/quarterly cadence).
+- **Lead Detail dropdown (AE):** 6 of 11 stubs wired (Welcome/Consent emails via the real
+  email action with SIMULATION disclosure, Mailing Label clipboard, CMA + Market entries
+  into the real request modals). 5 external-integration stubs remain honestly disabled.
+- **Objection playbook (AI):** 10-entry starter KB (8 objection responses + 2 closing
+  scripts) installs per workspace idempotently; the `/api/objections` keyword path has rows.
+- **Honesty doctrine maintained throughout:** every retired claim's replacement copy is
+  pinned by contract tests; no surface reports success its backing did not produce.
+
+### Ops notes
+
+- Prisma schema changes (`TextCode`, `keywords`, `hasCta`, `ReportSubscription`) ship as
+  targeted DDL (`prisma/migrations/20261230_*`, drift-safe path per DEPLOY.md) - apply on
+  prod + `prisma generate` in the deploy worktree. Restart `next dev` after `prisma
+  generate` (stale-client gotcha, MEMORY.md).
+- TextCodes live traffic needs `TWILIO_*` creds + the number's webhook pointed at
+  `/api/webhooks/twilio/sms`. Report emails need SES/Resend config.
+
 ## v0.67.167 (2026-12-10)
 
 ### Honesty fix: fabricated Connected state in media-pipeline IntegrationWorkflow
