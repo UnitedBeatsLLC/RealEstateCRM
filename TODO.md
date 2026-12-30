@@ -191,9 +191,14 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       market snapshots are skipped with the honest reason (no market data source exists).
       **Remaining:** (1) per-action real handlers for the 5 still-stubbed entries (Send
       Mailers, Send to Microsoft Teams, Activate Sales Agent, Send Closely Link, Create
-      Listing Presentation - each needs its external integration or a spec surface), (2)
-      recurring delivery on cadence (needs a subscription model with nextRunAt - the
-      worker is one-shot per request row by design). **Tick AE (2026-12-30) wired 6 of the
+      Listing Presentation - each needs its external integration or a spec surface).
+      **Tick AH (2026-12-30) recurring valuation delivery DONE:** `ReportSubscription`
+      model (targeted DDL `20261230_add_report_subscription`) + `computeNextRunAt`
+      cadence math (MONTHLY/BIMONTHLY/QUARTERLY); the valuation modal creates a
+      subscription alongside the first-run request row; the worker's
+      `processDueSubscriptions` pass generates + emails on cadence and advances
+      `nextRunAt` (shared deliver core with the one-shot path - no drift). Recurring
+      market snapshots remain honestly rejected (no market data source). **Tick AE (2026-12-30) wired 6 of the
       11 dropdown entries to real backing:** Send Welcome Email + Send Consent Request run
       through the real `sendEmailAction` (honest mode disclosure - SIMULATION says so);
       Mailing Label copies real contact name+address to the clipboard; Create CMA opens

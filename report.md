@@ -2435,6 +2435,55 @@ external stubs, recurring delivery); SocialAgent OAuth (Robert-gated); Documents
 integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status
 history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AH - Recurring valuation delivery: ReportSubscription + worker cadence (2026-12-30)
+
+**Gap (verified).** The Tick AD worker was one-shot per request row; the valuation
+modal's cadence select (MONTHLY/BIMONTHLY/QUARTERLY) promised repeats it did not make.
+
+**1 - Subscription model + cadence math.** `ReportSubscription` model (workspace/lead
+scoped, `nextRunAt`/`lastRunAt`/`active`, indexed `[active, nextRunAt]`) via targeted DDL
+`20261230_add_report_subscription` (drift-safe path, backup `prisma/dev.db.bak-20261230-103000`).
+`computeNextRunAt(frequency, from)` in the pure seam (report-requests.ts) does the month
+arithmetic (MONTHLY +1 / BIMONTHLY +2 / QUARTERLY +3; unknown -> monthly).
+
+**2 - Modal + action.** The valuation modal now creates a subscription
+(`createReportSubscriptionAction`, workspace + role gated) alongside the first-run
+request row; copy reads "first report runs with the worker, then repeats" and the toast
+says "Recurring valuation reports repeat on your selected cadence." **Recurring market
+snapshots are deliberately rejected** by the action ("no market data source") - the
+snapshot copy/pins honestly stay "not connected yet".
+
+**3 - Worker cadence pass.** `processDueSubscriptions` in the report worker runs every
+due active subscription through the SAME `generateAndDeliverValuation` core as the
+one-shot path (lookup -> compose -> email -> report Activity - no duplicate deliver
+logic), then advances `nextRunAt`/`lastRunAt`. Lookup failures keep the cadence (retry
+next run). Summary gains a `recurring` count.
+
+**4 - Runtime gotcha found and fixed (verified):** after `prisma generate`, the
+long-running `next dev` process kept the OLD Prisma client - `/api/cron/reports` 500'd
+with the new `reportSubscription` pass until the project dev server (PID 102896) was
+restarted. **Fleet rule: any Prisma schema change requires a dev-server restart to take
+effect at runtime** (fresh node processes saw the model fine the whole time).
+
+**Pinned:** new `tests/report-subscriptions.test.mts` (5 tests) - behavioral cadence math
+(month advances + safe default), action gating + honest kind rejection, worker due-scan +
+advance + shared-core pin, model/DDL shape with the no-re-CREATE drift-trap guard, and
+modal wiring + copy. The valuation "not connected yet" pins in
+`tests/seoblog-leaddetail-honesty.test.mts` + `tests/report-scheduler.test.mts` moved to
+the new truth (snapshot pins unchanged).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 445 tests /
+443 pass / 0 fail / 2 skipped (up from 440/438/0/2). **Live runtime checks (verified):**
+`reportSubscription.count()` -> 0 (model + table aligned); `GET /api/cron/reports` after
+the dev-server restart -> HTTP 200 `{"success":true,...,"recurring":0}` (full chain
+including the new pass executes).
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Lead Nurturing residue (5
+external stubs - Robert-gated where integrations/credentials are involved); GMB push +
+`gmbVerification` (third-party class); SocialAgent OAuth (Robert-gated); Documents cloud
+integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs lead-status
+history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

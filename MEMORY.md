@@ -43,6 +43,10 @@ _Working memory for successor models. Facts about how this codebase is built and
   races a server re-render. Lesson: **a bug can have two independent triggers; fixing one isn't the fix.** Verify
   each trigger path separately (the A/B probe pattern).
 - **Git Bash mangles `/path` CLI args** to `C:/Program Files/Git/...` — use `MSYS_NO_PATHCONV=1` for scripts taking paths.
+- **Stale Prisma client in a long-running dev server (Tick AH, 2026-12-30):** after `prisma generate`, a running
+  `next dev` keeps the OLD client cached - new models/methods 500 at runtime (`reportSubscription` hit this) while
+  fresh node processes see them fine. **Restart the dev server after any Prisma schema change** or the next live
+  probe will false-fail (or worse, false-pass against the old shape).
 
 ## Design preferences (established by consensus 2026-12-01/02)
 

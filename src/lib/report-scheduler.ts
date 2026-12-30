@@ -3,6 +3,7 @@ import { sendMail } from './email-config';
 import { lookupPropertyData } from './property-data';
 import {
   composeValuationReport,
+  computeNextRunAt,
   isPendingReportRequest,
   parseReportRequest,
   withOutcome,
@@ -10,15 +11,14 @@ import {
 } from './report-requests';
 
 /**
- * Report request worker (Tick AD, 2026-12-30).
+ * Report request worker (Tick AD, 2026-12-30; recurring subscriptions Tick AH).
  *
  * Fulfills ONE-SHOT report requests logged by the LeadDetail modals
  * (Activity rows of type VALUATION_REPORT / MARKET_SNAPSHOT carrying
- * metadata.reportRequest). Valuation reports are generated from the real
- * BS&A/Realcomp lookup and emailed to the lead when an address is on file;
- * market snapshots are skipped with the honest reason until a market data
- * source exists. Recurring delivery is NOT implemented - each request row is
- * fulfilled once, and the UI copy says so.
+ * metadata.reportRequest) and runs DUE recurring ReportSubscription rows
+ * (valuation only - market snapshots skip with the honest reason until a
+ * market data source exists). Valuation reports are generated from the real
+ * BS&A/Realcomp lookup and emailed to the lead when an address is on file.
  *
  * Invoked by /api/cron/reports behind the CRON_SECRET gate.
  */
@@ -29,6 +29,7 @@ export type ReportRunSummary = {
   emailed: number;
   skipped: number;
   failed: number;
+  recurring: number;
   outcomes: string[];
 };
 
@@ -39,6 +40,7 @@ export async function processReportRequests(limit = 20): Promise<ReportRunSummar
     emailed: 0,
     skipped: 0,
     failed: 0,
+    recurring: 0,
     outcomes: [],
   };
 
@@ -84,26 +86,25 @@ export async function processReportRequests(limit = 20): Promise<ReportRunSummar
     }
   }
 
+  await processDueSubscriptions(summary);
+
   return summary;
 }
 
-async function fulfillValuation(
-  row: { id: string; leadId: string | null; workspaceId: string },
-  req: ReportRequest,
+/**
+ * Shared deliver core: lookup -> compose -> email -> report Activity.
+ * Returns the outcome string (recorded on request rows / subscriptions).
+ */
+async function generateAndDeliverValuation(
+  workspaceId: string,
+  leadId: string | null,
+  requestedAddress: string,
   summary: ReportRunSummary,
-) {
-  const requestedAddress = req.address || '';
+): Promise<string> {
   const lookup = await lookupPropertyData({ address: requestedAddress });
-
   if (!lookup.ok) {
-    const outcome = `failed: ${lookup.error}`;
-    await prisma.activity.update({
-      where: { id: row.id },
-      data: { metadata: withOutcome(req, outcome) },
-    });
     summary.failed += 1;
-    summary.outcomes.push(`${row.id}: ${outcome}`);
-    return;
+    return `failed: ${lookup.error}`;
   }
 
   const report = composeValuationReport(lookup.data, lookup.source, requestedAddress);
@@ -112,9 +113,9 @@ async function fulfillValuation(
   // Email the lead when an address is on file; record the real mode
   // (AWS_SES / RESEND / SIMULATION) so the timeline never overstates delivery.
   let emailNote = 'not emailed: no email on file for this lead';
-  if (row.leadId) {
+  if (leadId) {
     const lead = await prisma.lead.findUnique({
-      where: { id: row.leadId },
+      where: { id: leadId },
       select: { contact: { select: { email: true } } },
     });
     const to = lead?.contact?.email;
@@ -138,14 +139,60 @@ async function fulfillValuation(
     data: {
       type: 'VALUATION_REPORT',
       content: report,
-      workspaceId: row.workspaceId,
-      leadId: row.leadId,
+      workspaceId,
+      leadId,
       metadata: JSON.stringify({ reportGenerated: true, source: lookup.source, email: emailNote }),
     },
   });
+  return `generated (${lookup.source}); ${emailNote}`;
+}
+
+async function fulfillValuation(
+  row: { id: string; leadId: string | null; workspaceId: string },
+  req: ReportRequest,
+  summary: ReportRunSummary,
+) {
+  const outcome = await generateAndDeliverValuation(
+    row.workspaceId,
+    row.leadId,
+    req.address || '',
+    summary,
+  );
   await prisma.activity.update({
     where: { id: row.id },
-    data: { metadata: withOutcome(req, `generated (${lookup.source}); ${emailNote}`) },
+    data: { metadata: withOutcome(req, outcome) },
   });
-  summary.outcomes.push(`${row.id}: generated (${lookup.source}); ${emailNote}`);
+  summary.outcomes.push(`${row.id}: ${outcome}`);
+}
+
+/**
+ * Recurring pass (Tick AH): run every active subscription whose nextRunAt is
+ * due, then advance its cadence. Valuation only - the action rejects
+ * market_snapshot kinds because no market data source exists.
+ */
+async function processDueSubscriptions(summary: ReportRunSummary) {
+  const due = await prisma.reportSubscription.findMany({
+    where: { active: true, kind: 'valuation_report', nextRunAt: { lte: new Date() } },
+    orderBy: { nextRunAt: 'asc' },
+    take: 20,
+  });
+
+  for (const sub of due) {
+    const outcome = await generateAndDeliverValuation(
+      sub.workspaceId,
+      sub.leadId,
+      sub.address,
+      summary,
+    );
+    await prisma.reportSubscription.update({
+      where: { id: sub.id },
+      data: {
+        lastRunAt: new Date(),
+        nextRunAt: computeNextRunAt(sub.frequency),
+        // A lookup failure does not stop the cadence - retry at the next run.
+      },
+    });
+    summary.recurring += 1;
+    summary.outcomes.push(`sub ${sub.id}: ${outcome}`);
+  }
 }

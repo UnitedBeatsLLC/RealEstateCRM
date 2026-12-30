@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { fmtDate, fmtDateTime, fmtNum, fmtMoney } from '@/lib/format-display';
 import { buildReportRequestMeta } from '@/lib/report-requests';
 import { sendEmailAction } from '@/lib/actions/email';
+import { createReportSubscriptionAction } from '@/lib/actions/report-subscriptions';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -480,7 +481,7 @@ export default function LeadDetailLayoutClient({
     e.preventDefault();
     if (!valuationAddress) return;
     setIsSubmittingValuation(true);
-    const content = `Valuation report requested for: ${valuationAddress} (cadence requested: ${valuationFrequency.toLowerCase()}; one-shot generation only - recurring delivery not connected)`;
+    const content = `Valuation report requested for: ${valuationAddress} (cadence: ${valuationFrequency.toLowerCase()}; first report runs with the worker, then repeats)`;
 
     const formData = new FormData();
     formData.append('content', content);
@@ -494,7 +495,19 @@ export default function LeadDetailLayoutClient({
       if (res && res.error) {
         toast.error(res.error);
       } else {
-        toast.success('Request logged. The report worker generates it once. Recurring valuation reports are not connected yet.');
+        // Recurring cadence (Tick AH): the subscription repeats the report on
+        // the selected interval; the request row above covers the first run.
+        const subForm = new FormData();
+        subForm.append('leadId', lead.id);
+        subForm.append('address', valuationAddress);
+        subForm.append('frequency', valuationFrequency);
+        subForm.append('kind', 'valuation_report');
+        const sub = await createReportSubscriptionAction(subForm);
+        if (sub && sub.error) {
+          toast.error(`Request logged, but the recurring schedule failed: ${sub.error}`);
+        } else {
+          toast.success('Request logged. The first report runs with the worker. Recurring valuation reports repeat on your selected cadence.');
+        }
         setShowValuationModal(false);
         router.refresh();
       }

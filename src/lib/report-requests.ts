@@ -58,6 +58,18 @@ export function withOutcome(req: ReportRequest, outcome: string): string {
 }
 
 /**
+ * Next run time for a recurring report cadence (Tick AH). Month arithmetic uses
+ * setMonth (Jan 31 + 1 month lands on Mar 3 in JS - acceptable for a report
+ * cadence; the exact day is not a compliance boundary).
+ */
+export function computeNextRunAt(frequency: string, from: Date = new Date()): Date {
+  const months = frequency === 'BIMONTHLY' ? 2 : frequency === 'QUARTERLY' ? 3 : 1;
+  const next = new Date(from);
+  next.setMonth(next.getMonth() + months);
+  return next;
+}
+
+/**
  * Compose the valuation report text from a real property record. Every figure
  * is copied from the record; `source` is always named so the reader knows
  * whether it came from BS&A, Realcomp, or neither.

@@ -101,7 +101,8 @@ test('LeadDetail report requests log honest one-shot semantics with structured m
   assert.ok(lead.includes('one-shot generation only - recurring delivery not connected'));
   assert.ok(lead.includes('buildReportRequestMeta'));
   assert.ok(lead.includes('Recurring market snapshots are not connected yet'));
-  assert.ok(lead.includes('Recurring valuation reports are not connected yet'));
+  // Valuation recurring is real now (Tick AH) - the honest line names the worker.
+  assert.ok(!lead.includes('Recurring valuation reports are not connected yet'));
   assert.ok(lead.includes('The report worker generates it once'));
 });
 

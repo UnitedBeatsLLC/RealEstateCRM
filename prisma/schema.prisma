@@ -68,6 +68,7 @@ model Workspace {
   landingPages   LandingPage[]
   blogPosts      BlogPost[]
   textCodes      TextCode[]
+  reportSubscriptions ReportSubscription[]
   propertyListings       PropertyListing[]
   myPlusLeadsIntegrations MyPlusLeadsIntegration[]
   partners       Partner[]
@@ -161,6 +162,7 @@ model Lead {
   agentLogs       AgentLog[]
   qualifications  LeadQualification[]
   messages        Message[]
+  reportSubscriptions ReportSubscription[]
   }
 
 model OwnedProperty {
@@ -379,6 +381,25 @@ model TextCode {
   updatedAt       DateTime @updatedAt
 
   @@unique([workspaceId, keyword])
+  @@index([workspaceId])
+}
+
+model ReportSubscription {
+  id          String    @id @default(cuid())
+  kind        String    // valuation_report (market_snapshot reserved - no data source yet)
+  address     String
+  frequency   String    // MONTHLY | BIMONTHLY | QUARTERLY
+  nextRunAt   DateTime
+  lastRunAt   DateTime?
+  active      Boolean   @default(true)
+  leadId      String
+  workspaceId String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([active, nextRunAt])
   @@index([workspaceId])
 }
 

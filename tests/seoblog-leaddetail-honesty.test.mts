@@ -62,13 +62,14 @@ test('SEOBlogTab shows a visible status banner with the real state', () => {
   assert.ok(!seo.includes('Planner only: outlines, drafts, and settings stay in this browser tab'));
 });
 
-test('LeadDetail Market Snapshot and Valuation no longer claim scheduled automation', () => {
+test('LeadDetail report copy matches backing: snapshots unconnected, valuation recurring real', () => {
   assert.ok(!lead.includes('Market snapshot configured and scheduled!'));
   assert.ok(!lead.includes('Valuation report scheduled!'));
   assert.ok(!lead.includes('Send real-time neighborhood metrics, pricing comps, and local trends'));
   assert.ok(!lead.includes('Automated monthly CMA equity updates and property valuation metrics.'));
   assert.ok(lead.includes('Recurring market snapshots are not connected yet'));
-  assert.ok(lead.includes('Recurring valuation reports are not connected yet'));
+  assert.ok(!lead.includes('Recurring valuation reports are not connected yet'));
+  assert.ok(lead.includes('Recurring valuation reports repeat on your selected cadence'));
 });
 
 test('LeadDetail More-dropdown stubs no longer fire success toasts for missing tools', () => {
