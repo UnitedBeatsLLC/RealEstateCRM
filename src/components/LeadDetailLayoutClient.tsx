@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 // Deterministic SSR-safe formatters — bare toLocale*() caused React #418 hydration
 // mismatches on every lead detail page (caught by the instance registry, v0.67.73).
 import { fmtDate, fmtDateTime, fmtNum, fmtMoney } from '@/lib/format-display';
+import { buildReportRequestMeta } from '@/lib/report-requests';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -448,26 +449,27 @@ export default function LeadDetailLayoutClient({
     e.preventDefault();
     if (!snapshotCity) return;
     setIsSubmittingSnapshot(true);
-    const content = `Scheduled automated Market Snapshot for ${snapshotCity} (${snapshotFrequency.toLowerCase()} updates)`;
+    const content = `Market snapshot requested for ${snapshotCity} (cadence requested: ${snapshotFrequency.toLowerCase()}; one-shot generation only - recurring delivery not connected)`;
 
     const formData = new FormData();
     formData.append('content', content);
     formData.append('type', 'MARKET_SNAPSHOT');
     formData.append('workspaceId', lead.workspaceId);
     formData.append('leadId', lead.id);
+    formData.append('metadata', buildReportRequestMeta('market_snapshot', { city: snapshotCity, frequency: snapshotFrequency }));
 
     try {
       const res = await addActivityAction(formData);
       if (res && res.error) {
         toast.error(res.error);
       } else {
-        toast.success('Request logged as a follow-up activity. Recurring market snapshots are not connected yet.');
+        toast.success('Request logged. The report worker generates it once. Recurring market snapshots are not connected yet.');
         setShowMarketSnapshotModal(false);
         setSnapshotCity('');
         router.refresh();
       }
     } catch {
-      toast.error('Failed to configure market snapshot.');
+      toast.error('Failed to log market snapshot request.');
     } finally {
       setIsSubmittingSnapshot(false);
     }
@@ -477,25 +479,26 @@ export default function LeadDetailLayoutClient({
     e.preventDefault();
     if (!valuationAddress) return;
     setIsSubmittingValuation(true);
-    const content = `Configured automated monthly CMA Homeowner Valuation Report for: ${valuationAddress} (Frequency: ${valuationFrequency.toLowerCase()})`;
+    const content = `Valuation report requested for: ${valuationAddress} (cadence requested: ${valuationFrequency.toLowerCase()}; one-shot generation only - recurring delivery not connected)`;
 
     const formData = new FormData();
     formData.append('content', content);
     formData.append('type', 'VALUATION_REPORT');
     formData.append('workspaceId', lead.workspaceId);
     formData.append('leadId', lead.id);
+    formData.append('metadata', buildReportRequestMeta('valuation_report', { address: valuationAddress, frequency: valuationFrequency }));
 
     try {
       const res = await addActivityAction(formData);
       if (res && res.error) {
         toast.error(res.error);
       } else {
-        toast.success('Request logged as a follow-up activity. Recurring valuation reports are not connected yet.');
+        toast.success('Request logged. The report worker generates it once. Recurring valuation reports are not connected yet.');
         setShowValuationModal(false);
         router.refresh();
       }
     } catch {
-      toast.error('Failed to configure valuation report.');
+      toast.error('Failed to log valuation report request.');
     } finally {
       setIsSubmittingValuation(false);
     }

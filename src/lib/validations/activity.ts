@@ -8,6 +8,7 @@ export const activitySchema = z.object({
   leadId: z.string().optional().nullable(),
   dealId: z.string().optional().nullable(),
   contactId: z.string().optional().nullable(),
+  metadata: z.string().optional().nullable(),
 });
 
 export type ActivityInput = z.infer<typeof activitySchema>;

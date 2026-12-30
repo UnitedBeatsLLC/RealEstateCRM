@@ -2263,6 +2263,55 @@ action stack (P1); SocialAgent publish stack (P1, OAuth steps Robert-gated); Doc
 cloud integrations (P2); objection KB seeding (P2); autoPauseOn STAGE_CHANGE needs
 lead-status history; `saveWorkflowSession` force-DRAFT reopen still needs a Robert ruling.
 
+### Tick AD - Report scheduler: one-shot valuation/snapshot fulfillment (2026-12-30)
+
+**Gap (verified).** `MARKET_SNAPSHOT` / `VALUATION_REPORT` Activity rows were write-only -
+no scheduler or consumer read them - and the request rows themselves lied in the timeline
+("Scheduled automated Market Snapshot...", "Configured automated monthly CMA...").
+
+**1 - Structured request rows + honest content.** The two LeadDetail modals now log
+`metadata.reportRequest` (`buildReportRequestMeta` - kind, address/city, frequency,
+requestedAt) through an additive `metadata` field on `activitySchema` / `createActivityAction`.
+The content strings say what actually happened ("Market snapshot requested for... one-shot
+generation only - recurring delivery not connected"). Toasts keep the pinned "Recurring X
+are not connected yet" phrases and add the one-shot worker truth.
+
+**2 - Shared property lookup.** The BS&A/Realcomp lookup + normalizers moved from
+`/api/property-data` into `src/lib/property-data.ts` (`lookupPropertyData`) so the
+scheduler and the route share one implementation (route keeps auth + prefill shaping;
+duplicate normalizers deleted). Fail-closed honesty preserved: no key -> explicit
+503 error naming the key, never a fabricated parcel record.
+
+**3 - One-shot report worker.** `src/lib/report-scheduler.ts` `processReportRequests()`
+scans request rows and fulfills each pending row ONCE: valuation reports are composed from
+the real record (`composeValuationReport` - every figure copied, source always named, "no
+estimate model is applied") and emailed to the lead when an address is on file via the
+existing `sendMail` (real delivery mode recorded - AWS_SES/RESEND/SIMULATION - never
+overstated); market snapshots are skipped with the reason ("no market data source
+configured") - no fabricated neighborhood metrics. `/api/cron/reports` runs it behind the
+same fail-closed `CRON_SECRET` gate as mls-scrub (503 in prod when unset).
+**Deliberate non-feature:** recurring delivery (cadence loops) needs a subscription model
+with `nextRunAt`; the worker is one-shot per request row and the copy says exactly that.
+
+**Pinned:** new `tests/report-scheduler.test.mts` (7 tests) - behavioral tests of the REAL
+request-metadata round-trip / pending-vs-fulfilled / report composition (figures + source
+naming), plus contract pins (worker uses lookup+sendMail+outcome, honest snapshot skip,
+CRON_SECRET 503/Bearer gate, lib/route de-duplication, modal content honesty, metadata
+plumbing through schema+action).
+
+**Verified:** `npx tsc --noEmit` 0 errors. `node --test tests/*.test.mts` -> 426 tests /
+424 pass / 0 fail / 2 skipped (up from 419/417/0/2). **Live runtime checks (verified):**
+`GET /api/cron/reports` (dev, zero pending rows) -> HTTP 200
+`{"success":true,"scanned":0,...}` - the full route -> scheduler -> Prisma chain executes;
+`GET /api/property-data?...` unauthenticated -> HTTP 401. Read-back: handlers re-read after
+write; the capitalized "Recurring X" pin phrases preserved in the new toasts.
+
+**Not actionable this tick:** STOP-1 / STOP-3 Robert-gated. Lead Nurturing residue (11
+dropdown stub handlers, recurring delivery) in TODO; SocialAgent OAuth (Robert-gated);
+SEO blog residue (GMB, form embed); Documents cloud integrations (P2); objection KB seeding
+(P2); autoPauseOn STAGE_CHANGE needs lead-status history; `saveWorkflowSession`
+force-DRAFT reopen still needs a Robert ruling.
+
 ## Next actions
 
 1. **Robert (T3, new):** rule on the `realestatecrm-rebase-tmp` worktree cleanup + the two

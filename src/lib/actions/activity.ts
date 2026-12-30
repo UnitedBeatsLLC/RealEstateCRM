@@ -25,6 +25,7 @@ export async function createActivityAction(formData: FormData) {
     leadId: formData.get('leadId'),
     dealId: formData.get('dealId'),
     contactId: formData.get('contactId'),
+    metadata: formData.get('metadata') || null,
   };
 
   const validatedData = activitySchema.safeParse(rawData);
@@ -49,6 +50,7 @@ export async function createActivityAction(formData: FormData) {
         leadId: data.leadId || null,
         dealId: data.dealId || null,
         contactId: data.contactId || null,
+        metadata: data.metadata || null,
       },
     });
 

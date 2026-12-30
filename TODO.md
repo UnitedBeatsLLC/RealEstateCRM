@@ -169,20 +169,22 @@ _Short-term tasks. Structural milestones: `docs/ROADMAP.md`. Owner decisions: `d
       keyword-density analysis + Schema.org generation (checklist honestly says NOT
       GENERATED), and the `gmbVerification` field is still unconsumed.
 
-- [ ] **P1 - Lead Nurturing / Closing dropdown stubs + Market Snapshot schedulers have
-      zero backing (Tick V, 2026-12-29).** `LeadDetailLayoutClient.tsx` More-dropdown
-      shipped 11 buttons whose `onClick` only fired a `toast.success(...)` claiming the
-      action ran (Mailer, Market Snapshots, Market Reports, Welcome Email, Microsoft
-      Teams, AI Sales Agent, Closely Link, Mailing Label, Consent Request, CMA Builder,
-      Listing Presentation). `handleCreateMarketSnapshot` / `handleCreateValuationReport`
-      call `addActivityAction` (real) but toasts claimed "configured and scheduled" -
-      `MARKET_SNAPSHOT` / `VALUATION_REPORT` exist only in the activity enum; no
-      scheduler, engine, or API consumer reads them. Live valuation lookup via
-      `/api/property-data` IS real and was left alone. All 11 stubs + 2 activity toasts
-      now say "not connected yet"; the two card claims no longer promise recurring
-      delivery. Feature build needs: (1) per-action real handlers or removal to a
-      spec surface, (2) a MARKET_SNAPSHOT/VALUATION_REPORT scheduler that reads the
-      activity rows and delivers on the requested cadence. Multi-tick feature.
+- [ ] **P1 - Lead Nurturing / Closing dropdown stubs + Market Snapshot schedulers (Tick V,
+      2026-12-29; scheduler DONE Tick AD, 2026-12-30).** `LeadDetailLayoutClient.tsx`
+      More-dropdown shipped 11 stub buttons (Mailer, Market Snapshots, Market Reports,
+      Welcome Email, Microsoft Teams, AI Sales Agent, Closely Link, Mailing Label, Consent
+      Request, CMA Builder, Listing Presentation) - all honest "not connected yet" now.
+      **Scheduler shipped (one-shot, honest about recurrence):** the two request modals log
+      structured `metadata.reportRequest` rows (via `buildReportRequestMeta`; the old
+      "Scheduled automated..." timeline lies are gone); `src/lib/report-scheduler.ts` +
+      `/api/cron/reports` (CRON_SECRET gate) fulfill each pending row ONCE - valuation
+      reports are generated from the real BS&A/Realcomp lookup
+      (`src/lib/property-data.ts`, extracted from the property-data route) and emailed to
+      the lead when an address is on file (real mode recorded: AWS_SES/RESEND/SIMULATION);
+      market snapshots are skipped with the honest reason (no market data source exists).
+      **Remaining:** (1) per-action real handlers for the 11 dropdown stubs or removal to
+      a spec surface, (2) recurring delivery on cadence (needs a subscription model with
+      nextRunAt - the worker is one-shot per request row by design).
 
 - [ ] **P2 - Documents-tab cloud integrations have zero backing (Tick W, 2026-12-29).**
       `LeadDetailLayoutClient.tsx` Documents tab shipped a "+ Add Folder" button and a
