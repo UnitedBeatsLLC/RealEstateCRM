@@ -5,6 +5,99 @@
 
 ---
 
+## PROMPT ADOPTION v2 — Transition re-delivery (2026-12-30T22:50 ET)
+
+Owner directive (this conversation, byte-same text as the 2026-12-28 / 2026-12-29 v2 adoption): *catch up, sync
+merge, then builder loop; prompt-cycle.txt is the canonical builder prompt; record this transition in
+report.md (caught up / merged / any conflicts).*
+
+### 1. Caught up — DONE (**verified**)
+
+Read this pass: workspace `report.md` (full record incl. prior `PROMPT ADOPTION v2`/`v3` transitions,
+STOP-1..3, Loop section, and Ticks Z–AJ through `4703168c` v0.68.0, plus Next actions 1–7), fleet
+`C:\Users\hyper\bobbi-system\fleet\realestatecrm\report.md` (468 lines, stale at 2026-12-18),
+`TODO.md` (all 655 lines), `PROJECT_MEMORY.md`, workspace `MEMORY.md`, `CHANGELOG.md` (top `v0.68.0`),
+`HANDOFF.md`, `VERSION.md`, `package.json`, `deploy/bump-version.mjs`, `deploy/deploy-all.sh`,
+`tests/api-version.test.mts`, fleet `prompt-cycle.txt` (`3f78e6fd…`, 14,162 B), workspace
+`prompt-cycle.txt` (`33c2adec…`, 13,446 B LF), `prompt-catchup.txt`, `loop.ps1`,
+`directives-pending.txt` (empty), project memory spillovers, and HyperNexus `fleet-state` records.
+
+State at entry (2026-12-30T22:32–22:45 ET):
+- Branch `main` at `4703168c` (`chore: v0.68.0 - Tier 3 baseline`, Tick AJ), **even with `origin/main`**
+  (`## main...origin/main`). `git stash list` empty.
+- What changed since the 2026-12-29 transition (`4b33eab1`): Ticks Z–AJ shipped (`5ff9d64f`..`4703168c`,
+  `VERSION.md` `0.68.0`, production `next build` green 145/145 pages) — TextCodes SMS engine slices
+  1–2, SEO Blog publish stack (outline, article body, `hasCta` capture form, keyword density +
+  JSON-LD), Report scheduler one-shot + recurring `ReportSubscription`, LeadDetail More-dropdown 6/11
+  wired, and 10-entry objection playbook KB. Prod deploy still needs 4 targeted DDLs
+  (`20261230_add_textcode`, `20261230_add_blogpost_keywords`, `20261230_add_blogpost_hascta`,
+  `20261230_add_report_subscription`) + `prisma generate` + dev-server restart, Twilio/SES creds, and
+  post-deploy `cdp-interact-audit.mjs` for React #310 P2.
+- **Defect caught by pre-push gate (verified):** running `node --test tests/*.test.mts` caught a
+  real version-truth failure from Tick AJ (`4703168c`): `VERSION.md` (`0.68.0`) and `CHANGELOG.md`
+  (`## v0.68.0 (2026-12-30)`) had been bumped manually without updating `package.json` (`0.67.167`),
+  failing `tests/api-version.test.mts` and tripping `deploy/deploy-all.sh` lines 43–48.
+- Active host runner: `powershell.exe` PID `120880` running
+  `C:\Users\hyper\bobbi-system\fleet\realestatecrm\loop.ps1` (started `22:04:51 ET`, all pause flags
+  `False`, `caught-up.done` absent → launched this session `mimo.exe` PID `79576` via `prompt-catchup.txt`).
+  Local `next dev` listening on `:3106` (PID `31168`); Edge CDP `:9222` not listening this pass.
+- Held uncommitted dirt, untouched: `M .gitmodules` (STOP-3), `m apps/leadg` (STOP-1
+  `.env.production.local`), 4 untracked `prisma/dev.db.bak-20261229/30-*`, ~100 untracked `tmp-*`
+  scratch files. Two detached-HEAD worktrees (`realestatecrm-rebase-tmp` `695e5e0f` escalated T3;
+  `tmp-rebase-wt` `0a87cb9a` pending Robert) left untouched.
+
+### 2. Sync merge — DONE, no conflicts (**verified**)
+
+- **Remote sync (verified):** `git fetch origin` confirmed `main` (`4703168c`) is even with
+  `origin/main` — nothing waiting to pull, no conflicts appeared.
+- **Push-gate repair (verified):** aligned `package.json` `"version"` `0.67.167` → `0.68.0` so
+  `VERSION.md` (`0.68.0`), `package.json` (`0.68.0`), and `CHANGELOG.md` (`v0.68.0`) agree in
+  lockstep (restoring the `tests/api-version.test.mts` and `deploy/deploy-all.sh` gates broken by
+  `4703168c`).
+- **Push gates (verified):** `VERSION.md=0.68.0 package.json=0.68.0 CHANGELOG=0.68.0`; `npx tsc
+  --noEmit` → 0 errors; `npm test` (`node --test --test-concurrency=1 tests/*.test.mts`) → **449 tests /
+  447 pass / 0 fail / 2 skipped** (exit 0).
+- **Submodule & remote-branch audit (verified — nothing stranded, nothing force-merged):**
+  - All 8 submodule gitlinks in `HEAD` match their checked-out HEADs (`git ls-tree HEAD apps/*` ==
+    `git submodule status`), and **zero submodules have unpushed local commits**.
+  - `apps/aicrm` (`ab431de`, `heads/main`) lags its own `origin/main` by 83 commits — active separate
+    `aicrm` fleet lane (`fleet-aicrm` currently running in `C:\Users\hyper\workspace\coreconsole`);
+    left unpulled/unre-pinned to avoid disturbing that active lane or committing an unverified gitlink.
+  - `apps/contentplanner`, `apps/foreclosureworkflow`, `apps/leadcaller`, `apps/leadg`
+    (`M .env.production.local`), `apps/media-workflow`, and `apps/prototype` each lag their own
+    `origin/main` by 7 Dec-18 docs-only commits (`BUILDER-PROMPT.md` / `prompts.txt`, zero code
+    changes); `apps/legacyleads` is detached at `4e2df09` (`origin/HEAD`). Left untouched during this
+    transition (advancing unverified gitlinks would dirty parent pointers without build/test proof).
+  - Non-main remote branches (`FOOM-AI-CRM` 0 ahead, `archive/realestatecrm-workdir-2026-12-08` 1,
+    `backup/foom-universal-20261208` 3 owner-gated WIP, `dev/aicrm-line` 20, `preserved/*` 9–13) are
+    parked historical lines (newest Dec 18) — nothing completed to merge into `main`.
+- **Held dirt untouched:** `.gitmodules` (STOP-3), `apps/leadg` `.env.production.local` (STOP-1),
+  4 `prisma/dev.db.bak-*`, ~100 `tmp-*` scratch files, and both escalated worktrees left intact.
+  Nothing uncommitted was overwritten, stashed, or discarded.
+
+### 3. Builder loop — continuing on `prompt-cycle.txt` (v3 + FLEET-STATE SAVE) from the next cycle
+
+- **Prompt succession upheld (no rewrite performed, verified):** this re-delivered directive again
+  cites the v2 artifact (13,170 bytes, `eadb1ac0…` = `prompts.txt` CRLF→LF). Per the settled Dec 18
+  FINAL ruling (v3 One-UI-by-Default supersedes v2; reconfirmed 2026-12-28 and 2026-12-29),
+  `prompt-cycle.txt` was NOT reverted to v2. Re-verified hashes on disk this pass:
+  - Workspace `prompt-cycle.txt`: 13,446 bytes LF, SHA-256 `33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340` (v3 One-UI-by-Default).
+  - Fleet `prompt-cycle.txt`: 14,162 bytes CRLF, SHA-256 `3f78e6fd396b58933c7a04c97e28f9daf43f61db7956faa56570ea874f10860d` (v3 + standing `FLEET-STATE SAVE` lines 105–107).
+- **Builder loop active (verified):** host `loop.ps1` (PID `120880`) is running and untouched. Upon
+  this session's exit, `loop.ps1` verifies fleet `report.md`, writes `caught-up.done`, sleeps ~28 min,
+  and resumes the builder loop on fleet `prompt-cycle.txt` (v3 + `FLEET-STATE SAVE`) from the next
+  cycle (no duplicate `cron` job registered while `loop.ps1` owns the cadence).
+- **Dual `report.md` synced (verified):** recorded this transition in both workspace `report.md`
+  (tracked, committed & pushed) and fleet `C:\Users\hyper\bobbi-system\fleet\realestatecrm\report.md`
+  (previously stale at 2026-12-18).
+- **FLEET-STATE SAVE (standing):** persisted `fleet-state/v1` observation for `realestatecrm` to
+  HyperNexus memory at the end of this transition pass.
+- **Conflicts: none.** STOP-1 (leadg secrets), STOP-3 (`.gitmodules` aicrm URL), T3 worktree cleanup
+  (`realestatecrm-rebase-tmp`, `tmp-rebase-wt`), stale-backup cleanup, and competitor-set pin remain
+  Robert-gated.
+
+---
+
 ## PROMPT ADOPTION v2 — Transition re-delivery (2026-12-29T22:38 ET)
 
 Owner directive (this conversation, byte-same text as the 2026-12-28 v2 adoption): *catch up, sync
